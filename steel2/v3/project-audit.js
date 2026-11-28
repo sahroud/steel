@@ -26,6 +26,7 @@
     addMissing(!present("soilType") || !(num("soilQa") > 0) || !present("soilQaBasis") || !present("soilSource"), "گزارش ژئوتکنیک، تیپ خاک، ظرفیت مجاز و مبنای خالص/ناخالص کامل نیست.");
     addMissing(!present("roofSurface"), "نوع سطح پوشش برای محاسبه برف بام انتخاب نشده است.");
     addMissing(!present("snowLoad") || !present("snowRegion"), "بار برف زمین یا منطقه برف وارد نشده است.");
+    addMissing(!(num("snowExposure") > 0), "ضریب برف‌گیری Ce وارد نشده یا نامعتبر است؛ مقدار آن باید با شرایط واقعی سایت و مرجع رسمی تطبیق داده شود.");
     addMissing(!present("climateSource"), "منبع داده‌های اقلیمی ثبت نشده است.");
     const windFields = ["windwardWallNet", "leewardWallNet", "windwardRoofNet", "leewardRoofNet"];
     addMissing(windFields.some(k => !present(k)), "چهار فشار خالص باد عرضی وارد نشده‌اند.");
