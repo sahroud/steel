@@ -93,7 +93,7 @@
 
     function shouldOpen(title) {
         // Keep the first screen compact: expose actions/results, collapse detail inputs.
-        return /عملیات پروژه|مدل هندسی کامل سوله|نتایج تحلیل|اجرای هوشمند و یکپارچه پروژه/.test(title);
+        return /عملیات پروژه|مدل هندسی کامل سوله|نتایج تحلیل|اجرای هوشمند و یکپارچه پروژه|فرض اتصال انتهایی مهاربندها/.test(title);
     }
 
     function organize(panel) {
