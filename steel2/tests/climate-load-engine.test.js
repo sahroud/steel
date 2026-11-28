@@ -32,7 +32,7 @@ test("wind registry preserves the basic pressure but never promotes it to code d
   assert.equal(data.climate.windCalculationStatus, "basic-pressure-only; terrain and building coefficients not yet applied");
   assert.ok(data.cases.length >= 6);
   for (const item of data.cases) assert.equal(item.eligibleForCodeDesign, false);
-  assert.equal(data.windCalculation.status, "manual-code-coefficients-calculated-for-multiple-surfaces-not-applied-to-3d-model");
+  assert.equal(data.windCalculation.status, "manual-directional-six-surface-coefficients-preliminary-unverified");
 });
 
 test("missing code coefficients leave external and internal wind pressures uncalculated", () => {
