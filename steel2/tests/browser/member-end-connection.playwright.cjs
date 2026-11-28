@@ -109,8 +109,14 @@ const watchdog = setTimeout(() => {
       return select && select.options.length > 1;
     }, null, { timeout: 30000 });
     await page.evaluate(() => window.SahroudWorkflow?.goToStep(5));
+    // The smart panel organizer wraps this panel in <details>; its owning workflow
+    // stage must expose the details before Playwright can interact with its controls.
+    await page.waitForFunction(() => {
+      const select = document.querySelector("#memberEndConnectionPanel #braceConnectionMember");
+      return select && select.closest("details")?.open === true;
+    }, null, { timeout: 10000 });
     try {
-      await page.locator("#braceConnectionMember").waitFor({ state: "visible", timeout: 5000 });
+      await page.locator("#memberEndConnectionPanel #braceConnectionMember").waitFor({ state: "visible", timeout: 5000 });
     } catch (error) {
       const locatorCount = await page.locator("#braceConnectionMember").count();
       const diagnostics = await page.evaluate(() => {
@@ -135,6 +141,7 @@ const watchdog = setTimeout(() => {
           workflowStage: panel?.dataset.workflowStage || null,
           workflowManaged: panel?.classList.contains("workflow-managed") || false,
           panelHidden: panel?.hidden ?? null,
+          containingDetailsOpen: select?.closest("details")?.open ?? null,
           parentTag: panel?.parentElement?.tagName || null,
           parentId: panel?.parentElement?.id || null,
           optionCount: select?.options.length || 0,
@@ -169,7 +176,8 @@ const watchdog = setTimeout(() => {
     }
 
     stage = "select brace and edit I/J releases";
-    const memberSelect = page.locator("#braceConnectionMember");
+    const memberSelect = page.locator("#memberEndConnectionPanel #braceConnectionMember");
+    assert.equal(await memberSelect.count(), 1, "the connection panel should contain exactly one brace selector");
     await page.waitForFunction(() => {
       const select = document.getElementById("braceConnectionMember");
       return select && select.options.length > 1;
@@ -178,8 +186,8 @@ const watchdog = setTimeout(() => {
     assert.ok(braceId, "a generated brace member should be selectable");
     await memberSelect.selectOption(braceId);
 
-    await page.locator("#braceConnectionI").selectOption("pinned");
-    await page.locator("#braceConnectionJ").selectOption("continuous");
+    await page.locator("#memberEndConnectionPanel #braceConnectionI").selectOption("pinned");
+    await page.locator("#memberEndConnectionPanel #braceConnectionJ").selectOption("continuous");
     await page.waitForFunction(id => {
       const member = window.SteelStructuralModel?.model?.members?.find(item => String(item.id) === id);
       return member?.endReleases?.i?.join(",") === "rx,ry,rz";
