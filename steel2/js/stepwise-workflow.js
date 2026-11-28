@@ -71,6 +71,14 @@
   function assignPanels() {
     document.querySelectorAll("main .panel").forEach(panel => {
       if (panel.id === "shedWorkflowNav") return;
+      // This generated panel is owned by the member/connections stage.
+      // Its title markup can vary across initialization paths, so use its
+      // stable ID instead of relying on title-text classification.
+      if (panel.id === "memberEndConnectionPanel") {
+        panel.dataset.workflowStage = "4";
+        panel.classList.add("workflow-managed");
+        return;
+      }
       const title = panelTitle(panel); if (!title) return;
       panel.dataset.workflowStage = String(stageFor(title, panel));
       panel.classList.add("workflow-managed");
