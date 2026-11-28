@@ -52,8 +52,8 @@
  /* User-entered factors only; this module does not prescribe code combinations. */
  const comboButton=document.getElementById("reactionComboCalculate");
  const comboOut=document.getElementById("reactionComboResult");
- const comboCases=["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT"];
- const comboLabels={DEAD_ROOF:"G",LIVE_ROOF:"Q",BALANCED_SNOW_ROOF:"S",WIND_FROM_LEFT:"W+",WIND_FROM_RIGHT:"W−"};
+ const comboCases=["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT","WIND_FROM_FRONT","WIND_FROM_REAR"];
+ const comboLabels={DEAD_ROOF:"G",LIVE_ROOF:"Q",BALANCED_SNOW_ROOF:"S",WIND_FROM_LEFT:"W+X",WIND_FROM_RIGHT:"W−X",WIND_FROM_FRONT:"W+Z",WIND_FROM_REAR:"W−Z"};
  const getCombo=()=>{
   const selectedNode=nodeSelect?.value;
   if(!selectedNode)throw Error("ابتدا تحلیل بار را اجرا و گره تکیه‌گاهی را انتخاب کنید.");
