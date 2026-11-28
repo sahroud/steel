@@ -223,12 +223,13 @@ document.getElementById("roofGravityAnalyzeBtn").addEventListener("click",()=>{
   const fmt=v=>Number(v).toExponential(3);
   const describe=(name,label)=>{
    const r=results[name],m=r.maxDisplacement;
+   const rf=r.equilibrium.supportReactionN.map(v=>(v/1000).toFixed(2)).join("/");
+   const rm=r.equilibrium.supportMomentNm.map(v=>(v/1000).toFixed(2)).join("/");
    return label+": بیشینه انتقال "+fmt(r.maxTranslation*1000)+" mm در گره "+(m?m.nodeId:"—")+
-    "؛ واکنش‌های غیرصفر "+r.reactions.length+
-    "؛ باقیمانده نسبی تعادل نیرو "+fmt(r.equilibrium.relativeForceResidual)+
-    " و لنگر "+fmt(r.equilibrium.relativeMomentResidual);
+    "؛ تعداد واکنش‌های غیرصفر "+r.reactions.length+"؛ مجموع واکنش تکیه‌گاهی Fx/Fy/Fz="+rf+" kN و Mx/My/Mz="+rm+" kN·m"+
+    "؛ باقیمانده نسبی تعادل نیرو "+fmt(r.equilibrium.relativeForceResidual)+" و لنگر "+fmt(r.equilibrium.relativeMomentResidual);
   };
-  out.textContent="تحلیل خطی هر دو حالت بارگذاری با داده‌های فعلی فرم انجام شد. "+describe("DEAD_ROOF","بار مرده")+
+  out.textContent="تحلیل خطی هفت حالت بارگذاری با داده‌های فعلی فرم انجام شد. "+describe("DEAD_ROOF","بار مرده")+
    " | "+describe("LIVE_ROOF","بار زنده")+" | "+describe("BALANCED_SNOW_ROOF","برف متوازن")+" | "+describe("WIND_FROM_LEFT","باد از چپ")+" | "+describe("WIND_FROM_RIGHT","باد از راست")+" | "+describe("WIND_FROM_FRONT","باد از پیشانی")+" | "+describe("WIND_FROM_REAR","باد از انتها")+
    ". بار برف متوازن محاسبه‌شده "+generated.snow.balancedRoof_kN_m2.toFixed(3)+" kN/m² (Cs="+generated.snow.slopeFactor.toFixed(3)+"). بار مرده کل برآوردشده "+generated.cases.DEAD_ROOF.totalVertical_kN.toFixed(2)+
    " kN، بار زنده "+generated.cases.LIVE_ROOF.totalVertical_kN.toFixed(2)+" kN و برف متوازن کل "+generated.cases.BALANCED_SNOW_ROOF.totalVertical_kN.toFixed(2)+
