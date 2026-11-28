@@ -227,7 +227,9 @@ const watchdog = setTimeout(() => {
       mimeType: "application/json",
       buffer: importPayload
     });
-    await page.locator("#projectName").waitFor();
+    // The project information panel may be collapsed while the workflow remains on step 5.
+    // Import state must be verified independently of whether that input is currently visible.
+    await page.locator("#projectName").waitFor({ state: "attached" });
     await page.waitForFunction(() => document.getElementById("projectName").value === "آزمون واقعی مرورگر");
     const restored = await page.evaluate(id => {
       const item = window.SahroudMemberEndConnectionUI.getData().find(x => x.memberId === id);
