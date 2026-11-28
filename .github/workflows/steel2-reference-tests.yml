@@ -50,7 +50,7 @@ on:
       - "steel2/js/cantilever-check.js"
       - "steel2/js/flexure.js"
       - "steel2/js/shear.js"
-      - "steel2/tests/member-strength-screening.test.js"
+      - "steel2/tests/member-strength-screening.test.js steel2/tests/climate-load-engine.test.js steel2/tests/load-scenarios.test.js steel2/tests/solver-equilibrium.test.js"
       - "steel2/tests/connection-weld-demand.test.js"
       - "steel2/tests/connection-demand-registry.test.js"
       - "steel2/js/knee-connection-geometry.js"
