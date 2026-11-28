@@ -52,8 +52,16 @@
   if(root.SteelProject?.setStatus)root.SteelProject.setStatus("فرض اتصال مهاربند تغییر کرد؛ تحلیل مجدد الزامی است.");
  }
  function ensurePanel(){
-  let panel=$("memberEndConnectionPanel");if(panel)return panel;
+  let panel=$("memberEndConnectionPanel");
   if(!root.document)return null;
+  // The first DOMContentLoaded pass can run before the application's main
+  // workspace is mounted. Re-home the panel when the model is built, after
+  // the workspace and its stage panels exist.
+  const host=$("shedLayoutPanel")||$("model3DPanel")||root.document.querySelector("main");
+  if(panel){
+   if(host?.parentNode&&panel.parentNode!==host.parentNode)host.parentNode.insertBefore(panel,host.nextSibling);
+   return panel;
+  }
   panel=root.document.createElement("section");panel.id="memberEndConnectionPanel";panel.className="panel";
   panel.innerHTML='<div class="panel-title"><h3>فرض اتصال انتهایی مهاربندها در تحلیل سه‌بعدی</h3><span class="status">انتخاب مستقل دو انتها</span></div>'+
    '<div class="notice">این انتخاب فقط فرض تحلیلی را تعیین می‌کند. «پیوسته» یعنی دوران‌های گره مشترک آزاد نشده‌اند؛ «مفصلی» یعنی سه دوران محلی rx، ry و rz در همان انتها آزاد می‌شوند. پیش‌فرض همه مهاربندها پیوسته و بدون آزادسازی است. وضعیت اتصال فیزیکی، ورق گاست، پیچ و جوش همچنان تأییدنشده می‌ماند و باید با نقشه واقعی کنترل شود.</div>'+
@@ -62,8 +70,8 @@
    '<div class="field"><label for="braceConnectionI">اتصال انتهای I (ابتدا)</label><select id="braceConnectionI"><option value="continuous">پیوسته ـ بدون آزادسازی</option><option value="pinned">مفصلی ـ آزادسازی rx, ry, rz</option></select></div>'+
    '<div class="field"><label for="braceConnectionJ">اتصال انتهای J (انتها)</label><select id="braceConnectionJ"><option value="continuous">پیوسته ـ بدون آزادسازی</option><option value="pinned">مفصلی ـ آزادسازی rx, ry, rz</option></select></div></div>'+
    '<div id="braceConnectionStatus" class="notice" aria-live="polite">هیچ تغییری ثبت نشده است؛ مدل قبلی بدون آزادسازی حفظ می‌شود.</div>';
-  const host=$("shedLayoutPanel")||$("model3DPanel")||root.document.querySelector("main");
-  if(host?.parentNode)host.parentNode.insertBefore(panel,host.nextSibling);else root.document.body.appendChild(panel);
+  const panelHost=$("shedLayoutPanel")||$("model3DPanel")||root.document.querySelector("main");
+  if(panelHost?.parentNode)panelHost.parentNode.insertBefore(panel,panelHost.nextSibling);else root.document.body.appendChild(panel);
   $("braceConnectionMember").addEventListener("change",e=>{selectedId=e.target.value;loadSelected();});
   ["braceConnectionI","braceConnectionJ"].forEach((id,index)=>$(id).addEventListener("change",e=>{
    if(!selectedId)return;
