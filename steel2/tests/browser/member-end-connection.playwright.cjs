@@ -102,6 +102,13 @@ const watchdog = setTimeout(() => {
       throw new Error("Full-model UI did not initialize: " + JSON.stringify({ diagnostics, pageErrors, consoleErrors, failedRequests, badResponses, cause: error.message }));
     }
     await page.locator("#btnBuildFullModel").click();
+    // Brace end-connection controls belong to the dedicated member/connections stage (step 5).
+    // Building the model populates the selector; then navigate to its owning stage.
+    await page.waitForFunction(() => {
+      const select = document.getElementById("braceConnectionMember");
+      return select && select.options.length > 1;
+    }, null, { timeout: 30000 });
+    await page.evaluate(() => window.SahroudWorkflow?.goToStep(5));
     await page.locator("#braceConnectionMember").waitFor({ state: "visible", timeout: 30000 });
 
     stage = "select brace and edit I/J releases";
