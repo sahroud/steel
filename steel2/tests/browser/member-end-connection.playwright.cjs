@@ -112,11 +112,24 @@ const watchdog = setTimeout(() => {
     try {
       await page.locator("#braceConnectionMember").waitFor({ state: "visible", timeout: 5000 });
     } catch (error) {
+      const locatorCount = await page.locator("#braceConnectionMember").count();
       const diagnostics = await page.evaluate(() => {
         const select = document.getElementById("braceConnectionMember");
         const panel = select?.closest(".panel");
+        const duplicateIdElements = Array.from(document.querySelectorAll('[id="braceConnectionMember"]')).map((node, index) => {
+          const style = getComputedStyle(node);
+          const rect = node.getBoundingClientRect();
+          return {
+            index, tag: node.tagName, parentPanelId: node.closest(".panel")?.id || null,
+            hidden: node.hidden, disabled: node.disabled, display: style.display,
+            visibility: style.visibility, width: rect.width, height: rect.height,
+            connected: node.isConnected
+          };
+        });
         return {
           currentStep: window.SahroudWorkflow?.getCurrentStep(),
+          duplicateIdCount: duplicateIdElements.length,
+          duplicateIdElements,
           panelExists: Boolean(panel), panelId: panel?.id || null,
           panelTitle: panel?.querySelector(".panel-title h3")?.textContent || null,
           workflowStage: panel?.dataset.workflowStage || null,
@@ -152,7 +165,7 @@ const watchdog = setTimeout(() => {
           })() : []
         };
       });
-      throw new Error("Brace connection panel remained hidden after stage navigation: " + JSON.stringify({ diagnostics, cause: error.message }));
+      throw new Error("Brace connection panel remained hidden after stage navigation: " + JSON.stringify({ diagnostics, locatorCount, cause: error.message }));
     }
 
     stage = "select brace and edit I/J releases";
