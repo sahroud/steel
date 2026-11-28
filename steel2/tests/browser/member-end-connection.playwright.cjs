@@ -124,7 +124,32 @@ const watchdog = setTimeout(() => {
           panelHidden: panel?.hidden ?? null,
           parentTag: panel?.parentElement?.tagName || null,
           parentId: panel?.parentElement?.id || null,
-          optionCount: select?.options.length || 0
+          optionCount: select?.options.length || 0,
+          selectHidden: select?.hidden ?? null,
+          selectDisabled: select?.disabled ?? null,
+          selectClass: select?.className || null,
+          selectStyle: select ? {
+            display: getComputedStyle(select).display,
+            visibility: getComputedStyle(select).visibility,
+            opacity: getComputedStyle(select).opacity,
+            width: getComputedStyle(select).width,
+            height: getComputedStyle(select).height,
+            rect: (() => { const r = select.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height}; })()
+          } : null,
+          ancestorChain: select ? (() => {
+            const chain=[]; let node=select;
+            while(node && chain.length<8) {
+              const style=getComputedStyle(node);
+              const rect=node.getBoundingClientRect();
+              chain.push({
+                tag:node.tagName,id:node.id||null,className:typeof node.className==="string"?node.className:null,
+                hidden:node.hidden,display:style.display,visibility:style.visibility,
+                width:rect.width,height:rect.height
+              });
+              node=node.parentElement;
+            }
+            return chain;
+          })() : []
         };
       });
       throw new Error("Brace connection panel remained hidden after stage navigation: " + JSON.stringify({ diagnostics, cause: error.message }));
