@@ -109,7 +109,26 @@ const watchdog = setTimeout(() => {
       return select && select.options.length > 1;
     }, null, { timeout: 30000 });
     await page.evaluate(() => window.SahroudWorkflow?.goToStep(5));
-    await page.locator("#braceConnectionMember").waitFor({ state: "visible", timeout: 30000 });
+    try {
+      await page.locator("#braceConnectionMember").waitFor({ state: "visible", timeout: 5000 });
+    } catch (error) {
+      const diagnostics = await page.evaluate(() => {
+        const select = document.getElementById("braceConnectionMember");
+        const panel = select?.closest(".panel");
+        return {
+          currentStep: window.SahroudWorkflow?.getCurrentStep(),
+          panelExists: Boolean(panel), panelId: panel?.id || null,
+          panelTitle: panel?.querySelector(".panel-title h3")?.textContent || null,
+          workflowStage: panel?.dataset.workflowStage || null,
+          workflowManaged: panel?.classList.contains("workflow-managed") || false,
+          panelHidden: panel?.hidden ?? null,
+          parentTag: panel?.parentElement?.tagName || null,
+          parentId: panel?.parentElement?.id || null,
+          optionCount: select?.options.length || 0
+        };
+      });
+      throw new Error("Brace connection panel remained hidden after stage navigation: " + JSON.stringify({ diagnostics, cause: error.message }));
+    }
 
     stage = "select brace and edit I/J releases";
     const memberSelect = page.locator("#braceConnectionMember");
