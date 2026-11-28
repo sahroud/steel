@@ -153,6 +153,15 @@ document.getElementById("stabilityScreenBtn").addEventListener("click",()=>{
   out.textContent="حل ماتریس سختی بدون بارگذاری موفق شد. "+result.nodeCount+" گره، "+result.memberCount+" عضو، "+supports.length+" تکیه‌گاه؛ درجات آزادی آزاد: "+result.equilibrium.freeDofCount+". با این حال این فقط غربال اولیه است و پایداری فیزیکی، مهاربندی واقعی، بارها، آزادسازی‌ها و ضوابط آیین‌نامه‌ای را تأیید نمی‌کند.";
  }catch(error){out.textContent="غربال اولیه متوقف شد: "+error.message+" هیچ نتیجه طراحی تولید نشد.";}
 });
+document.getElementById("loadGeneratorTestBtn").addEventListener("click",()=>{
+ const out=document.getElementById("loadGeneratorTestResult");
+ try{
+  const r=window.SahroudSteelLoadTests.run();
+  out.textContent=(r.passed?"آزمون تولید بار و جهت باد موفق بود. ":"آزمون ناموفق بود. ")+
+   r.tests.map(t=>(t.roofType==="gable"?"دوشیب":"تک‌شیب")+": منطقه برف "+t.region+"؛ برف با Ce فعلی "+t.snowAtCe.toFixed(3)+" و با دوبرابر کردن Ce "+t.snowAtDoubleCe.toFixed(3)+" kN/m²؛ اعضای باد چپ "+t.windLeftMembers+" و باد راست "+t.windRightMembers).join(" | ")+
+   ". "+r.scope;
+ }catch(error){out.textContent="آزمون تولید بار ناموفق: "+error.message;}
+});
 document.getElementById("geometryTestBtn").addEventListener("click",()=>{
  const out=document.getElementById("geometryTestResult");
  try{
