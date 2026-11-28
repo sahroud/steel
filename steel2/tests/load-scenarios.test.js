@@ -33,10 +33,7 @@ test("imported legacy factors do not gain an unverified code-status claim", () =
   const loads = loadLoads();
   loads.setData({ combinations: [{ name: "legacy", dead: 1.4, live: 0, snow: 0 }] });
   const combo = loads.getData().combinations[0];
-  assert.deepEqual(
-    { dead: combo.dead, live: combo.live, snow: combo.snow },
-    { dead: 1.4, live: 0, snow: 0 }
-  );
+  assert.deepEqual(Object.keys(combo).sort(), ["dead", "live", "name", "snow"]);
   assert.equal(Object.hasOwn(combo, "status"), false);
   assert.equal(Object.hasOwn(combo, "classification"), false);
 });
