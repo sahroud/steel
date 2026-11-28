@@ -106,16 +106,16 @@
     const dx=Math.abs(Number(b.x)-Number(a.x)),L=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
     if(!(L>0&&dx>0))throw Error("هندسه عضو دیوار انتهایی "+m.id+" نامعتبر است.");
     let tributaryHeight;
+    const localLevels=endGirtLevels.filter(level=>level<roof-1e-6);
     if(isGirt){
      const y=(Number(a.y)+Number(b.y))/2;
-     const idx=endGirtLevels.findIndex(v=>Math.abs(v-y)<1e-6);
+     const idx=localLevels.findIndex(v=>Math.abs(v-y)<1e-6);
      if(idx<0)throw Error("تراز قید دیوار انتهایی "+m.id+" تعیین نشد.");
-     const lower=idx===0?0:(endGirtLevels[idx-1]+y)/2;
-     const upper=idx===endGirtLevels.length-1?(y+roof)/2:(y+endGirtLevels[idx+1])/2;
+     const lower=idx===0?0:(localLevels[idx-1]+y)/2;
+     const upper=idx===localLevels.length-1?(y+roof)/2:(y+localLevels[idx+1])/2;
      tributaryHeight=Math.max(0,upper-lower);
     }else{
-     const below=endGirtLevels.filter(y=>y<roof-1e-6);
-     const last=below.length?below[below.length-1]:0;
+     const last=localLevels.length?localLevels[localLevels.length-1]:0;
      tributaryHeight=Math.max(0,(roof-last)/2);
     }
     const qNpm=pressure*tributaryHeight*(dx/L)*1000;
