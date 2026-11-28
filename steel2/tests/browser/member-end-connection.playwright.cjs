@@ -193,6 +193,17 @@ const watchdog = setTimeout(() => {
       return member?.endReleases?.i?.join(",") === "rx,ry,rz";
     }, braceId, { timeout: 10000 });
 
+    stage = "prepare a valid project for JSON export";
+    const loadValidation = await page.evaluate(() => {
+      const loads = window.SteelLoads.getData();
+      loads.deadAreaBasis = "horizontal-projection";
+      loads.liveAreaBasis = "horizontal-projection";
+      loads.snowAreaBasis = "horizontal-projection";
+      window.SteelLoads.setData(loads);
+      return window.SteelLoads.validate();
+    });
+    assert.equal(loadValidation, "", "test project must provide explicit roof load-area bases before export");
+
     stage = "export project JSON";
     const [download] = await Promise.all([
       page.waitForEvent("download"),
