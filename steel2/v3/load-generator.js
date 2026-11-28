@@ -12,7 +12,8 @@
   const snowGround=Number(inputs?.snowLoad),snowImportance=Number(inputs?.snowImportance),snowExposure=Number(inputs?.snowExposure),snowThermal=Number(inputs?.snowThermal);
   const windwardWall=Number(inputs?.windwardWallNet),leewardWall=Number(inputs?.leewardWallNet);
   const windwardRoof=Number(inputs?.windwardRoofNet),leewardRoof=Number(inputs?.leewardRoofNet);
-  for(const [key,label] of [["windwardWallNet","فشار خالص دیوار بادگیر"],["leewardWallNet","فشار خالص دیوار پشت به باد"],["windwardRoofNet","فشار خالص شیب بادگیر سقف"],["leewardRoofNet","فشار خالص شیب پشت به باد سقف"]]){
+  const windwardEndWall=Number(inputs?.windwardEndWallNet),leewardEndWall=Number(inputs?.leewardEndWallNet);
+  for(const [key,label] of [["windwardWallNet","فشار خالص دیوار بادگیر"],["leewardWallNet","فشار خالص دیوار پشت به باد"],["windwardRoofNet","فشار خالص شیب بادگیر سقف"],["leewardRoofNet","فشار خالص شیب پشت به باد سقف"],["windwardEndWallNet","فشار خالص دیوار انتهایی بادگیر"],["leewardEndWallNet","فشار خالص دیوار انتهایی پشت‌به‌باد"]]){
    if(inputs?.[key]===undefined||String(inputs[key]).trim()==="")throw Error(label+" باید از محاسبات مبحث ششم وارد شود؛ مقدار خالی پذیرفته نیست.");
    if(!Number.isFinite(Number(inputs[key])))throw Error(label+" عدد معتبر نیست.");
   }
@@ -87,6 +88,50 @@
    if(!(w>0))throw Error("عرض بارگیر باد برای قاب "+(i+1)+" نامعتبر است.");
    frameWidth.set(i+1,w);
   });
+  function endRoofY(x){
+   const g=model.geometry||{},span=Number(g.span),height=Number(g.height),rise=Number(g.rise);
+   return g.roofType==="mono"?height+rise*x/span:(x<=span/2?height+rise*x/(span/2):height+rise*(span-x)/(span/2));
+  }
+  const endGirtLevels=[...new Set(model.members.filter(m=>m.sectionKey==="endGirt").flatMap(m=>[nodes.get(m.start)?.y,nodes.get(m.end)?.y]).filter(v=>Number.isFinite(Number(v))).map(Number))].sort((a,b)=>a-b);
+  function makeEndWallWindCase(name,fromFront){
+   const members=model.members.map(m=>{
+    const isGirt=m.sectionKey==="endGirt"&&(m.endFace==="front"||m.endFace==="rear");
+    const isHead=m.sectionKey==="rafter"&&m.axis==="endwall"&&(m.endFace==="front"||m.endFace==="rear");
+    if(!isGirt&&!isHead)return {...m,analysisLoad:undefined};
+    const a=nodes.get(m.start),b=nodes.get(m.end);
+    const face=m.endFace,front=face==="front";
+    const pressure=fromFront?(front?windwardEndWall:leewardEndWall):(front?leewardEndWall:windwardEndWall);
+    const inwardSign=front?1:-1;
+    const midX=(Number(a.x)+Number(b.x))/2,roof=endRoofY(midX);
+    const dx=Math.abs(Number(b.x)-Number(a.x)),L=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+    if(!(L>0&&dx>0))throw Error("هندسه عضو دیوار انتهایی "+m.id+" نامعتبر است.");
+    let tributaryHeight;
+    if(isGirt){
+     const y=(Number(a.y)+Number(b.y))/2;
+     const idx=endGirtLevels.findIndex(v=>Math.abs(v-y)<1e-6);
+     if(idx<0)throw Error("تراز قید دیوار انتهایی "+m.id+" تعیین نشد.");
+     const lower=idx===0?0:(endGirtLevels[idx-1]+y)/2;
+     const upper=idx===endGirtLevels.length-1?(y+roof)/2:(y+endGirtLevels[idx+1])/2;
+     tributaryHeight=Math.max(0,upper-lower);
+    }else{
+     const below=endGirtLevels.filter(y=>y<roof-1e-6);
+     const last=below.length?below[below.length-1]:0;
+     tributaryHeight=Math.max(0,(roof-last)/2);
+    }
+    const qNpm=pressure*tributaryHeight*(dx/L)*1000;
+    const global=[0,0,inwardSign*qNpm];
+    const tr=engine.makeTransform([a.x,a.y,a.z],[b.x,b.y,b.z],[0,0,1]);
+    const local=tr.axes?["x","y","z"].map(k=>dot(tr.axes[k],global)):null;
+    if(!local||local.some(v=>!Number.isFinite(v)))throw Error("تبدیل بار باد طولی عضو "+m.id+" ناموفق بود.");
+    return {...m,analysisLoad:{uniformLocal:local}};
+   });
+   const totalN=members.reduce((sum,m)=>{
+    if(!m.analysisLoad)return sum;
+    const a=nodes.get(m.start),b=nodes.get(m.end),L=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+    return sum+Math.hypot(...m.analysisLoad.uniformLocal)*L;
+   },0);
+   cases[name]={model:{...model,members},resultant_kN:totalN/1000,direction:fromFront?"باد از پیشانی به انتها (+Z)":"باد از انتها به پیشانی (-Z)"};
+  }
   function makeWindCase(name,fromLeft){
    const members=model.members.map(m=>{
     const isColumn=m.sectionKey==="column"&&m.axis==="transverse";
@@ -125,7 +170,9 @@
   }
   makeWindCase("WIND_FROM_LEFT",true);
   makeWindCase("WIND_FROM_RIGHT",false);
-  return {cases,rows:ordered.map((r,i)=>({row:r.key,tributaryWidth_m:tributary.get(r.key)})),snow:{ground_kN_m2:snowGround,importanceFactor:snowImportance,exposureFactor:snowExposure,thermalFactor:snowThermal,slopeAngle_deg:alpha,slopeFactor:snowSlope,balancedRoof_kN_m2:snowRoof,region:snowRegion},scope:"بار مرده، زنده و برف متوازن روی پرلین‌ها؛ باد عرضی روی ستون‌ها و رفترهای قاب‌های اصلی با فشار خالص ورودی کاربر. فشارهای باد باید قبلاً طبق مبحث ششم و با ضرایب خارجی/داخلی تعیین شوند. باد طولی روی دیوارهای انتهایی، اثرات دینامیکی، پیچش کلی، اجزای فرعی و ترکیبات بار هنوز پوشش داده نشده‌اند."};
+  makeEndWallWindCase("WIND_FROM_FRONT",true);
+  makeEndWallWindCase("WIND_FROM_REAR",false);
+  return {cases,rows:ordered.map((r,i)=>({row:r.key,tributaryWidth_m:tributary.get(r.key)})),snow:{ground_kN_m2:snowGround,importanceFactor:snowImportance,exposureFactor:snowExposure,thermalFactor:snowThermal,slopeAngle_deg:alpha,slopeFactor:snowSlope,balancedRoof_kN_m2:snowRoof,region:snowRegion},scope:"بار مرده، زنده و برف متوازن روی پرلین‌ها؛ باد عرضی روی ستون‌ها و رفترهای قاب‌های اصلی و باد طولی روی قیدها و تیر لبه دیوارهای انتهایی با فشار خالص ورودی کاربر. فشارها باید قبلاً طبق مبحث ششم تعیین شوند. باد طولی سقف، اثرات دینامیکی، پیچش کلی، اجزای فرعی و ترکیبات بار هنوز پوشش داده نشده‌اند."};
  }
  root.SahroudSteelLoads={generate};
 })(window);
