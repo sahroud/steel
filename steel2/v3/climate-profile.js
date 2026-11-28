@@ -33,10 +33,12 @@
     const el = document.getElementById("climateNotice");
     if (el) el.textContent = message;
   }
-  function setEditability(isReferenceCity) {
-    ["snowRegion", "windPressure", "climateLatitude", "climateLongitude"].forEach(name => {
+  function setEditability() {
+    // City profiles are defaults only. Engineers must be able to override every
+    // climate input for the exact site while retaining the selected city.
+    climateFields.forEach(name => {
       const el = field(name);
-      if (el) el.readOnly = !!isReferenceCity;
+      if (el) el.readOnly = false;
     });
   }
   function notifyAutosave() {
@@ -48,11 +50,11 @@
   function applyCityProfile() {
     const city = field("city")?.value || "shahroud";
     const isShahroud = city === "shahroud";
-    setEditability(isShahroud);
+    setEditability();
     if (isShahroud) {
       Object.entries(shahroud).forEach(([key, value]) => set(key, value));
       updateNotice(
-        "پروفایل اولیه شاهرود بارگذاری شد: Ps زمین = 1.00 kN/m²، منطقه برف ۳، سرعت مبنای باد = ۹۰ km/h و q ≈ ۰٫۳۸۳ kN/m². این داده‌ها پیش‌فرض پروژه‌اند، نه تأیید نهایی طراحی؛ بار برف بام، ضرایب باد، توپوگرافی، ارتفاع و مختصات باید برای نشانی دقیق پروژه با مرجع رسمی کنترل شوند."
+        "پروفایل اولیه شاهرود بارگذاری شد: Ps زمین = 1.00 kN/m²، منطقه برف ۳، سرعت مبنای باد = ۹۰ km/h و q ≈ ۰٫۳۸۳ kN/m². این داده‌ها پیش‌فرض قابل ویرایش پروژه‌اند، نه تأیید نهایی طراحی؛ همه فیلدهای اقلیمی قابل اصلاح هستند. بار برف بام، ضرایب باد، توپوگرافی، ارتفاع و مختصات باید برای محل دقیق پروژه با مرجع رسمی کنترل شوند."
       );
     } else {
       climateFields.forEach(name => set(name, ""));
