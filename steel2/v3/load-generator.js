@@ -9,7 +9,7 @@
   if(!model||!Array.isArray(model.nodes)||!Array.isArray(model.members))throw Error("مدل هندسی معتبر نیست.");
   if(!engine||typeof engine.makeTransform!=="function")throw Error("تبدیل محورهای محلی موتور تحلیل در دسترس نیست.");
   const dead=Number(inputs?.deadLoad),live=Number(inputs?.liveLoad);
-  const snowGround=Number(inputs?.snowLoad),snowImportance=Number(inputs?.snowImportance),snowThermal=Number(inputs?.snowThermal);
+  const snowGround=Number(inputs?.snowLoad),snowImportance=Number(inputs?.snowImportance),snowExposure=Number(inputs?.snowExposure),snowThermal=Number(inputs?.snowThermal);
   const windwardWall=Number(inputs?.windwardWallNet),leewardWall=Number(inputs?.leewardWallNet);
   const windwardRoof=Number(inputs?.windwardRoofNet),leewardRoof=Number(inputs?.leewardRoofNet);
   for(const [key,label] of [["windwardWallNet","فشار خالص دیوار بادگیر"],["leewardWallNet","فشار خالص دیوار پشت به باد"],["windwardRoofNet","فشار خالص شیب بادگیر سقف"],["leewardRoofNet","فشار خالص شیب پشت به باد سقف"]]){
@@ -20,6 +20,7 @@
   const roofSurface=String(inputs?.roofSurface||"");
   if(!Number.isFinite(snowGround)||snowGround<0)throw Error("بار برف مبنای زمین باید عددی و نامنفی باشد.");
   if(!Number.isFinite(snowImportance)||snowImportance<=0)throw Error("ضریب اهمیت برف باید از جدول مربوط به گروه خطرپذیری وارد شود.");
+  if(!Number.isFinite(snowExposure)||snowExposure<=0)throw Error("ضریب برف‌گیری Ce باید عددی مثبت و بر اساس شرایط واقعی سایت و ضابطه رسمی وارد شود.");
   if(!Number.isFinite(snowThermal)||snowThermal<1||snowThermal>1.3)throw Error("ضریب شرایط دمایی برف باید بین 1 تا 1.3 باشد.");
   if(!Number.isFinite(snowRegion)||snowRegion<1||snowRegion>6)throw Error("منطقه بار برف معتبر نیست.");
   if(!Number.isFinite(roofSlopePercent)||roofSlopePercent<0)throw Error("شیب سقف برای محاسبه برف معتبر نیست.");
@@ -28,7 +29,6 @@
   const alpha=Math.atan(roofSlopePercent/100)*180/Math.PI;
   const alpha0=roofSurface==="slippery"?(snowThermal===1?5:(snowThermal<=1.1?10:15)):(snowThermal===1?30:45);
   const snowSlope=alpha<=alpha0?1:(alpha>=70?0:1-(alpha-alpha0)/(70-alpha0));
-  const snowExposure=1;
   const snowRoof=snowGround*snowImportance*snowExposure*snowThermal*snowSlope;
   if(!Number.isFinite(dead)||dead<0)throw Error("بار مرده سقف باید عددی و نامنفی باشد.");
   if(!Number.isFinite(live)||live<0)throw Error("بار زنده سقف باید عددی و نامنفی باشد.");
