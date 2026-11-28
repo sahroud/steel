@@ -158,7 +158,7 @@ document.getElementById("loadGeneratorTestBtn").addEventListener("click",()=>{
  try{
   const r=window.SahroudSteelLoadTests.run();
   out.textContent=(r.passed?"آزمون تولید بار و جهت باد موفق بود. ":"آزمون ناموفق بود. ")+
-   r.tests.map(t=>(t.roofType==="gable"?"دوشیب":"تک‌شیب")+": منطقه برف "+t.region+"؛ برف با Ce فعلی "+t.snowAtCe.toFixed(3)+" و با دوبرابر کردن Ce "+t.snowAtDoubleCe.toFixed(3)+" kN/m²؛ اعضای باد چپ "+t.windLeftMembers+" و باد راست "+t.windRightMembers).join(" | ")+
+   r.tests.map(t=>(t.roofType==="gable"?"دوشیب":"تک‌شیب")+": منطقه برف "+t.region+"؛ برف با Ce فعلی "+t.snowAtCe.toFixed(3)+" و با دوبرابر کردن Ce "+t.snowAtDoubleCe.toFixed(3)+" kN/m²؛ اعضای باد چپ "+t.windLeftMembers+" و باد راست "+t.windRightMembers+"؛ باد طولی پیشانی/انتها "+t.windFrontMembers+"/"+t.windRearMembers).join(" | ")+
    ". "+r.scope;
  }catch(error){out.textContent="آزمون تولید بار ناموفق: "+error.message;}
 });
