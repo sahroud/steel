@@ -59,7 +59,9 @@
 <label>فشار خالص دیوار پشت‌به‌باد (kN/m²)<input name="leewardWallNet" type="number" step=".01" required placeholder="ورود طبق مبحث ۶"></label>
 <label>فشار خالص شیب بادگیر سقف (kN/m²)<input name="windwardRoofNet" type="number" step=".01" required placeholder="فشار مثبت / مکش منفی"></label>
 <label>فشار خالص شیب پشت‌به‌باد سقف (kN/m²)<input name="leewardRoofNet" type="number" step=".01" required placeholder="فشار مثبت / مکش منفی"></label>
-<div class="wide callout warning">ضریب برف‌گیری Ce باید با توجه به شرایط بادخیزی، موانع و محل پروژه از ضوابط رسمی تعیین و مستند شود؛ مقدار ۱ فقط پیش‌فرض قابل ویرایش است. منطقه برف و بار برف زمین نیز باید برای محل دقیق پروژه بررسی و در صورت نیاز اصلاح شوند؛ انتخاب منطقه به‌تنهایی جایگزین ورود بار برف مستند نیست. این چهار مقدار باد باید فشار خالص طراحی پس از اعمال ضرایب فشار خارجی و داخلی، ضریب تندباد و ارتفاع مربوط طبق مبحث ششم و برای هر جهت باد باشند. مقدار مثبت برای دیوار یعنی فشار به داخل ساختمان؛ مقدار مثبت برای سقف یعنی فشار به سمت داخل/پایینِ سطح سقف؛ مکش را منفی وارد کنید. این نسخه فقط باد عرضی روی قاب‌های اصلی را توزیع می‌کند و محاسبه خودکار ضرایب باد یا باد طولی را انجام نمی‌دهد.</div>
+<label>فشار خالص دیوار انتهایی بادگیر (kN/m²)<input name="windwardEndWallNet" type="number" step=".01" required placeholder="فشار مثبت / مکش منفی"></label>
+<label>فشار خالص دیوار انتهایی پشت‌به‌باد (kN/m²)<input name="leewardEndWallNet" type="number" step=".01" required placeholder="فشار مثبت / مکش منفی"></label>
+<div class="wide callout warning">ضریب برف‌گیری Ce باید با توجه به شرایط بادخیزی، موانع و محل پروژه از ضوابط رسمی تعیین و مستند شود؛ مقدار ۱ فقط پیش‌فرض قابل ویرایش است. منطقه برف و بار برف زمین نیز باید برای محل دقیق پروژه بررسی و در صورت نیاز اصلاح شوند؛ انتخاب منطقه به‌تنهایی جایگزین ورود بار برف مستند نیست. این چهار مقدار باد باید فشار خالص طراحی پس از اعمال ضرایب فشار خارجی و داخلی، ضریب تندباد و ارتفاع مربوط طبق مبحث ششم و برای هر جهت باد باشند. مقدار مثبت برای دیوار یعنی فشار به داخل ساختمان؛ مقدار مثبت برای سقف یعنی فشار به سمت داخل/پایینِ سطح سقف؛ مکش را منفی وارد کنید. این نسخه باد عرضی قاب‌های اصلی و باد طولی دیوارهای انتهایی را با فشارهای خالص ورودی توزیع می‌کند؛ فشارهای طراحی و ضرایب باد باید جداگانه طبق مبحث ششم تعیین شوند. باد طولی سقف و پیچش کلی هنوز محاسبه نمی‌شود.</div>
 <label>فشار مبنای باد q (kN/m²)<input name="windPressure" type="number" min="0" step=".001" value=".383" readonly></label>
 <label>ارتفاع مبنای ایستگاه (متر)<input name="climateElevation" type="number" min="0" step="1" value="1349"></label>
 <label>عرض جغرافیایی<input name="climateLatitude" type="number" step=".001" value="36.421" readonly></label>
@@ -142,12 +144,12 @@
 </form>
 <footer>SAHROUD STEEL · ابزار کمکی مهندس محاسب · خروجی اجرایی فقط پس از تکمیل کنترل‌ها و تأیید مهندس مسئول</footer>
 </main>
-<script src="engine-core.js?v=1" defer></script><script src="load-generator.js?v=6" defer></script><script src="section-catalog.js?v=4" defer></script>
+<script src="engine-core.js?v=1" defer></script><script src="load-generator.js?v=7" defer></script><script src="section-catalog.js?v=4" defer></script>
 <script src="engine-geometry.js?v=1" defer></script>
 <script src="engine-self-test.js?v=1" defer></script>
 <script src="geometry-self-test.js?v=1" defer></script>
 <script src="load-generator-self-test.js?v=1" defer></script>
 <script src="engine-adapter.js?v=2" defer></script>
 <script src="section-profile-generator.js?v=1" defer></script>
-<script src="section-geometry.js?v=2"></script><script src="app.js?v=21" defer></script><script src="climate-profile.js?v=2" defer></script><script src="project-audit.js?v=1" defer></script><script src="foundation-screen.js?v=10" defer></script>
+<script src="section-geometry.js?v=2"></script><script src="app.js?v=22" defer></script><script src="climate-profile.js?v=2" defer></script><script src="project-audit.js?v=1" defer></script><script src="foundation-screen.js?v=10" defer></script>
 </body></html>
