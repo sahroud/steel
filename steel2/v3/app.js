@@ -211,7 +211,7 @@ document.getElementById("roofGravityAnalyzeBtn").addEventListener("click",()=>{
   const supports=window.SahroudSteelSections.supports(built.model,field("baseCondition").value);
   if(!supports.length||supports.length!==built.model.supportNodes.length)throw Error("تکیه‌گاه‌ها ناقص یا نامعتبرند.");
   const results={};
-  for(const name of ["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT"]){
+  for(const name of ["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT","WIND_FROM_FRONT","WIND_FROM_REAR"]){
    const r=window.SahroudSteel3D.analyze(cases[name].model,{
     sectionResolver:resolver,supports,nodalLoads:[],releasePurlinRafterRotation:true
    });
@@ -229,10 +229,10 @@ document.getElementById("roofGravityAnalyzeBtn").addEventListener("click",()=>{
     " و لنگر "+fmt(r.equilibrium.relativeMomentResidual);
   };
   out.textContent="تحلیل خطی هر دو حالت بارگذاری با داده‌های فعلی فرم انجام شد. "+describe("DEAD_ROOF","بار مرده")+
-   " | "+describe("LIVE_ROOF","بار زنده")+" | "+describe("BALANCED_SNOW_ROOF","برف متوازن")+" | "+describe("WIND_FROM_LEFT","باد از چپ")+" | "+describe("WIND_FROM_RIGHT","باد از راست")+
+   " | "+describe("LIVE_ROOF","بار زنده")+" | "+describe("BALANCED_SNOW_ROOF","برف متوازن")+" | "+describe("WIND_FROM_LEFT","باد از چپ")+" | "+describe("WIND_FROM_RIGHT","باد از راست")+" | "+describe("WIND_FROM_FRONT","باد از پیشانی")+" | "+describe("WIND_FROM_REAR","باد از انتها")+
    ". بار برف متوازن محاسبه‌شده "+generated.snow.balancedRoof_kN_m2.toFixed(3)+" kN/m² (Cs="+generated.snow.slopeFactor.toFixed(3)+"). بار مرده کل برآوردشده "+generated.cases.DEAD_ROOF.totalVertical_kN.toFixed(2)+
    " kN، بار زنده "+generated.cases.LIVE_ROOF.totalVertical_kN.toFixed(2)+" kN و برف متوازن کل "+generated.cases.BALANCED_SNOW_ROOF.totalVertical_kN.toFixed(2)+
-   " kN است. نتایج خام در window.SahroudSteelV3AnalysisResults نگهداری شد. این تحلیل بدون ترکیبات آیین‌نامه‌ای، برف نامتوازن/جزئی/انباشتگی/لغزش، باد طولی و اثرات دینامیکی باد، جرثقیل، P-Delta، کمانش و طراحی مقاومت/اتصالات است و تأیید نهایی سازه محسوب نمی‌شود.";
+   " kN است. نتایج خام در window.SahroudSteelV3AnalysisResults نگهداری شد. این تحلیل خطی اکنون هر چهار جهت باد عرضی و طولی را جداگانه حل می‌کند؛ با این حال بدون ترکیبات آیین‌نامه‌ای، برف نامتوازن/جزئی/انباشتگی/لغزش، باد طولی سقف و اثرات دینامیکی، جرثقیل، P-Delta، کمانش و طراحی مقاومت/اتصالات است و تأیید نهایی سازه محسوب نمی‌شود.";
  }catch(error){out.textContent="تحلیل بار سقف متوقف شد: "+error.message+" هیچ نتیجه طراحی یا تأیید سازه‌ای صادر نشد.";}
 });
 document.getElementById("saveBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(data(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sahroud-steel-project.json";a.click();URL.revokeObjectURL(url);setStatus("فایل پشتیبان پروژه آماده شد");});
