@@ -99,7 +99,7 @@
 <label>لنگر خدمت حول محور z (kN.m)<input name="footingMz" type="number" step=".1" placeholder="از واکنش تحلیل/ترکیب خدمت"></label>
 <div class="wide callout"><b>غربال مقدماتی فشار زیر پی</b><p>با واردکردن واکنش‌های خدمت N و Mx و Mz، فشارهای تقریبی زیر پی و خروج از مرکزیت محاسبه می‌شوند. بارها باید از ترکیب خدمت معتبر و متناسب با مبنای خالص/ناخالص ظرفیت خاک باشند. این ابزار جایگزین طراحی کامل فونداسیون نیست.</p><button type="button" id="foundationScreenBtn" class="secondary">کنترل مقدماتی فشار زیر پی</button>
 <div class="field-grid" style="margin-top:12px">
-<label>حالت تحلیل<select id="foundationReactionCase"><option value="DEAD_ROOF">بار مرده سقف</option><option value="LIVE_ROOF">بار زنده سقف</option><option value="BALANCED_SNOW_ROOF">برف متوازن</option><option value="WIND_FROM_LEFT">باد از چپ</option><option value="WIND_FROM_RIGHT">باد از راست</option></select></label>
+<label>حالت تحلیل<select id="foundationReactionCase"><option value="DEAD_ROOF">بار مرده سقف</option><option value="LIVE_ROOF">بار زنده سقف</option><option value="BALANCED_SNOW_ROOF">برف متوازن</option><option value="WIND_FROM_LEFT">باد از چپ</option><option value="WIND_FROM_RIGHT">باد از راست</option><option value="WIND_FROM_FRONT">باد از پیشانی</option><option value="WIND_FROM_REAR">باد از انتها</option></select></label>
 <label>گره تکیه‌گاهی<select id="foundationReactionNode"><option value="">ابتدا تحلیل بار را اجرا کنید</option></select></label>
 </div>
 <button type="button" id="foundationReactionRefresh" class="secondary">خواندن واکنش‌های تحلیل موجود</button>
@@ -113,6 +113,8 @@
 <label>ضریب برف S<input id="factorBALANCED_SNOW_ROOF" type="number" step=".01" placeholder="از ضابطه"></label>
 <label>ضریب باد از چپ W+<input id="factorWIND_FROM_LEFT" type="number" step=".01" placeholder="از ضابطه"></label>
 <label>ضریب باد از راست W−<input id="factorWIND_FROM_RIGHT" type="number" step=".01" placeholder="از ضابطه"></label>
+<label>ضریب باد از پیشانی W+Z<input id="factorWIND_FROM_FRONT" type="number" step=".01" placeholder="از ضابطه"></label>
+<label>ضریب باد از انتها W−Z<input id="factorWIND_FROM_REAR" type="number" step=".01" placeholder="از ضابطه"></label>
 </div>
 <button type="button" id="reactionComboCalculate" class="secondary">محاسبه واکنش ترکیبی</button>
 <button type="button" id="reactionComboTransferN" class="secondary">انتقال قدرمطلق نیروی قائم ترکیبی به N</button>
@@ -133,7 +135,7 @@
 <article><b>گزارش نهایی</b><span>گزارش محاسبات، منابع، فرضیات و فهرست موارد ناقص</span><em>در انتظار تولید</em></article>
 </div><div class="callout warning">در این مرحله رابط و مدل داده پایه ساخته شده‌اند؛ نتایج مهندسی تا اتصال و اعتبارسنجی موتورهای محاسباتی تولید نمی‌شوند.</div><div class="callout"><b>ممیزی یکپارچه پروژه</b><p>این گزارش ورودی‌های ناقص، موارد مانع، محدودیت‌های پیاده‌سازی و وضعیت اولیه مقاطع را بررسی می‌کند. گزارش ممیزی به‌معنای طراحی یا تأیید سازه نیست.</p><button type="button" id="projectAuditBtn" class="secondary">تهیه گزارش ممیزی و ذخیره فایل</button><div id="projectAuditResult" class="readiness" style="white-space:pre-wrap" aria-live="polite"></div></div><button type="button" id="engineCheckBtn" class="primary">بررسی آمادگی اتصال موتورهای محاسباتی</button><div id="engineReadiness" class="readiness" aria-live="polite"></div>
 <div class="callout"><b>تولید حالت‌های بار ثقلی سقف</b><p>بار مرده و بار زنده سطحی سقف به‌طور جداگانه و با عرض بارگیر هندسی روی پرلین‌های طولی توزیع می‌شوند. این مرحله هنوز ترکیبات بار آیین‌نامه‌ای، برف بام، باد، جرثقیل یا تحلیل سازه را انجام نمی‌دهد.</p><button type="button" id="roofGravityLoadBtn" class="secondary">تولید بار مرده و زنده سقف</button><div id="roofGravityLoadResult" class="readiness" aria-live="polite"></div></div>
-<div class="callout"><b>تحلیل خطی سه‌بعدی تحت بارهای سقف</b><p>پس از تولید بارهای سقف و تعریف مقاطع معتبر برای تمام گروه‌های اعضا، دو حالت DEAD و LIVE جداگانه تحلیل می‌شوند. این تحلیل خطی مرتبه اول است و جایگزین ترکیبات بار و کنترل‌های آیین‌نامه‌ای نیست.</p><button type="button" id="roofGravityAnalyzeBtn" class="primary">تحلیل دو حالت بار سقف</button><div id="roofGravityAnalysisResult" class="readiness" aria-live="polite"></div></div>
+<div class="callout"><b>تحلیل خطی سه‌بعدی تحت بارهای سقف</b><p>پس از تعریف مقاطع معتبر برای تمام گروه‌های اعضا، هفت حالت بار مرده، زنده، برف متوازن و چهار جهت باد جداگانه تحلیل می‌شوند. این تحلیل خطی مرتبه اول است و جایگزین ترکیبات بار و کنترل‌های آیین‌نامه‌ای نیست.</p><button type="button" id="roofGravityAnalyzeBtn" class="primary">تحلیل هفت حالت بارگذاری</button><div id="roofGravityAnalysisResult" class="readiness" aria-live="polite"></div></div>
 <div class="callout"><b>تولید مدل هندسی مستقل</b><p>مدل هندسی اولیه برای سقف دوشیب یا تک‌شیب، قاب‌ها، پرلین‌ها، قیدها و مهاربندهای پیشنهادی.</p>
 <button type="button" id="buildGeometryBtn" class="primary">تولید مدل هندسی پروژه</button><div id="geometryResult" class="readiness" aria-live="polite"></div></div>
 <div class="callout"><b>آزمون هندسه دو نوع سقف</b><p>کنترل تعداد قاب‌ها، گره‌ها، اعضا، تکیه‌گاه‌ها و اتصال هندسی در دو حالت سقف.</p><button type="button" id="geometryTestBtn" class="secondary">آزمون هندسه دوشیب و تک‌شیب</button><div id="geometryTestResult" class="readiness" aria-live="polite"></div></div>
@@ -151,5 +153,5 @@
 <script src="load-generator-self-test.js?v=1" defer></script>
 <script src="engine-adapter.js?v=2" defer></script>
 <script src="section-profile-generator.js?v=1" defer></script>
-<script src="section-geometry.js?v=2"></script><script src="app.js?v=25" defer></script><script src="climate-profile.js?v=2" defer></script><script src="project-audit.js?v=1" defer></script><script src="foundation-screen.js?v=10" defer></script>
+<script src="section-geometry.js?v=2"></script><script src="app.js?v=26" defer></script><script src="climate-profile.js?v=2" defer></script><script src="project-audit.js?v=1" defer></script><script src="foundation-screen.js?v=10" defer></script>
 </body></html>
