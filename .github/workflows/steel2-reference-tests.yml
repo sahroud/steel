@@ -60,6 +60,8 @@ on:
       - "steel2/js/connection-demand-registry.js"
       - "steel2/index.html"
       - "steel2/tests/**"
+      - "steel2/tests/browser/**"
+      - "steel2/js/stepwise-workflow.js"
       - ".github/workflows/steel2-reference-tests.yml"
       - "steel2/js/knee-connection-demand-mapper.js"
       - "steel2/js/knee-connection-weld-detail-check.js"
