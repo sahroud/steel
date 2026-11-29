@@ -297,15 +297,17 @@
     if(!(a.dia>=6&&a.dia<=50))throw Error("قطر میلگرد راستای "+a.name+" باید بین 6 تا 50 میلی‌متر باشد.");
     if(!(a.spacing>0&&a.spacing<=1000))throw Error("فاصله میلگرد راستای "+a.name+" باید بیشتر از صفر و حداکثر 1000 میلی‌متر باشد.");
     const area=Math.PI*a.dia*a.dia/4;
-    const clearSpan=a.distribution*1000-2*cover;
-    if(!(clearSpan>0))throw Error("پوشش انتخابی در راستای "+a.name+" برای ابعاد پی بیش از حد است.");
+    /* Cover is clear cover to the outside bar surface; place bar centerlines at cover + dia/2. */
+    const centerlineOffset=cover+a.dia/2;
+    const clearSpan=a.distribution*1000-2*centerlineOffset;
+    if(!(clearSpan>0))throw Error("پوشش و قطر میلگرد در راستای "+a.name+" برای ابعاد پی بیش از حد است.");
     const count=Math.ceil(clearSpan/a.spacing)+1;
     if(count<2)throw Error("تعداد میلگرد راستای "+a.name+" نامعتبر است.");
     const actualSpacing=clearSpan/(count-1);
-    /* Use the realized spacing, not the requested maximum spacing, for As provided. */
+    /* Use realized center-to-center spacing, not the requested maximum, for As provided. */
     const provided=area*1000/actualSpacing;
     const ratio=provided/a.req;
-    const cutLength=a.barLength*1000-2*cover;
+    const cutLength=a.barLength*1000-2*centerlineOffset;
     if(!(cutLength>0))throw Error("طول برش میلگرد راستای "+a.name+" نامعتبر است.");
     const totalM=count*cutLength/1000;
     const kgPerM=a.dia*a.dia/162;
@@ -316,7 +318,7 @@
     lines.push("جدول مقدماتی راستای "+a.name+": تعداد "+count+" شاخه | طول برش هر شاخه "+fmt(cutLength/1000)+" m | فاصله واقعی "+fmt(actualSpacing)+" mm | طول کل "+fmt(totalM)+" m | وزن تقریبی "+fmt(weight)+" kg");
    }
    lines.push("جمع دو راستا: طول کل "+fmt(totalLength)+" m | وزن نظری تقریبی "+fmt(totalWeight)+" kg (بدون پرت، خم، قلاب، وصله و میلگردهای اضافی).");
-   lines.push("فرض: X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده؛ پوشش از هر دو انتهای طول و عرض کسر شده است. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
+   lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
    rebarOut.textContent=lines.join("\n");
   }catch(e){if(rebarOut)rebarOut.textContent="کنترل انجام نشد: "+e.message;}
