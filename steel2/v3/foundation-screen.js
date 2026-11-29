@@ -283,47 +283,25 @@
  rebarBtn?.addEventListener("click",()=>{
   try{
    const read=id=>{const e=document.getElementById(id);return e&&String(e.value).trim()!==""?Number(e.value):NaN;};
-   const B=value("footingWidth"),L=value("footingLength"),cover=read("footingRebarCover");
-   if(!(Number.isFinite(B)&&B>0&&Number.isFinite(L)&&L>0))throw Error("ابعاد معتبر و محدود B و L پی را وارد کنید.");
-   if(!(Number.isFinite(cover)&&cover>=0))throw Error("پوشش خالص بتن باید عددی معتبر و نامنفی باشد.");
-   const axes=[
-    {name:"X",req:read("footingAsReqX"),dia:read("footingBarDiaX"),spacing:read("footingBarSpacingX"),barLength:B,distribution:L},
-    {name:"Z",req:read("footingAsReqZ"),dia:read("footingBarDiaZ"),spacing:read("footingBarSpacingZ"),barLength:L,distribution:B}
-   ];
+   const result=window.SahroudSteelFoundationRebar.calculate({
+    B:value("footingWidth"),L:value("footingLength"),cover:read("footingRebarCover"),
+    axes:[
+     {name:"X",req:read("footingAsReqX"),dia:read("footingBarDiaX"),spacing:read("footingBarSpacingX"),barLengthAxis:"B"},
+     {name:"Z",req:read("footingAsReqZ"),dia:read("footingBarDiaZ"),spacing:read("footingBarSpacingZ"),barLengthAxis:"L"}
+    ]
+   });
    const lines=["کنترل سطح مقطع فولاد و برآورد هندسی جدول میلگرد — نه طراحی آیین‌نامه‌ای"];
    let totalWeight=0,totalLength=0;
-   for(const a of axes){
-    if(!(Number.isFinite(a.req)&&a.req>0))throw Error("As موردنیاز راستای "+a.name+" باید عددی محدود و مثبت باشد.");
-    if(!(Number.isFinite(a.dia)&&a.dia>=6&&a.dia<=50))throw Error("قطر میلگرد راستای "+a.name+" باید عددی محدود و بین 6 تا 50 میلی‌متر باشد.");
-    if(!(Number.isFinite(a.spacing)&&a.spacing>0&&a.spacing<=1000))throw Error("فاصله میلگرد راستای "+a.name+" باید عددی محدود، بیشتر از صفر و حداکثر 1000 میلی‌متر باشد.");
-    const area=Math.PI*a.dia*a.dia/4;
-    /* Cover is clear cover to the outside bar surface; place bar centerlines at cover + dia/2. */
-    const centerlineOffset=cover+a.dia/2;
-    const distributionMm=a.distribution*1000;
-    const barLengthMm=a.barLength*1000;
-    const clearSpan=distributionMm-2*centerlineOffset;
-    const cutLength=barLengthMm-2*centerlineOffset;
-    if(!(Number.isFinite(clearSpan)&&clearSpan>0&&Number.isFinite(cutLength)&&cutLength>0))
-     throw Error("پوشش خالص و قطر میلگرد راستای "+a.name+" با ابعاد پی سازگار نیست؛ فاصله محور میلگرد تا لبه باید مثبت باشد.");
-    const count=Math.ceil(clearSpan/a.spacing)+1;
-    if(!Number.isSafeInteger(count)||count<2||count>1000)
-     throw Error("تعداد میلگرد راستای "+a.name+" خارج از محدوده قابل محاسبه است؛ فاصله انتخابی را بازبینی کنید.");
-    const actualSpacing=clearSpan/(count-1);
-    /* Use realized center-to-center spacing, not the requested maximum, for As provided. */
-    const provided=area*1000/actualSpacing;
-    const ratio=provided/a.req;
-    const totalM=count*cutLength/1000;
-    const kgPerM=a.dia*a.dia/162;
-    const weight=totalM*kgPerM;
-    totalLength+=totalM;totalWeight+=weight;
-    lines.push("راستای "+a.name+": As,req="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" | فاصله حداکثر درخواستی="+fmt(a.spacing)+" mm | فاصله واقعی="+fmt(actualSpacing)+" mm | As,prov="+fmt(provided)+" mm²/m | نسبت تأمین="+fmt(ratio*100)+"%");
-    lines.push(provided+1e-8>=a.req?"مقایسه سطح فولاد: مقدار تأمین‌شده از As ورودی کمتر نیست.":"مقایسه سطح فولاد: مقدار تأمین‌شده از As ورودی کمتر است؛ آرایش باید بازنگری شود.");
-    lines.push("جدول مقدماتی راستای "+a.name+": تعداد "+count+" شاخه | محور اولین/آخرین میلگرد در فاصله "+fmt(centerlineOffset)+" mm از لبه | طول برش هر شاخه "+fmt(cutLength/1000)+" m | فاصله واقعی "+fmt(actualSpacing)+" mm | طول کل "+fmt(totalM)+" m | وزن تقریبی "+fmt(weight)+" kg");
-   }
+   result.axes.forEach(a=>{
+    totalLength+=a.totalM;totalWeight+=a.weight;
+    lines.push("راستای "+a.name+": As,req="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" | فاصله حداکثر درخواستی="+fmt(a.spacing)+" mm | فاصله واقعی="+fmt(a.actualSpacing)+" mm | As,prov="+fmt(a.provided)+" mm²/m | نسبت تأمین="+fmt(a.ratio*100)+"%");
+    lines.push(a.provided+1e-8>=a.req?"مقایسه سطح فولاد: مقدار تأمین‌شده از As ورودی کمتر نیست.":"مقایسه سطح فولاد: مقدار تأمین‌شده از As ورودی کمتر است؛ آرایش باید بازنگری شود.");
+    lines.push("جدول مقدماتی راستای "+a.name+": تعداد "+a.count+" شاخه | محور اولین/آخرین میلگرد در فاصله "+fmt(a.centerlineOffset)+" mm از لبه | طول برش هر شاخه "+fmt(a.cutLength/1000)+" m | فاصله واقعی "+fmt(a.actualSpacing)+" mm | طول کل "+fmt(a.totalM)+" m | وزن تقریبی "+fmt(a.weight)+" kg");
+   });
    lines.push("جمع دو راستا: طول کل "+fmt(totalLength)+" m | وزن نظری تقریبی "+fmt(totalWeight)+" kg (بدون پرت، خم، قلاب، وصله و میلگردهای اضافی).");
    lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
-   rebarOut.textContent=lines.join("\n");
+   rebarOut.textContent=lines.join("\\n");
   }catch(e){if(rebarOut)rebarOut.textContent="کنترل انجام نشد: "+e.message;}
  });
  /* Prevent stale footing results from remaining visible after footing inputs change. */
