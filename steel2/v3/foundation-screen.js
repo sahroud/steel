@@ -280,6 +280,8 @@
  });
  const rebarBtn=document.getElementById("foundationRebarCheckBtn");
  const rebarOut=document.getElementById("foundationRebarCheckResult");
+ const printRebarBtn=document.getElementById("printFoundationRebarDrawing");
+ printRebarBtn?.addEventListener("click",()=>{const drawing=document.getElementById("foundationRebarDrawing");if(drawing?.dataset.ready==="true")window.print();});
  rebarBtn?.addEventListener("click",()=>{
   try{
    const read=id=>{const e=document.getElementById(id);return e&&String(e.value).trim()!==""?Number(e.value):NaN;};
@@ -426,6 +428,7 @@
     shapes.push('<text x="120" y="672" font-size="10" fill="#777">نمای پلان؛ تراز قائم، خم اجرایی، طول برش، مهاری و وصله در این تصویر نمایش داده نمی‌شوند.</text>');
     drawing.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" role="img" aria-label="نقشه پلان جانمایی میلگردهای فونداسیون" style="width:100%;height:auto;max-width:900px">'+shapes.join("")+'</svg>';
     drawing.dataset.ready="true";
+    if(printRebarBtn)printRebarBtn.disabled=false;
    }
   }catch(e){if(rebarOut)rebarOut.textContent="کنترل انجام نشد: "+e.message;}
  });
