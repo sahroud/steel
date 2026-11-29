@@ -46,10 +46,15 @@
    reactionOutput.textContent="واکنش قائم این گره فشاریِ مثبت نیست (احتمال کشش/بلندشدگی یا مقدار صفر). برای جلوگیری از تبدیل بلندشدگی به فشار، انتقال انجام نشد.";
    return;
   }
+  const fixed=r.fixedDofs||[];
+  const hasMx=fixed.includes(3),hasMz=fixed.includes(5);
+  const foundationMx=hasMx?-Number(r.values[3])/1000:0;
+  const foundationMz=hasMz?-Number(r.values[5])/1000:0;
+  if(!Number.isFinite(foundationMx)||!Number.isFinite(foundationMz)){reactionOutput.textContent="مؤلفه لنگر نامعتبر است؛ انتقال انجام نشد.";return;}
   form.elements.namedItem("footingN").value=String(vertical);
-  form.elements.namedItem("footingMx").value="";
-  form.elements.namedItem("footingMz").value="";
-  reactionOutput.textContent="واکنش قائم فشاریِ مثبت "+fmt(vertical)+" kN در N قرار گرفت. علامت واکنش حفظ شد؛ لنگرها منتقل نشدند. این فقط یک حالت بار منفرد است و برای طراحی نهایی کافی نیست.";
+  form.elements.namedItem("footingMx").value=String(foundationMx);
+  form.elements.namedItem("footingMz").value=String(foundationMz);
+  reactionOutput.textContent="N="+fmt(vertical)+" kN منتقل شد. لنگرهای وارد بر پی با عکس‌علامت واکنش سازه‌ای: Mx="+fmt(foundationMx)+" و Mz="+fmt(foundationMz)+" kN.m؛ "+(hasMx&&hasMz?"هر دو مؤلفه در تکیه‌گاه گیردار موجود بودند.":"تکیه‌گاه مفصلی است؛ لنگرهای مقیدشده در مدل صفرند.")+" فقط یک حالت بار منفرد است و برای طراحی نهایی کافی نیست.";
  });
 
  /* User-entered factors only; this module does not prescribe code combinations. */
@@ -129,8 +134,14 @@
    window.SahroudSteelV3CombinedReaction=r;
    const n=r.total[1]/1000;
    if(!(n>1e-9))throw Error("Fy ترکیبی فشاریِ مثبت نیست؛ انتقال برای جلوگیری از تبدیل کشش/بلندشدگی به فشار متوقف شد.");
+   const hasMx=r.total.length===6&&r.factors&&comboCases.every(name=>window.SahroudSteelV3AnalysisResults?.[name]?.supportReactionsAll?.find(x=>String(x.nodeId)===r.nodeId)?.fixedDofs?.includes(3));
+   const hasMz=r.total.length===6&&r.factors&&comboCases.every(name=>window.SahroudSteelV3AnalysisResults?.[name]?.supportReactionsAll?.find(x=>String(x.nodeId)===r.nodeId)?.fixedDofs?.includes(5));
+   const mx=hasMx?-r.total[3]/1000:0,mz=hasMz?-r.total[5]/1000:0;
+   if(!Number.isFinite(mx)||!Number.isFinite(mz))throw Error("لنگر ترکیبی نامعتبر است.");
    form.elements.namedItem("footingN").value=String(n);
-   comboOut.textContent="Fy فشاریِ مثبت و با علامت اصلی، "+fmt(n)+" kN، به N منتقل شد. لنگرها خودکار منتقل نشدند؛ محورهای محلی پی و اعتبار ترکیب باید جداگانه کنترل شوند.";
+   form.elements.namedItem("footingMx").value=String(mx);
+   form.elements.namedItem("footingMz").value=String(mz);
+   comboOut.textContent="N="+fmt(n)+" kN منتقل شد. لنگرهای پی با عکس‌علامت واکنش سازه‌ای: Mx="+fmt(mx)+" و Mz="+fmt(mz)+" kN.m. "+(hasMx&&hasMz?"هر دو مؤلفه در تکیه‌گاه گیردار موجودند.":"تکیه‌گاه مفصلی است؛ لنگرهای مقیدشده در مدل صفرند.")+" این انتقال، اعتبار آیین‌نامه‌ای ترکیب را تضمین نمی‌کند.";
   }catch(e){comboOut.textContent="انتقال انجام نشد: "+e.message;}
  });
 
