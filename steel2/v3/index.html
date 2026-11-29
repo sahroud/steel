@@ -99,6 +99,7 @@
 <label>لنگر خدمت حول محور z (kN.m)<input name="footingMz" type="number" step=".1" placeholder="از واکنش تحلیل/ترکیب خدمت"></label>
 <label>نیروی افقی خدمت در راستای X، Hx (kN)<input name="footingHx" type="number" step=".1" placeholder="از واکنش تحلیل/ترکیب خدمت"></label>
 <label>نیروی افقی خدمت در راستای Z، Hz (kN)<input name="footingHz" type="number" step=".1" placeholder="از واکنش تحلیل/ترکیب خدمت"></label>
+<label>ضریب اصطکاک پایه پی و خاک، μ<input name="footingFriction" type="number" min="0" max="2" step=".01" placeholder="از گزارش ژئوتکنیک"></label>
 <div class="wide callout"><b>غربال مقدماتی فشار زیر پی</b><p>با واردکردن واکنش‌های خدمت N و Mx و Mz، فشارهای تقریبی زیر پی و خروج از مرکزیت محاسبه می‌شوند. بارها باید از ترکیب خدمت معتبر و متناسب با مبنای خالص/ناخالص ظرفیت خاک باشند. این ابزار جایگزین طراحی کامل فونداسیون نیست.</p><button type="button" id="foundationScreenBtn" class="secondary">کنترل مقدماتی فشار زیر پی</button>
 <div class="field-grid" style="margin-top:12px">
 <label>حالت تحلیل<select id="foundationReactionCase"><option value="DEAD_ROOF">بار مرده سقف</option><option value="LIVE_ROOF">بار زنده سقف</option><option value="BALANCED_SNOW_ROOF">برف متوازن</option><option value="WIND_FROM_LEFT">باد از چپ</option><option value="WIND_FROM_RIGHT">باد از راست</option><option value="WIND_FROM_FRONT">باد از پیشانی</option><option value="WIND_FROM_REAR">باد از انتها</option></select></label>
