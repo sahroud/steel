@@ -110,7 +110,8 @@
   assert(threeD.conflicts.some(x=>x.dimension==="3D"&&Math.abs(x.barElevationMm-83)<1e-9),"3D conflict must report the bottom bar center elevation in mm");
   const aboveLayer=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...obstacle3D,yMin:250,yMax:280}]}).planObstacleCheck;
   assert(aboveLayer.status==="clear","obstacle outside both reinforcement layer elevations should not conflict in 3D");
-  const topLayer=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...obstacle3D,yMin:115,yMax:135}]}).planObstacleCheck;
+  const topLayerObstacle={...obstacle3D,xMin:-820,xMax:-815,zMin:-10,zMax:10,yMin:115,yMax:135};
+  const topLayer=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[topLayerObstacle]}).planObstacleCheck;
   assert(topLayer.status==="conflict"&&topLayer.conflicts.some(x=>x.dimension==="3D"&&Math.abs(x.barElevationMm-124)<1e-9),"3D obstacle must be checked against the top reinforcement layer elevation");
   const cylindricalBolt={name:"بولت استوانه‌ای",type:"anchor_bolt",shape:"cylinder",centerX:0,centerZ:-817,radiusMm:5,yMin:70,yMax:90};
   const cylinderHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[cylindricalBolt]}).planObstacleCheck;
