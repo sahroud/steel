@@ -86,6 +86,16 @@
   const raw=input.planObstacles;
   if(raw===undefined||raw===null||raw.length===0)return {status:"not_checked",checked:0,conflicts:[],message:"تداخل صفحه‌ای با موانع کنترل نشده است؛ ابعاد و مختصات موانع را وارد کنید."};
   if(!Array.isArray(raw))throw new Error("فهرست موانع صفحه‌ای باید آرایه باشد.");
+  if(raw.length>100)throw new Error("تعداد موانع صفحه‌ای نباید از 100 مورد بیشتر باشد.");
+  const Bmm=B*1000,Lmm=L*1000;
+  raw.forEach((o,oi)=>{
+   if(!o||typeof o!=="object"||![o.xMin,o.xMax,o.zMin,o.zMax].every(Number.isFinite)||o.xMax<=o.xMin||o.zMax<=o.zMin)
+    throw new Error("مختصات مانع شماره "+(oi+1)+" معتبر نیست؛ xMin/xMax/zMin/zMax باید میلی‌متر و دارای بازه مثبت باشند.");
+   if(o.xMin < -Bmm/2 || o.xMax > Bmm/2 || o.zMin < -Lmm/2 || o.zMax > Lmm/2)
+    throw new Error("مانع شماره "+(oi+1)+" از محدوده پلان پی خارج است؛ مختصات را نسبت به مرکز پی و بر حسب میلی‌متر بازبینی کنید.");
+   const gap=o.clearanceMm===undefined?0:o.clearanceMm;
+   if(!Number.isFinite(gap)||gap<0)throw new Error("فاصله آزاد مانع شماره "+(oi+1)+" باید عددی نامنفی باشد.");
+  });
   const conflicts=[];
   let checked=0;
   const expanded=(o,r)=>{
