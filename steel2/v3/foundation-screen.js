@@ -293,10 +293,20 @@
    const lines=["کنترل سطح مقطع فولاد و برآورد هندسی جدول میلگرد — نه طراحی آیین‌نامه‌ای"];
    let totalWeight=0,totalLength=0;
    result.axes.forEach(a=>{
-    totalLength+=a.totalM;totalWeight+=a.weight;
-    lines.push("راستای "+a.name+": As,req="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" | فاصله حداکثر درخواستی="+fmt(a.spacing)+" mm | فاصله واقعی="+fmt(a.actualSpacing)+" mm | As,prov="+fmt(a.provided)+" mm²/m | نسبت تأمین="+fmt(a.ratio*100)+"%");
-    lines.push(a.provided+1e-8>=a.req?"مقایسه سطح فولاد: مقدار تأمین‌شده از As ورودی کمتر نیست.":"مقایسه سطح فولاد: مقدار تأمین‌شده از As ورودی کمتر است؛ آرایش باید بازنگری شود.");
-    lines.push("جدول مقدماتی راستای "+a.name+": تعداد "+a.count+" شاخه | محور اولین/آخرین میلگرد در فاصله "+fmt(a.centerlineOffset)+" mm از لبه | طول برش هر شاخه "+fmt(a.cutLength/1000)+" m | فاصله واقعی "+fmt(a.actualSpacing)+" mm | طول کل "+fmt(a.totalM)+" m | وزن تقریبی "+fmt(a.weight)+" kg");
+    const isShortRectAxis=a.name==="X"&&result.shortDirectionLayout;
+    const layout=isShortRectAxis?result.shortDirectionLayout:null;
+    const length=isShortRectAxis?layout.totalM:a.totalM;
+    const weight=isShortRectAxis?layout.weight:a.weight;
+    totalLength+=length;totalWeight+=weight;
+    if(isShortRectAxis){
+     lines.push("راستای کوتاه X: As ورودی="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" | آرایش سه‌نوار؛ از جدول یکنواخت این راستا استفاده نشده است.");
+     layout.regions.forEach(r=>lines.push(r.name+": "+r.count+" شاخه | بازه مختصات عرضی "+fmt(r.from)+" تا "+fmt(r.to)+" mm | فاصله واقعی="+fmt(r.actualSpacing)+" mm | As تأمین‌شده="+fmt(r.provided)+" mm²/m | طول برش="+fmt(r.cutLength/1000)+" m"));
+     lines.push("جمع راستای کوتاه X: "+layout.totalBars+" شاخه | طول کل="+fmt(layout.totalM)+" m | وزن="+fmt(layout.weight)+" kg.");
+    }else{
+     lines.push("راستای "+a.name+": As,req="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" | فاصله حداکثر درخواستی="+fmt(a.spacing)+" mm | فاصله واقعی="+fmt(a.actualSpacing)+" mm | As,prov="+fmt(a.provided)+" mm²/m | نسبت تأمین="+fmt(a.ratio*100)+"%");
+     lines.push(a.provided+1e-8>=a.req?"مقایسه سطح فولاد: مقدار تأمین‌شده از As ورودی کمتر نیست.":"مقایسه سطح فولاد: مقدار تأمین‌شده از As ورودی کمتر است؛ آرایش باید بازنگری شود.");
+     lines.push("جدول مقدماتی راستای "+a.name+": تعداد "+a.count+" شاخه | محور اولین/آخرین میلگرد در فاصله "+fmt(a.centerlineOffset)+" mm از لبه | طول برش هر شاخه "+fmt(a.cutLength/1000)+" m | فاصله واقعی "+fmt(a.actualSpacing)+" mm | طول کل "+fmt(a.totalM)+" m | وزن تقریبی "+fmt(a.weight)+" kg");
+    }
    });
    lines.push("جمع دو راستا: طول کل "+fmt(totalLength)+" m | وزن نظری تقریبی "+fmt(totalWeight)+" kg (بدون پرت، خم، قلاب، وصله و میلگردهای اضافی).");
    if(result.shortDirectionDistribution){
