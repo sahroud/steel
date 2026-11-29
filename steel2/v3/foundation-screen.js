@@ -373,6 +373,19 @@
       }
      }
     });
+    if(result.shortDirectionLayout){
+     const layout=result.shortDirectionLayout,xBars=barSchedule.filter(b=>b.axis==="X");
+     const countMatches=xBars.length===layout.totalBars&&layout.regions.reduce((n,r)=>n+r.positions.length,0)===layout.totalBars;
+     lines.push("ممیزی تطابق آرایش سه‌نوار با نقشه: تعداد محاسباتی "+layout.totalBars+" شاخه | تعداد ترسیم‌شده در راستای X "+xBars.length+" شاخه | "+(countMatches?"تعدادها منطبق‌اند.":"هشدار: تعداد محاسبات و نقشه منطبق نیست."));
+     layout.regions.forEach(region=>{
+      const positions=region.positions,sorted=positions.every((p,i)=>Number.isFinite(p)&&(i===0||p>positions[i-1]));
+      const within=positions.every(p=>p>=region.from-1e-7&&p<=region.to+1e-7);
+      const spacingOk=positions.every((p,i)=>i===0||Math.abs((p-positions[i-1])-region.cellWidth)<=1e-6);
+      const edgeOk=region.name==="نوار مرکزی"||(region.name==="نوار کناری چپ"?positions.every(p=>p-region.from>=region.edgeOffset-1e-7):positions.every(p=>region.to-p>=region.edgeOffset-1e-7));
+      const ok=positions.length===region.count&&sorted&&within&&spacingOk&&edgeOk;
+      lines.push("ممیزی "+region.name+": "+positions.length+" از "+region.count+" شاخه | مختصات "+(positions.length?fmt(positions[0])+" تا "+fmt(positions[positions.length-1])+" mm":"ندارد")+" | "+(ok?"محدوده، ترتیب، فاصله سلولی و پوشش لبه منطبق است.":"هشدار: مختصات یا تعداد نیازمند بازبینی است."));
+     });
+    }
     lines.push("نقشه مختصات و شماره‌گذاری میلگردهای مستقیم (مبدأ مختصات مرکز پی، واحد mm؛ X موازی B و Z موازی L):");
     barSchedule.forEach(b=>lines.push(b.mark+" | "+b.role+" | محور "+b.axis+" | مختصات ثابت "+fmt(b.fixed)+" | ابتدا/انتها "+fmt(b.from)+" تا "+fmt(b.to)+" | تراز محور از کف "+(b.y===null?"نامشخص؛ کنترل لایه قائم تکمیل نشده":fmt(b.y))+" | قطر "+fmt(b.dia)+" | طول هندسی محور "+fmt(b.geometryLengthMm)+" mm | طول برش کارگاهی: ثبت نشده"));
     let bentMarkIndex=0;
