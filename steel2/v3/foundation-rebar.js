@@ -88,33 +88,52 @@
   if(!Array.isArray(raw))throw new Error("فهرست موانع صفحه‌ای باید آرایه باشد.");
   if(raw.length>100)throw new Error("تعداد موانع صفحه‌ای نباید از 100 مورد بیشتر باشد.");
   const Bmm=B*1000,Lmm=L*1000;
-  raw.forEach((o,oi)=>{
-   if(!o||typeof o!=="object"||![o.xMin,o.xMax,o.zMin,o.zMax].every(Number.isFinite)||o.xMax<=o.xMin||o.zMax<=o.zMin)
-    throw new Error("مختصات مانع شماره "+(oi+1)+" معتبر نیست؛ xMin/xMax/zMin/zMax باید میلی‌متر و دارای بازه مثبت باشند.");
-   if(o.xMin < -Bmm/2 || o.xMax > Bmm/2 || o.zMin < -Lmm/2 || o.zMax > Lmm/2)
-    throw new Error("مانع شماره "+(oi+1)+" از محدوده پلان پی خارج است؛ مختصات را نسبت به مرکز پی و بر حسب میلی‌متر بازبینی کنید.");
+  const normalized=raw.map((o,oi)=>{
+   if(!o||typeof o!=="object")throw new Error("تعریف مانع شماره "+(oi+1)+" معتبر نیست.");
+   const shape=o.shape||"rectangle";
+   if(shape==="cylinder"){
+    if(![o.centerX,o.centerZ,o.radiusMm].every(Number.isFinite)||o.radiusMm<=0)
+     throw new Error("مانع استوانه‌ای شماره "+(oi+1)+" باید centerX/centerZ و شعاع مثبت بر حسب میلی‌متر داشته باشد.");
+    if(o.centerX-o.radiusMm < -Bmm/2||o.centerX+o.radiusMm>Bmm/2||o.centerZ-o.radiusMm < -Lmm/2||o.centerZ+o.radiusMm>Lmm/2)
+     throw new Error("محدوده استوانه شماره "+(oi+1)+" از پلان پی خارج است.");
+   }else if(shape==="rectangle"){
+    if(![o.xMin,o.xMax,o.zMin,o.zMax].every(Number.isFinite)||o.xMax<=o.xMin||o.zMax<=o.zMin)
+     throw new Error("مختصات مستطیل مانع شماره "+(oi+1)+" معتبر نیست؛ xMin/xMax/zMin/zMax باید میلی‌متر و دارای بازه مثبت باشند.");
+    if(o.xMin < -Bmm/2 || o.xMax > Bmm/2 || o.zMin < -Lmm/2 || o.zMax > Lmm/2)
+     throw new Error("مانع شماره "+(oi+1)+" از محدوده پلان پی خارج است؛ مختصات را نسبت به مرکز پی و بر حسب میلی‌متر بازبینی کنید.");
+   }else throw new Error("شکل مانع شماره "+(oi+1)+" پشتیبانی نمی‌شود؛ rectangle یا cylinder وارد کنید.");
    const gap=o.clearanceMm===undefined?0:o.clearanceMm;
    if(!Number.isFinite(gap)||gap<0)throw new Error("فاصله آزاد مانع شماره "+(oi+1)+" باید عددی نامنفی باشد.");
    const hasYMin=o.yMin!==undefined,hasYMax=o.yMax!==undefined;
    if(hasYMin!==hasYMax)throw new Error("برای مانع شماره "+(oi+1)+" هر دو تراز yMin و yMax باید وارد شوند.");
    if(hasYMin&&(!Number.isFinite(o.yMin)||!Number.isFinite(o.yMax)||o.yMax<=o.yMin||o.yMin<0))
     throw new Error("ترازهای قائم مانع شماره "+(oi+1)+" معتبر نیست؛ yMin/yMax باید میلی‌متر، نامنفی و دارای بازه مثبت باشند.");
+   return {source:o,shape,gap,is3D:hasYMin};
   });
-  const has3D=raw.some(o=>o.yMin!==undefined&&o.yMax!==undefined);
+  const has3D=normalized.some(o=>o.is3D);
   const verticalReady=verticalLayerCheck&&["geometric_fit","does_not_fit"].includes(verticalLayerCheck.status);
   const conflicts=[];
-  let checked2D=0,checked3D=0,planOnly=0;
-  let checked=0;
-  const expanded=(o,r)=>{
-   const box={x1:o.xMin-r,x2:o.xMax+r,z1:o.zMin-r,z2:o.zMax+r};
-   if(o.yMin!==undefined){box.y1=o.yMin-r;box.y2=o.yMax+r;}
-   return box;
-  };
-  const intersects=(bar,box)=>{
-   const plan=bar.axis==="X"
-    ?bar.fixed>=box.z1&&bar.fixed<=box.z2&&bar.end>=box.x1&&bar.start<=box.x2
-    :bar.fixed>=box.x1&&bar.fixed<=box.x2&&bar.end>=box.z1&&bar.start<=box.z2;
-   return plan&&(box.y1===undefined||bar.y>=box.y1&&bar.y<=box.y2);
+  let checked2D=0,checked3D=0,planOnly=0,checked=0;
+  const intersects=(bar,o)=>{
+   let plan=false;
+   if(o.shape==="cylinder"){
+    const along=bar.axis==="X"?o.source.centerX:o.source.centerZ;
+    const perpendicular=bar.axis==="X"?o.source.centerZ:o.source.centerX;
+    const nearest=Math.max(bar.start,Math.min(bar.end,along));
+    const dx=nearest-along,dy=bar.fixed-perpendicular;
+    const radius=o.source.radiusMm+bar.dia/2+o.gap;
+    plan=dx*dx+dy*dy<=radius*radius;
+   }else{
+    const s=o.source;
+    const x1=s.xMin-bar.dia/2-o.gap,x2=s.xMax+bar.dia/2+o.gap;
+    const z1=s.zMin-bar.dia/2-o.gap,z2=s.zMax+bar.dia/2+o.gap;
+    plan=bar.axis==="X"?bar.fixed>=z1&&bar.fixed<=z2&&bar.end>=x1&&bar.start<=x2:
+     bar.fixed>=x1&&bar.fixed<=x2&&bar.end>=z1&&bar.start<=z2;
+   }
+   if(!plan)return false;
+   if(!o.is3D)return true;
+   const r=bar.dia/2+o.gap;
+   return bar.y>=o.source.yMin-r&&bar.y<=o.source.yMax+r;
   };
   axes.forEach(a=>{
    const runX=a.barLengthAxis==="B";
@@ -123,24 +142,20 @@
    const end=(runX?Bmm:Lmm)/2-a.lengthOffset;
    let positions;
    if(runX&&shortLayout)positions=shortLayout.regions.flatMap(r=>r.positions);
-   else {
+   else{
     const span=(runX?Lmm:Bmm)-2*a.distributionOffset;
     positions=Array.from({length:a.count},(_,i)=>-(runX?Lmm:Bmm)/2+a.distributionOffset+span*i/(a.count-1));
    }
    positions.forEach((fixed,index)=>{
     const barY=verticalReady?(verticalLayerCheck.bottomAxis===a.name?verticalLayerCheck.bottomCenterFromBottomMm:verticalLayerCheck.topCenterFromBottomMm):undefined;
-    const bar={axis:runX?"X":"Z",fixed,start,end,y:barY};
-    raw.forEach((o,oi)=>{
-     if(!o||typeof o!=="object"||![o.xMin,o.xMax,o.zMin,o.zMax].every(Number.isFinite)||o.xMax<=o.xMin||o.zMax<=o.zMin)
-      throw new Error("مختصات مانع شماره "+(oi+1)+" معتبر نیست؛ xMin/xMax/zMin/zMax باید میلی‌متر و دارای بازه مثبت باشند.");
-     const gap=o.clearanceMm===undefined?0:o.clearanceMm;
-     if(!Number.isFinite(gap)||gap<0)throw new Error("فاصله آزاد مانع شماره "+(oi+1)+" باید عددی نامنفی باشد.");
-     const is3D=o.yMin!==undefined&&o.yMax!==undefined;
-     const box=expanded(o,a.dia/2+gap);
-     if(is3D&&!verticalReady){planOnly++;checked2D++;if(intersects({...bar,y:0},{...box,y1:undefined,y2:undefined}))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.name||("مانع "+(oi+1)),obstacleType:o.type||"نامشخص",barCoordinateMm:fixed,clearanceMm:gap,dimension:"2D-only",note:"تراز لایه میلگرد مشخص نیست؛ فقط پلان بررسی شد."});}
-     else{
-      checked++;if(is3D)checked3D++;else checked2D++;
-      if(intersects(bar,box))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.name||("مانع "+(oi+1)),obstacleType:o.type||"نامشخص",barCoordinateMm:fixed,barElevationMm:barY,clearanceMm:gap,dimension:is3D?"3D":"2D"});
+    const bar={axis:runX?"X":"Z",fixed,start,end,y:barY,dia:a.dia};
+    normalized.forEach((o,oi)=>{
+     if(o.is3D&&!verticalReady){
+      planOnly++;checked2D++;
+      if(intersects({...bar,y:0},{...o,is3D:false}))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||"نامشخص",barCoordinateMm:fixed,clearanceMm:o.gap,dimension:"2D-only",note:"تراز لایه میلگرد مشخص نیست؛ فقط پلان بررسی شد."});
+     }else{
+      checked++;if(o.is3D)checked3D++;else checked2D++;
+      if(intersects(bar,o))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||o.shape,barCoordinateMm:fixed,barElevationMm:barY,clearanceMm:o.gap,dimension:o.is3D?"3D":"2D",shape:o.shape});
      }
     });
    });
