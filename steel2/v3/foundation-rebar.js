@@ -4,16 +4,17 @@
 (function(root){
  "use strict";
  function finitePositive(v){return Number.isFinite(v)&&v>0;}
- function axis(a,cover,distributionMm,barLengthMm){
+ function axis(a,distributionCover,lengthCover,distributionMm,barLengthMm){
   if(!a||typeof a!=="object")throw new Error("تعریف راستای آرماتور معتبر نیست.");
   if(a.barLengthAxis!=="B"&&a.barLengthAxis!=="L")throw new Error("جهت طول میلگرد باید دقیقاً B یا L باشد.");
   if(!(finitePositive(a.req)))throw new Error("As موردنیاز راستای "+a.name+" باید عددی محدود و مثبت باشد.");
   if(!(Number.isFinite(a.dia)&&a.dia>=6&&a.dia<=50))throw new Error("قطر میلگرد راستای "+a.name+" باید عددی محدود و بین 6 تا 50 میلی‌متر باشد.");
   if(!(Number.isFinite(a.spacing)&&a.spacing>0&&a.spacing<=1000))throw new Error("فاصله میلگرد راستای "+a.name+" باید عددی محدود، بیشتر از صفر و حداکثر 1000 میلی‌متر باشد.");
   const area=Math.PI*a.dia*a.dia/4;
-  const centerlineOffset=cover+a.dia/2;
-  const clearSpan=distributionMm-2*centerlineOffset;
-  const cutLength=barLengthMm-2*centerlineOffset;
+  const distributionOffset=distributionCover+a.dia/2;
+  const lengthOffset=lengthCover+a.dia/2;
+  const clearSpan=distributionMm-2*distributionOffset;
+  const cutLength=barLengthMm-2*lengthOffset;
   if(!(Number.isFinite(clearSpan)&&clearSpan>0&&Number.isFinite(cutLength)&&cutLength>0))
    throw new Error("پوشش خالص و قطر میلگرد راستای "+a.name+" با ابعاد پی سازگار نیست؛ فاصله محور میلگرد تا لبه باید مثبت باشد.");
   const count=Math.ceil(clearSpan/a.spacing)+1;
@@ -24,7 +25,7 @@
   const ratio=provided/a.req;
   const totalM=count*cutLength/1000;
   const weight=totalM*(a.dia*a.dia/162);
-  return {name:a.name,req:a.req,dia:a.dia,spacing:a.spacing,area,centerlineOffset,count,actualSpacing,provided,ratio,cutLength,totalM,weight};
+  return {name:a.name,req:a.req,dia:a.dia,spacing:a.spacing,area,distributionOffset,lengthOffset,count,actualSpacing,provided,ratio,cutLength,totalM,weight};
  }
  function shortDirectionDistribution(B,L,AsReq){
   if(!(finitePositive(B)&&finitePositive(L)&&B<=L&&finitePositive(AsReq)))throw new Error("برای توزیع ناحیه‌ای، B باید ضلع کوتاه‌تر یا مساوی L و As معتبر باشد.");
@@ -36,11 +37,11 @@
   const outsideAs=beta>1?(1-gamma)*beta/(beta-1)*AsReq:0;
   return {beta,gamma,centralBandWidth,outsideTotalWidth,centralSteelShare:gamma,outsideSteelShare:1-gamma,centralAsPerM:centralAs,outsideAsPerM:outsideAs};
  }
- function shortDirectionLayout(a,cover,B,L){
+ function shortDirectionLayout(a,coverB,coverL,B,L){
   const d=shortDirectionDistribution(B,L,a.req);
   if(!d)return null;
   const area=Math.PI*a.dia*a.dia/4;
-  const barLength=B*1000-2*(cover+a.dia/2);
+  const barLength=B*1000-2*(coverB+a.dia/2);
   if(!(Number.isFinite(barLength)&&barLength>0))throw new Error("طول میلگرد راستای کوتاه با پوشش و قطر انتخابی سازگار نیست.");
   const halfL=L*500,halfB=B*500;
   const specs=[
@@ -48,7 +49,7 @@
    {name:"نوار مرکزی",from:-halfB,to:halfB,required:d.centralAsPerM},
    {name:"نوار کناری راست",from:halfB,to:halfL,required:d.outsideAsPerM}
   ];
-  const edgeOffset=cover+a.dia/2;
+  const edgeOffset=coverL+a.dia/2;
   const regions=specs.map((s,index)=>{
    const width=s.to-s.from;
    if(!(width>0&&finitePositive(s.required)))throw new Error("عرض یا فولاد موردنیاز یکی از نوارهای پی مستطیلی معتبر نیست.");
@@ -80,16 +81,19 @@
  function calculate(input){
   const {B,L,cover,axes}=input||{};
   if(!(finitePositive(B)&&finitePositive(L)))throw new Error("ابعاد معتبر و محدود B و L پی را وارد کنید.");
-  if(!(Number.isFinite(cover)&&cover>=0))throw new Error("پوشش خالص بتن باید عددی معتبر و نامنفی باشد.");
+  if(!(Number.isFinite(cover)&&cover>=0))throw new Error("پوشش خالص زیرین بتن باید عددی معتبر و نامنفی باشد.");
+  const coverB=input.coverB===undefined?cover:input.coverB;
+  const coverL=input.coverL===undefined?cover:input.coverL;
+  if(!(Number.isFinite(coverB)&&coverB>=0&&Number.isFinite(coverL)&&coverL>=0))throw new Error("پوشش کناری در راستاهای B و L باید عددی معتبر و نامنفی باشد.");
   if(!Array.isArray(axes)||axes.length!==2)throw new Error("اطلاعات دو راستای آرماتور کامل نیست.");
   const results=axes.map(a=>{
    if(!a||typeof a!=="object")throw new Error("تعریف راستای آرماتور معتبر نیست.");
    if(a.barLengthAxis!=="B"&&a.barLengthAxis!=="L")throw new Error("جهت طول میلگرد باید دقیقاً B یا L باشد.");
-   return axis(a,cover,(a.barLengthAxis==="B"?L:B)*1000,(a.barLengthAxis==="B"?B:L)*1000);
+   return axis(a,a.barLengthAxis==="B"?coverL:coverB,a.barLengthAxis==="B"?coverB:coverL,(a.barLengthAxis==="B"?L:B)*1000,(a.barLengthAxis==="B"?B:L)*1000);
   });
   const shortAxis=axes.find(a=>a.barLengthAxis==="B");
   const shortDirection=B<L&&shortAxis?shortDirectionDistribution(B,L,shortAxis.req):null;
-  const shortLayout=B<L&&shortAxis?shortDirectionLayout(shortAxis,cover,B,L):null;
+  const shortLayout=B<L&&shortAxis?shortDirectionLayout(shortAxis,coverB,coverL,B,L):null;
   const v=input.verticalLayers||{};
   let verticalLayerCheck={status:"not_checked",message:"برای کنترل فاصله قائم، ترتیب لایه‌ها، فاصله آزاد قائم و پوشش رویی را وارد کنید."};
   if(v.bottomAxis&&Number.isFinite(v.topClearGapMm)&&Number.isFinite(v.topCoverMm)&&Number.isFinite(v.thicknessMm)){
