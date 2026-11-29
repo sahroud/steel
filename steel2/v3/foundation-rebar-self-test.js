@@ -126,6 +126,11 @@
   assert(pathMetrics.segmentLengthsMm.length===2&&close(pathMetrics.polylineExcessMm,150-Math.hypot(100,50),1e-9),"polyline segment lengths and excess length mismatch");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...bentStarter,points:[bentStarter.points[0],bentStarter.points[0]]}]}),"نباید یکسان باشند");
   const quarterArc={...bentStarter,arcTriples:[{startIndex:0,sagittaMm:0.25}],points:[{x:100,y:0,z:-817},{x:100/Math.sqrt(2),y:100/Math.sqrt(2),z:-817},{x:0,y:100,z:-817}]};
+  const tangentArc={...bentStarter,points:[{x:100,y:0,z:-817},{x:100,y:0,z:-817},{x:100/Math.sqrt(2),y:100/Math.sqrt(2),z:-817},{x:0,y:100,z:-817},{x:-50,y:100,z:-817}],arcTriples:[{startIndex:1,requireTangent:true}]};
+  const tangentResult=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[tangentArc]}).planObstacleCheck.geometrySummaries[0].arcSummaries[0];
+  assert(tangentResult.tangentContinuous&&close(tangentResult.startTangentAngleDeg,0,1e-6)&&close(tangentResult.endTangentAngleDeg,0,1e-6),"tangent circular arc junctions must be detected");
+  const kinkArc={...tangentArc,points:[...tangentArc.points.slice(0,4),{x:0,y:150,z:-817}]};
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[kinkArc]}),"اتصال مماسی قوس");
   const arcMetrics=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[quarterArc]}).planObstacleCheck.geometrySummaries[0];
   assert(arcMetrics.arcSummaries.length===1&&close(arcMetrics.arcSummaries[0].radiusMm,100,1e-6)&&close(arcMetrics.arcSummaries[0].sweepDeg,90,1e-6)&&close(arcMetrics.pathLengthMm,Math.PI*50,1e-6),"three-point circular arc radius, sweep, and exact length must be calculated");
   assert(arcMetrics.collisionPointCount>3&&arcMetrics.arcSummaries[0].collisionDivisions>=2,"arc must be tessellated for obstacle collision checking");
@@ -149,7 +154,7 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مستطیل مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:105,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:107,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
