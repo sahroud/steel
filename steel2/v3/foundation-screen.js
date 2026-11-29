@@ -51,10 +51,14 @@
   const foundationMx=hasMx?-Number(r.values[3])/1000:0;
   const foundationMz=hasMz?-Number(r.values[5])/1000:0;
   if(!Number.isFinite(foundationMx)||!Number.isFinite(foundationMz)){reactionOutput.textContent="مؤلفه لنگر نامعتبر است؛ انتقال انجام نشد.";return;}
+  const foundationHx=-Number(r.values[0])/1000,foundationHz=-Number(r.values[2])/1000;
+  if(!Number.isFinite(foundationHx)||!Number.isFinite(foundationHz)){reactionOutput.textContent="مؤلفه نیروی افقی نامعتبر است؛ انتقال انجام نشد.";return;}
   form.elements.namedItem("footingN").value=String(vertical);
   form.elements.namedItem("footingMx").value=String(foundationMx);
   form.elements.namedItem("footingMz").value=String(foundationMz);
-  reactionOutput.textContent="N="+fmt(vertical)+" kN منتقل شد. لنگرهای وارد بر پی با عکس‌علامت واکنش سازه‌ای: Mx="+fmt(foundationMx)+" و Mz="+fmt(foundationMz)+" kN.m؛ "+(hasMx&&hasMz?"هر دو مؤلفه در تکیه‌گاه گیردار موجود بودند.":"تکیه‌گاه مفصلی است؛ لنگرهای مقیدشده در مدل صفرند.")+" فقط یک حالت بار منفرد است و برای طراحی نهایی کافی نیست.";
+  form.elements.namedItem("footingHx").value=String(foundationHx);
+  form.elements.namedItem("footingHz").value=String(foundationHz);
+  reactionOutput.textContent="N="+fmt(vertical)+" kN؛ Hx="+fmt(foundationHx)+" kN؛ Hz="+fmt(foundationHz)+" kN؛ لنگرهای پی با عکس‌علامت واکنش: Mx="+fmt(foundationMx)+" و Mz="+fmt(foundationMz)+" kN.m. نیروهای افقی برای کنترل لغزش منتقل شدند؛ ظرفیت اصطکاک/پاسخ خاک هنوز محاسبه نشده است. این یک حالت بار منفرد است.";
  });
 
  /* User-entered factors only; this module does not prescribe code combinations. */
@@ -138,10 +142,14 @@
    const hasMz=r.total.length===6&&r.factors&&comboCases.every(name=>window.SahroudSteelV3AnalysisResults?.[name]?.supportReactionsAll?.find(x=>String(x.nodeId)===r.nodeId)?.fixedDofs?.includes(5));
    const mx=hasMx?-r.total[3]/1000:0,mz=hasMz?-r.total[5]/1000:0;
    if(!Number.isFinite(mx)||!Number.isFinite(mz))throw Error("لنگر ترکیبی نامعتبر است.");
+   const hx=-r.total[0]/1000,hz=-r.total[2]/1000;
+   if(!Number.isFinite(hx)||!Number.isFinite(hz))throw Error("نیروی افقی ترکیبی نامعتبر است.");
    form.elements.namedItem("footingN").value=String(n);
    form.elements.namedItem("footingMx").value=String(mx);
    form.elements.namedItem("footingMz").value=String(mz);
-   comboOut.textContent="N="+fmt(n)+" kN منتقل شد. لنگرهای پی با عکس‌علامت واکنش سازه‌ای: Mx="+fmt(mx)+" و Mz="+fmt(mz)+" kN.m. "+(hasMx&&hasMz?"هر دو مؤلفه در تکیه‌گاه گیردار موجودند.":"تکیه‌گاه مفصلی است؛ لنگرهای مقیدشده در مدل صفرند.")+" این انتقال، اعتبار آیین‌نامه‌ای ترکیب را تضمین نمی‌کند.";
+   form.elements.namedItem("footingHx").value=String(hx);
+   form.elements.namedItem("footingHz").value=String(hz);
+   comboOut.textContent="N="+fmt(n)+" kN؛ Hx="+fmt(hx)+" kN؛ Hz="+fmt(hz)+" kN منتقل شد. Mx="+fmt(mx)+" و Mz="+fmt(mz)+" kN.m با عکس‌علامت واکنش منتقل شدند. نیروهای افقی برای کنترل لغزش‌اند؛ ظرفیت اصطکاک/خاک و اعتبار آیین‌نامه‌ای ترکیب هنوز کنترل نشده است.";
   }catch(e){comboOut.textContent="انتقال انجام نشد: "+e.message;}
  });
 
