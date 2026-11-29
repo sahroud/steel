@@ -284,7 +284,7 @@
   try{
    const read=id=>{const e=document.getElementById(id);return e&&String(e.value).trim()!==""?Number(e.value):NaN;};
    const result=window.SahroudSteelFoundationRebar.calculate({
-    B:value("footingWidth"),L:value("footingLength"),cover:read("footingRebarCover"),
+    B:value("footingWidth"),L:value("footingLength"),cover:read("footingRebarCover"),coverB:read("footingSideCoverB"),coverL:read("footingSideCoverL"),
     verticalLayers:{bottomAxis:(document.getElementById("footingBottomLayerAxis")||{}).value||"",topClearGapMm:read("footingLayerClearGap"),topCoverMm:read("footingTopCover"),thicknessMm:value("footingThickness")*1000},
     axes:[
      {name:"X",req:read("footingAsReqX"),dia:read("footingBarDiaX"),spacing:read("footingBarSpacingX"),barLengthAxis:"B"},
@@ -327,6 +327,7 @@
     lines.push("توزیع ضابطه‌ای میلگرد راستای کوتاه در پی مستطیلی (محاسبه سهم فولاد): β="+fmt(d.beta)+" | γs="+fmt(d.gamma)+" | سهم نوار مرکزی با عرض "+fmt(d.centralBandWidth)+" m: "+fmt(d.centralSteelShare*100)+"% فولاد کل | سهم دو نوار کناری: "+fmt(d.outsideSteelShare*100)+"% فولاد کل.");
     lines.push("شدت فولاد متناظر: نوار مرکزی As="+fmt(d.centralAsPerM)+" mm²/m؛ نوارهای کناری As="+fmt(d.outsideAsPerM)+" mm²/m. آرایش هندسی سه‌نوار در جدول بالا اعمال شده است؛ این موضوع به‌تنهایی تأیید طراحی آیین‌نامه‌ای نیست.");
    }
+   lines.push("پوشش‌های هندسی ورودی: زیر پی "+fmt(read("footingRebarCover"))+" mm | وجوه عمود بر B "+fmt(read("footingSideCoverB"))+" mm | وجوه عمود بر L "+fmt(read("footingSideCoverL"))+" mm | روی پی "+fmt(read("footingTopCover"))+" mm.");
    lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
    rebarOut.textContent=lines.join("\\n");
