@@ -48,18 +48,27 @@
    {name:"نوار مرکزی",from:-halfB,to:halfB,required:d.centralAsPerM},
    {name:"نوار کناری راست",from:halfB,to:halfL,required:d.outsideAsPerM}
   ];
-  const regions=specs.map(s=>{
+  const edgeOffset=cover+a.dia/2;
+  const regions=specs.map((s,index)=>{
    const width=s.to-s.from;
    if(!(width>0&&finitePositive(s.required)))throw new Error("عرض یا فولاد موردنیاز یکی از نوارهای پی مستطیلی معتبر نیست.");
    const spacingFromSteel=area*1000/s.required;
    const targetSpacing=Math.min(a.spacing,spacingFromSteel);
-   const count=Math.max(1,Math.ceil(width/targetSpacing));
+   // Outer bands reserve the real concrete-cover offset at the footing edge.
+   // Their remaining width is divided into equal cells; half-cell margins at
+   // the internal band boundary prevent overlap with the central band.
+   const usableWidth=width-(index===1?0:edgeOffset);
+   if(!(usableWidth>0))throw new Error("عرض نوار کناری برای رعایت پوشش بتن کافی نیست.");
+   const count=Math.max(1,Math.ceil(usableWidth/targetSpacing));
    if(!Number.isSafeInteger(count)||count>1000)throw new Error("تعداد میلگردهای ناحیه‌ای از حد مجاز محاسبه بیشتر است.");
-   const actualSpacing=width/count;
-   const positions=Array.from({length:count},(_,i)=>s.from+actualSpacing*(i+0.5));
+   const actualSpacing=usableWidth/count;
+   let positions;
+   if(index===0)positions=Array.from({length:count},(_,i)=>s.from+edgeOffset+actualSpacing*(i+0.5));
+   else if(index===2)positions=Array.from({length:count},(_,i)=>s.to-edgeOffset-actualSpacing*(i+0.5)).sort((x,y)=>x-y);
+   else positions=Array.from({length:count},(_,i)=>s.from+actualSpacing*(i+0.5));
    const provided=area*1000/actualSpacing;
    const totalM=count*barLength/1000;
-   return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,required:s.required,provided,positions,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
+   return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,required:s.required,provided,positions,edgeOffset:index===1?null:edgeOffset,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
   });
   const requiredSteelTotal=regions.reduce((v,r)=>v+r.required*r.width,0);
   const providedSteelTotal=regions.reduce((v,r)=>v+r.provided*r.width,0);
