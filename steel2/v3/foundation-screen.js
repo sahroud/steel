@@ -276,6 +276,7 @@
    const HxRaw=value("footingHx"),HzRaw=value("footingHz");
    const Hx=Number.isFinite(HxRaw)?HxRaw:0,Hz=Number.isFinite(HzRaw)?HzRaw:0;
    const Hresult=Math.hypot(Hx,Hz);
+   const mu=value("footingFriction");
    const missing=[];
    if(!(B>0))missing.push("عرض پی");
    if(!(L>0))missing.push("طول پی");
@@ -283,6 +284,7 @@
    if(!(N>0))missing.push("نیروی محوری فشاری خدمت N");
    if(!Number.isFinite(Mx))missing.push("لنگر حول محور x");
    if(!Number.isFinite(Mz))missing.push("لنگر حول محور z");
+   if(Hresult>1e-8&&!(Number.isFinite(mu)&&mu>=0&&mu<=2))missing.push("ضریب اصطکاک μ از گزارش ژئوتکنیک");
    if(missing.length)throw Error("ورودی‌های لازم کامل نیست: "+missing.join("، "));
    if(!form.elements.namedItem("soilQaBasis")?.value)throw Error("مبنای ظرفیت مجاز خاک (خالص/ناخالص) را انتخاب کنید.");
    const A=B*L;
@@ -302,7 +304,8 @@
     "ابعاد پی: "+fmt(B)+" × "+fmt(L)+" متر | مساحت: "+fmt(A)+" مترمربع",
     "محورها: X عرض پی B، Z طول پی L، Y قائم؛ Mz توزیع فشار در عرض و Mx در طول را ایجاد می‌کند.",
     "N خدمت: "+fmt(N)+" kN | Mx: "+fmt(Mx)+" kN.m | Mz: "+fmt(Mz)+" kN.m",
-    "نیروهای افقی منتقل‌شده: Hx="+fmt(Hx)+" kN، Hz="+fmt(Hz)+" kN؛ برآیند افقی H="+fmt(Hresult)+" kN (صرفاً تقاضا؛ کنترل ظرفیت لغزش انجام نشده است).",
+    "نیروهای افقی منتقل‌شده: Hx="+fmt(Hx)+" kN، Hz="+fmt(Hz)+" kN؛ برآیند افقی H="+fmt(Hresult)+" kN.",
+    Hresult>1e-8?"غربال اصطکاک پایه: μ="+fmt(mu)+"؛ مقاومت اصطکاکی مقدماتی μN="+fmt(mu*N)+" kN؛ نسبت مقاومت اصطکاکی به تقاضای افقی="+fmt((mu*N)/Hresult)+" (بدون معیار قبولی؛ وزن پی/خاک، آب، زلزله، اندرکنش و مقاومت غیراصطکاکی لحاظ نشده‌اند).":"تقاضای افقی ناچیز است؛ نسبت لغزش محاسبه نشد.",
     "q میانگین: "+fmt(q0)+" kPa | q حداقل تقریبی: "+fmt(qmin)+" kPa | q حداکثر تقریبی: "+fmt(qmax)+" kPa",
     "ظرفیت مجاز واردشده: "+fmt(qa)+" kPa ("+form.elements.namedItem("soilQaBasis").value+")",
     "خروج از مرکزیت: ex=|Mz|/N="+fmt(ex)+" m ، ez=|Mx|/N="+fmt(ez)+" m",
