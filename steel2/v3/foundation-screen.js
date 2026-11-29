@@ -336,7 +336,7 @@
     lines.push("کنترل برخورد صفحه‌ای با موانع واردشده: "+pc.message+" | تعداد آزمون‌های خط/مانع: "+pc.checked+" | تعداد برخورد: "+pc.conflicts.length+".");
     pc.conflicts.forEach(x=>lines.push("تداخل: میلگرد راستای "+x.axis+" شماره "+x.barIndex+" با "+x.obstacle+" ("+x.obstacleType+") در مختصات ثابت "+fmt(x.barCoordinateMm)+" mm؛ فاصله آزاد درخواستی "+fmt(x.clearanceMm)+" mm."));
    }
-   lines.push("محدودیت: این کنترل دوبعدی است؛ ارتفاع، قطر/خم سه‌بعدی میلگرد انتظار، طول مهاری، خاموت، صفحه‌ستون، انکربولت و تلرانس نصب باید جداگانه بررسی شوند.");
+   lines.push("محدودیت: این کنترل دوبعدی و محافظه‌کارانه بر مبنای تصویر افقی مستطیلی موانع است؛ ارتفاع و قطر/خم سه‌بعدی میلگرد انتظار، طول مهاری، خاموت، صفحه‌ستون، انکربولت و تلرانس نصب هنوز مدل نشده‌اند.");
    if(result.shortDirectionDistribution){
     const d=result.shortDirectionDistribution;
     lines.push("توزیع ضابطه‌ای میلگرد راستای کوتاه در پی مستطیلی (محاسبه سهم فولاد): β="+fmt(d.beta)+" | γs="+fmt(d.gamma)+" | سهم نوار مرکزی با عرض "+fmt(d.centralBandWidth)+" m: "+fmt(d.centralSteelShare*100)+"% فولاد کل | سهم دو نوار کناری: "+fmt(d.outsideSteelShare*100)+"% فولاد کل.");
