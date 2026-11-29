@@ -83,11 +83,15 @@
   assert(close(faceRect.regions[0].edgeOffset,98,1e-10),"outer band edge offset must use L-side cover");
   const noVertical=root.SahroudSteelFoundationRebar.calculate(validInput()).verticalLayerCheck;
   assert(noVertical.status==="not_checked","missing vertical inputs must remain unchecked");
+  const partialVertical=root.SahroudSteelFoundationRebar.calculate({...validInput(),verticalLayers:{bottomAxis:"X",topClearGapMm:25}}).verticalLayerCheck;
+  assert(partialVertical.status==="incomplete","partially supplied vertical inputs must be marked incomplete");
+  assert(partialVertical.missing.includes("پوشش خالص رویی")&&partialVertical.missing.includes("ضخامت پی"),"incomplete vertical inputs must identify missing fields");
+  assert(partialVertical.message.includes("ورودی کنترل قائم ناقص است"),"incomplete vertical inputs must explain the issue");
   const tooThin=root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,thicknessMm:180}}).verticalLayerCheck;
   assert(tooThin.status==="does_not_fit","insufficient footing thickness must be rejected geometrically");
   const reverse=root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,bottomAxis:"Z"}}).verticalLayerCheck;
   assert(reverse.bottomAxis==="Z"&&reverse.topAxis==="X","layer order selection mismatch");
-  return {passed:true,checks:69,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:72,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
