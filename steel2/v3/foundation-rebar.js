@@ -101,20 +101,78 @@
      throw new Error("مختصات مستطیل مانع شماره "+(oi+1)+" معتبر نیست؛ xMin/xMax/zMin/zMax باید میلی‌متر و دارای بازه مثبت باشند.");
     if(o.xMin < -Bmm/2 || o.xMax > Bmm/2 || o.zMin < -Lmm/2 || o.zMax > Lmm/2)
      throw new Error("مانع شماره "+(oi+1)+" از محدوده پلان پی خارج است؛ مختصات را نسبت به مرکز پی و بر حسب میلی‌متر بازبینی کنید.");
-   }else throw new Error("شکل مانع شماره "+(oi+1)+" پشتیبانی نمی‌شود؛ rectangle یا cylinder وارد کنید.");
+   }else if(shape==="polyline"){
+    if(!Array.isArray(o.points)||o.points.length<2||o.points.length>50||!Number.isFinite(o.radiusMm)||o.radiusMm<=0)
+     throw new Error("میلگرد خمیده شماره "+(oi+1)+" باید 2 تا 50 نقطه سه‌بعدی و شعاع مثبت داشته باشد.");
+    o.points.forEach((p,pi)=>{
+     if(!p||![p.x,p.y,p.z].every(Number.isFinite)||p.y<0||p.x-o.radiusMm < -Bmm/2||p.x+o.radiusMm>Bmm/2||p.z-o.radiusMm < -Lmm/2||p.z+o.radiusMm>Lmm/2)
+      throw new Error("مختصات نقطه "+(pi+1)+" از مسیر میلگرد خمیده شماره "+(oi+1)+" معتبر یا داخل پلان پی نیست.");
+    });
+   }else throw new Error("شکل مانع شماره "+(oi+1)+" پشتیبانی نمی‌شود؛ rectangle، cylinder یا polyline وارد کنید.");
    const gap=o.clearanceMm===undefined?0:o.clearanceMm;
    if(!Number.isFinite(gap)||gap<0)throw new Error("فاصله آزاد مانع شماره "+(oi+1)+" باید عددی نامنفی باشد.");
    const hasYMin=o.yMin!==undefined,hasYMax=o.yMax!==undefined;
-   if(hasYMin!==hasYMax)throw new Error("برای مانع شماره "+(oi+1)+" هر دو تراز yMin و yMax باید وارد شوند.");
-   if(hasYMin&&(!Number.isFinite(o.yMin)||!Number.isFinite(o.yMax)||o.yMax<=o.yMin||o.yMin<0))
+   if(shape!=="polyline"&&hasYMin!==hasYMax)throw new Error("برای مانع شماره "+(oi+1)+" هر دو تراز yMin و yMax باید وارد شوند.");
+   if(shape!=="polyline"&&hasYMin&&(!Number.isFinite(o.yMin)||!Number.isFinite(o.yMax)||o.yMax<=o.yMin||o.yMin<0))
     throw new Error("ترازهای قائم مانع شماره "+(oi+1)+" معتبر نیست؛ yMin/yMax باید میلی‌متر، نامنفی و دارای بازه مثبت باشند.");
-   return {source:o,shape,gap,is3D:hasYMin};
+   return {source:o,shape,gap,is3D:shape==="polyline"||hasYMin};
   });
   const has3D=normalized.some(o=>o.is3D);
   const verticalReady=verticalLayerCheck&&["geometric_fit","does_not_fit"].includes(verticalLayerCheck.status);
   const conflicts=[];
   let checked2D=0,checked3D=0,planOnly=0,checked=0;
-  const intersects=(bar,o)=>{
+  const pointSegmentDistance2D=(px,pz,a,b)=>{
+   const dx=b.x-a.x,dz=b.z-a.z,den=dx*dx+dz*dz;
+   const t=den?Math.max(0,Math.min(1,((px-a.x)*dx+(pz-a.z)*dz)/den)):0;
+   return Math.hypot(px-(a.x+t*dx),pz-(a.z+t*dz));
+  };
+  const segmentDistance3D=(p1,q1,p2,q2)=>{
+   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+   const d1=sub(q1,p1),d2=sub(q2,p2),r=sub(p1,p2),a=dot(d1,d1),e=dot(d2,d2),f=dot(d2,r);
+   let x=0,y=0;
+   if(a<=1e-12&&e<=1e-12)return Math.hypot(...r);
+   if(a<=1e-12)y=Math.max(0,Math.min(1,f/e));
+   else{
+    const c=dot(d1,r);
+    if(e<=1e-12)x=Math.max(0,Math.min(1,-c/a));
+    else{
+     const b=dot(d1,d2),den=a*e-b*b;
+     if(den!==0)x=Math.max(0,Math.min(1,(b*f-c*e)/den));
+     y=(b*x+f)/e;
+     if(y<0){y=0;x=Math.max(0,Math.min(1,-c/a));}
+     else if(y>1){y=1;x=Math.max(0,Math.min(1,(b-c)/a));}
+    }
+   }
+   const delta=[r[0]+x*d1[0]-y*d2[0],r[1]+x*d1[1]-y*d2[1],r[2]+x*d1[2]-y*d2[2]];
+   return Math.hypot(...delta);
+  };
+  const intersects=(bar,o,planOnlyMode)=>{
+   if(o.shape==="polyline"){
+    const pts=o.source.points;
+    if(planOnlyMode){
+     const r=o.source.radiusMm+bar.dia/2+o.gap;
+     for(let j=0;j<pts.length-1;j++){
+      const a=pts[j],b=pts[j+1];
+      if(bar.axis==="X"){
+       if(bar.fixed>=Math.min(a.z,b.z)-r&&bar.fixed<=Math.max(a.z,b.z)+r&&bar.end>=Math.min(a.x,b.x)-r&&bar.start<=Math.max(a.x,b.x)+r)return true;
+       if(pointSegmentDistance2D(bar.start,bar.fixed,a,b)<=r||pointSegmentDistance2D(bar.end,bar.fixed,a,b)<=r)return true;
+      }else{
+       if(bar.fixed>=Math.min(a.x,b.x)-r&&bar.fixed<=Math.max(a.x,b.x)+r&&bar.end>=Math.min(a.z,b.z)-r&&bar.start<=Math.max(a.z,b.z)+r)return true;
+       if(pointSegmentDistance2D(bar.fixed,bar.start,a,b)<=r||pointSegmentDistance2D(bar.fixed,bar.end,a,b)<=r)return true;
+      }
+     }
+     return false;
+    }
+    const p=bar.axis==="X"?[bar.start,bar.y,bar.fixed]:[bar.fixed,bar.y,bar.start];
+    const q=bar.axis==="X"?[bar.end,bar.y,bar.fixed]:[bar.fixed,bar.y,bar.end];
+    const limit=o.source.radiusMm+bar.dia/2+o.gap;
+    for(let j=0;j<pts.length-1;j++){
+     const a=pts[j],b=pts[j+1];
+     if(segmentDistance3D(p,q,[a.x,a.y,a.z],[b.x,b.y,b.z])<=limit)return true;
+    }
+    return false;
+   }
    let plan=false;
    if(o.shape==="cylinder"){
     const along=bar.axis==="X"?o.source.centerX:o.source.centerZ;
@@ -152,10 +210,10 @@
     normalized.forEach((o,oi)=>{
      if(o.is3D&&!verticalReady){
       planOnly++;checked2D++;
-      if(intersects({...bar,y:0},{...o,is3D:false}))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||"نامشخص",barCoordinateMm:fixed,clearanceMm:o.gap,dimension:"2D-only",note:"تراز لایه میلگرد مشخص نیست؛ فقط پلان بررسی شد."});
+      if(intersects({...bar,y:0},{...o,is3D:false},true))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||"نامشخص",barCoordinateMm:fixed,clearanceMm:o.gap,dimension:"2D-only",note:"تراز لایه میلگرد مشخص نیست؛ فقط پلان بررسی شد."});
      }else{
       checked++;if(o.is3D)checked3D++;else checked2D++;
-      if(intersects(bar,o))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||o.shape,barCoordinateMm:fixed,barElevationMm:barY,clearanceMm:o.gap,dimension:o.is3D?"3D":"2D",shape:o.shape});
+      if(intersects(bar,o,false))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||o.shape,barCoordinateMm:fixed,barElevationMm:barY,clearanceMm:o.gap,dimension:o.is3D?"3D":"2D",shape:o.shape});
      }
     });
    });
