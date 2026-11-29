@@ -21,11 +21,13 @@
   if(!Number.isSafeInteger(count)||count<2||count>1000)
    throw new Error("تعداد میلگرد راستای "+a.name+" خارج از محدوده قابل محاسبه است؛ فاصله انتخابی را بازبینی کنید.");
   const actualSpacing=clearSpan/(count-1);
+  const clearSpacing=actualSpacing-a.dia;
+  if(clearSpacing < -1e-9)throw new Error("فاصله محورهای میلگرد راستای "+a.name+" از قطر میلگرد کمتر است؛ میلگردها از نظر هندسی با هم تداخل دارند.");
   const provided=area*1000/actualSpacing;
   const ratio=provided/a.req;
   const totalM=count*cutLength/1000;
   const weight=totalM*(a.dia*a.dia/162);
-  return {name:a.name,req:a.req,dia:a.dia,spacing:a.spacing,area,distributionOffset,lengthOffset,count,actualSpacing,provided,ratio,cutLength,totalM,weight};
+  return {name:a.name,req:a.req,dia:a.dia,spacing:a.spacing,area,distributionOffset,lengthOffset,count,actualSpacing,clearSpacing,provided,ratio,cutLength,totalM,weight};
  }
  function shortDirectionDistribution(B,L,AsReq){
   if(!(finitePositive(B)&&finitePositive(L)&&B<=L&&finitePositive(AsReq)))throw new Error("برای توزیع ناحیه‌ای، B باید ضلع کوتاه‌تر یا مساوی L و As معتبر باشد.");
@@ -63,13 +65,15 @@
    const count=Math.max(1,Math.ceil(usableWidth/targetSpacing));
    if(!Number.isSafeInteger(count)||count>1000)throw new Error("تعداد میلگردهای ناحیه‌ای از حد مجاز محاسبه بیشتر است.");
    const actualSpacing=usableWidth/count;
+   const clearSpacing=actualSpacing-a.dia;
+   if(clearSpacing < -1e-9)throw new Error("فاصله میلگردهای نوار "+s.name+" از قطر میلگرد کمتر است؛ تداخل هندسی رخ می‌دهد.");
    let positions;
    if(index===0)positions=Array.from({length:count},(_,i)=>s.from+edgeOffset+actualSpacing*(i+0.5));
    else if(index===2)positions=Array.from({length:count},(_,i)=>s.to-edgeOffset-actualSpacing*(i+0.5)).sort((x,y)=>x-y);
    else positions=Array.from({length:count},(_,i)=>s.from+actualSpacing*(i+0.5));
    const provided=area*1000/actualSpacing;
    const totalM=count*barLength/1000;
-   return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,required:s.required,provided,positions,edgeOffset:index===1?null:edgeOffset,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
+   return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,clearSpacing,required:s.required,provided,positions,edgeOffset:index===1?null:edgeOffset,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
   });
   const requiredSteelTotal=regions.reduce((v,r)=>v+r.required*r.width,0);
   const totalBars=regions.reduce((v,r)=>v+r.count,0);
