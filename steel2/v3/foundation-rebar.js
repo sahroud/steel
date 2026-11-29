@@ -104,10 +104,19 @@
    }else if(shape==="polyline"){
     if(!Array.isArray(o.points)||o.points.length<2||o.points.length>50||!Number.isFinite(o.radiusMm)||o.radiusMm<=0)
      throw new Error("میلگرد خمیده شماره "+(oi+1)+" باید 2 تا 50 نقطه سه‌بعدی و شعاع مثبت داشته باشد.");
+    let pathLengthMm=0;
+    const segmentLengthsMm=[];
     o.points.forEach((p,pi)=>{
      if(!p||![p.x,p.y,p.z].every(Number.isFinite)||p.y<0||p.x-o.radiusMm < -Bmm/2||p.x+o.radiusMm>Bmm/2||p.z-o.radiusMm < -Lmm/2||p.z+o.radiusMm>Lmm/2)
       throw new Error("مختصات نقطه "+(pi+1)+" از مسیر میلگرد خمیده شماره "+(oi+1)+" معتبر یا داخل پلان پی نیست.");
+     if(pi>0){
+      const prev=o.points[pi-1];
+      const seg=Math.hypot(p.x-prev.x,p.y-prev.y,p.z-prev.z);
+      if(seg<=1e-9)throw new Error("دو نقطه متوالی مسیر میلگرد خمیده شماره "+(oi+1)+" نباید یکسان باشند.");
+      segmentLengthsMm.push(seg);pathLengthMm+=seg;
+     }
     });
+    o._pathMetrics={pathLengthMm,segmentLengthsMm,straightDistanceMm:Math.hypot(o.points[o.points.length-1].x-o.points[0].x,o.points[o.points.length-1].y-o.points[0].y,o.points[o.points.length-1].z-o.points[0].z),pointCount:o.points.length};
    }else throw new Error("شکل مانع شماره "+(oi+1)+" پشتیبانی نمی‌شود؛ rectangle، cylinder یا polyline وارد کنید.");
    const gap=o.clearanceMm===undefined?0:o.clearanceMm;
    if(!Number.isFinite(gap)||gap<0)throw new Error("فاصله آزاد مانع شماره "+(oi+1)+" باید عددی نامنفی باشد.");
@@ -115,7 +124,7 @@
    if(shape!=="polyline"&&hasYMin!==hasYMax)throw new Error("برای مانع شماره "+(oi+1)+" هر دو تراز yMin و yMax باید وارد شوند.");
    if(shape!=="polyline"&&hasYMin&&(!Number.isFinite(o.yMin)||!Number.isFinite(o.yMax)||o.yMax<=o.yMin||o.yMin<0))
     throw new Error("ترازهای قائم مانع شماره "+(oi+1)+" معتبر نیست؛ yMin/yMax باید میلی‌متر، نامنفی و دارای بازه مثبت باشند.");
-   return {source:o,shape,gap,is3D:shape==="polyline"||hasYMin};
+   return {source:o,shape,gap,is3D:shape==="polyline"||hasYMin,pathMetrics:o._pathMetrics||null};
   });
   const has3D=normalized.some(o=>o.is3D);
   const verticalReady=verticalLayerCheck&&["geometric_fit","does_not_fit"].includes(verticalLayerCheck.status);
@@ -213,13 +222,13 @@
       if(intersects({...bar,y:0},{...o,is3D:false},true))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||"نامشخص",barCoordinateMm:fixed,clearanceMm:o.gap,dimension:"2D-only",note:"تراز لایه میلگرد مشخص نیست؛ فقط پلان بررسی شد."});
      }else{
       checked++;if(o.is3D)checked3D++;else checked2D++;
-      if(intersects(bar,o,false))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||o.shape,barCoordinateMm:fixed,barElevationMm:barY,clearanceMm:o.gap,dimension:o.is3D?"3D":"2D",shape:o.shape});
+      if(intersects(bar,o,false))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||o.shape,barCoordinateMm:fixed,barElevationMm:barY,clearanceMm:o.gap,dimension:o.is3D?"3D":"2D",shape:o.shape,pathLengthMm:o.pathMetrics?.pathLengthMm,straightDistanceMm:o.pathMetrics?.straightDistanceMm});
      }
     });
    });
   });
   const status=conflicts.length?"conflict":(has3D&&!verticalReady?"incomplete_3d":"clear");
-  return {status,checked,checked2D,checked3D,planOnly,conflicts,message:conflicts.length?"برخورد میلگرد با یک یا چند مانع تشخیص داده شد.":has3D&&!verticalReady?"تراز شبکه‌ها کامل نیست؛ موانع دارای تراز قائم فقط در پلان قابل غربالگری‌اند.":"در محدوده موانع و ابعاد بررسی‌شده برخوردی تشخیص داده نشد."};
+  return {status,checked,checked2D,checked3D,planOnly,conflicts,geometrySummaries:normalized.filter(o=>o.pathMetrics).map(o=>({name:o.source.name||"میلگرد خمیده",type:o.source.type||"starter_bar",pointCount:o.pathMetrics.pointCount,segmentLengthsMm:o.pathMetrics.segmentLengthsMm,pathLengthMm:o.pathMetrics.pathLengthMm,straightDistanceMm:o.pathMetrics.straightDistanceMm,polylineExcessMm:o.pathMetrics.pathLengthMm-o.pathMetrics.straightDistanceMm})),message:conflicts.length?"برخورد میلگرد با یک یا چند مانع تشخیص داده شد.":has3D&&!verticalReady?"تراز شبکه‌ها کامل نیست؛ موانع دارای تراز قائم فقط در پلان قابل غربالگری‌اند.":"در محدوده موانع و ابعاد بررسی‌شده برخوردی تشخیص داده نشد."};
  }
  function calculate(input){
   const {B,L,cover,axes}=input||{};
