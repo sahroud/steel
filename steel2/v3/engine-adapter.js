@@ -27,7 +27,7 @@ function validateForEngine(project){
  const p=toLegacyPayload(project),errors=[],warnings=[];
  if(!p.geometry.span||!p.geometry.length||!p.geometry.spacing||!p.geometry.height)errors.push("ابعاد اصلی هندسه کامل نیست.");
  if(!p.material.Fy_MPa||!p.material.E_GPa)errors.push("خواص فولاد کامل نیست.");
- if(p.geometry.roofType==="mono")warnings.push("هندسه تک‌شیب در مولد مستقل V3 پشتیبانی می‌شود؛ اما اتصال کامل آن به بارگذاری، تخصیص مقاطع و زنجیره تحلیل هنوز باید جداگانه اعتبارسنجی شود. موتور/مدل قدیمی فقط دوشیب را پشتیبانی می‌کند.");
+ if(p.geometry.roofType==="mono")errors.push("قاب تک‌شیب هنوز به‌طور کامل به زنجیره تحلیل موتور قدیمی متصل و اعتبارسنجی نشده است؛ تا تکمیل آزمون‌های یکپارچه، تحلیل سازه‌ای این مسیر مسدود است.");
  if(p.loads.climate.basicWind_kmh===null||!p.loads.climate.source)warnings.push("سرعت مبنای باد یا منبع اقلیمی وارد نشده؛ بار باد قابل تولید نیست.");
  if(p.loads.climate.groundSnow_kN_m2===null||p.loads.climate.snowRegion===null)warnings.push("بار برف زمین یا منطقه برف ثبت نشده؛ بار برف بام و ترکیبات برف قابل تأیید نیستند.");
  if(!p.foundation.soilType||!p.foundation.soilQa)warnings.push("داده ژئوتکنیک ناقص است؛ کنترل نهایی فونداسیون قابل انجام نیست.");
