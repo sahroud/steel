@@ -311,7 +311,7 @@
     const kgPerM=a.dia*a.dia/162;
     const weight=totalM*kgPerM;
     totalLength+=totalM;totalWeight+=weight;
-    lines.push("راستای "+a.name+": As,req="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" @ "+fmt(a.spacing)+" mm | As,prov="+fmt(provided)+" mm²/m | نسبت تأمین="+fmt(ratio*100)+"%");
+    lines.push("راستای "+a.name+": As,req="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" | فاصله حداکثر درخواستی="+fmt(a.spacing)+" mm | فاصله واقعی="+fmt(actualSpacing)+" mm | As,prov="+fmt(provided)+" mm²/m | نسبت تأمین="+fmt(ratio*100)+"%");
     lines.push(provided+1e-8>=a.req?"مقایسه سطح فولاد: مقدار تأمین‌شده از As ورودی کمتر نیست.":"مقایسه سطح فولاد: مقدار تأمین‌شده از As ورودی کمتر است؛ آرایش باید بازنگری شود.");
     lines.push("جدول مقدماتی راستای "+a.name+": تعداد "+count+" شاخه | طول برش هر شاخه "+fmt(cutLength/1000)+" m | فاصله واقعی "+fmt(actualSpacing)+" mm | طول کل "+fmt(totalM)+" m | وزن تقریبی "+fmt(weight)+" kg");
    }
@@ -320,6 +320,19 @@
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
    rebarOut.textContent=lines.join("\n");
   }catch(e){if(rebarOut)rebarOut.textContent="کنترل انجام نشد: "+e.message;}
+ });
+ /* Prevent stale footing results from remaining visible after footing inputs change. */
+ const footingResultIds=["foundationScreenResult","foundationShearDemandResult","foundationFlexureDemandResult","foundationRebarCheckResult"];
+ const clearFootingResults=()=>{
+  footingResultIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="ورودی‌های پی تغییر کرده‌اند؛ برای به‌روزرسانی، محاسبه را دوباره اجرا کنید.";});
+ };
+ form.addEventListener("input",e=>{
+  const t=e.target;
+  if(t&&(String(t.name||"").startsWith("footing")||String(t.id||"").startsWith("footing")))clearFootingResults();
+ });
+ form.addEventListener("change",e=>{
+  const t=e.target;
+  if(t&&(String(t.name||"").startsWith("footing")||String(t.id||"").startsWith("footing")))clearFootingResults();
  });
  button.addEventListener("click",()=>{
   try{
