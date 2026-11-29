@@ -36,6 +36,33 @@
   const outsideAs=beta>1?(1-gamma)*beta/(beta-1)*AsReq:0;
   return {beta,gamma,centralBandWidth,outsideTotalWidth,centralSteelShare:gamma,outsideSteelShare:1-gamma,centralAsPerM:centralAs,outsideAsPerM:outsideAs};
  }
+ function shortDirectionLayout(a,cover,B,L){
+  const d=shortDirectionDistribution(B,L,a.req);
+  if(!d)return null;
+  const area=Math.PI*a.dia*a.dia/4;
+  const barLength=B*1000-2*(cover+a.dia/2);
+  if(!(Number.isFinite(barLength)&&barLength>0))throw new Error("طول میلگرد راستای کوتاه با پوشش و قطر انتخابی سازگار نیست.");
+  const halfL=L*500,halfB=B*500;
+  const specs=[
+   {name:"نوار کناری چپ",from:-halfL,to:-halfB,required:d.outsideAsPerM},
+   {name:"نوار مرکزی",from:-halfB,to:halfB,required:d.centralAsPerM},
+   {name:"نوار کناری راست",from:halfB,to:halfL,required:d.outsideAsPerM}
+  ];
+  const regions=specs.map(s=>{
+   const width=s.to-s.from;
+   if(!(width>0&&finitePositive(s.required)))throw new Error("عرض یا فولاد موردنیاز یکی از نوارهای پی مستطیلی معتبر نیست.");
+   const spacingFromSteel=area*1000/s.required;
+   const targetSpacing=Math.min(a.spacing,spacingFromSteel);
+   const count=Math.max(1,Math.ceil(width/targetSpacing));
+   if(!Number.isSafeInteger(count)||count>1000)throw new Error("تعداد میلگردهای ناحیه‌ای از حد مجاز محاسبه بیشتر است.");
+   const actualSpacing=width/count;
+   const positions=Array.from({length:count},(_,i)=>s.from+actualSpacing*(i+0.5));
+   const provided=area*1000/actualSpacing;
+   const totalM=count*barLength/1000;
+   return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,required:s.required,provided,positions,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
+  });
+  return {regions,totalBars:regions.reduce((v,r)=>v+r.count,0),totalM:regions.reduce((v,r)=>v+r.totalM,0),weight:regions.reduce((v,r)=>v+r.weight,0),barLength,axis:"B",distributionAxis:"L"};
+ }
  function calculate(input){
   const {B,L,cover,axes}=input||{};
   if(!(finitePositive(B)&&finitePositive(L)))throw new Error("ابعاد معتبر و محدود B و L پی را وارد کنید.");
@@ -48,7 +75,8 @@
   });
   const shortAxis=axes.find(a=>a.barLengthAxis==="B");
   const shortDirection=B<L&&shortAxis?shortDirectionDistribution(B,L,shortAxis.req):null;
-  return {axes:results,shortDirectionDistribution:shortDirection};
+  const shortLayout=B<L&&shortAxis?shortDirectionLayout(shortAxis,cover,B,L):null;
+  return {axes:results,shortDirectionDistribution:shortDirection,shortDirectionLayout:shortLayout};
  }
  root.SahroudSteelFoundationRebar={calculate};
 })(window);
