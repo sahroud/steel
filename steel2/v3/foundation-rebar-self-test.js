@@ -138,6 +138,9 @@
   assert(qtyMetrics.quantity===4&&qtyMetrics.diameterMm===16&&qtyMetrics.type==="starter_bar","geometry schedule must preserve bar quantity and nominal diameter metadata");
   const noDiaMetrics=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...quarterArc,quantity:2}]}).planObstacleCheck.geometrySummaries[0];
   assert(noDiaMetrics.diameterMm===null,"clearance radius must never be assumed to be nominal rebar diameter");
+  const shopMeta={...quarterArc,name:"برش دستی",type:"starter_bar",barMark:"B-01",quantity:2,diameterMm:16,steelGrade:"ST37",shopCutLengthMm:1800};
+  const shopMetrics=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[shopMeta]}).planObstacleCheck.geometrySummaries[0];
+  assert(shopMetrics.barMark==="B-01"&&shopMetrics.steelGrade==="ST37"&&shopMetrics.shopCutLengthMm===1800,"geometry report must preserve user-entered shop cutting metadata");
   assert(arcMetrics.arcSummaries.length===1&&close(arcMetrics.arcSummaries[0].radiusMm,100,1e-6)&&close(arcMetrics.arcSummaries[0].sweepDeg,90,1e-6)&&close(arcMetrics.pathLengthMm,Math.PI*50,1e-6),"three-point circular arc radius, sweep, and exact length must be calculated");
   assert(arcMetrics.collisionPointCount>3&&arcMetrics.arcSummaries[0].collisionDivisions>=2,"arc must be tessellated for obstacle collision checking");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...quarterArc,arcTriples:[{startIndex:0,sagittaMm:0}]}]}),"تعریف قوس شماره");
@@ -160,7 +163,7 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مستطیل مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:110,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:111,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
