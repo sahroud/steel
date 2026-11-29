@@ -132,6 +132,7 @@
   const kinkArc={...tangentArc,points:[...tangentArc.points.slice(0,4),{x:0,y:0,z:-667}]};
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[kinkArc]}),"اتصال مماسی قوس");
   const arcMetrics=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[quarterArc]}).planObstacleCheck.geometrySummaries[0];
+  assert(arcMetrics.points.length===3&&arcMetrics.points[1].y===100/Math.sqrt(2),"geometry schedule must expose original centerline control points");
   assert(arcMetrics.arcSummaries.length===1&&close(arcMetrics.arcSummaries[0].radiusMm,100,1e-6)&&close(arcMetrics.arcSummaries[0].sweepDeg,90,1e-6)&&close(arcMetrics.pathLengthMm,Math.PI*50,1e-6),"three-point circular arc radius, sweep, and exact length must be calculated");
   assert(arcMetrics.collisionPointCount>3&&arcMetrics.arcSummaries[0].collisionDivisions>=2,"arc must be tessellated for obstacle collision checking");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...quarterArc,arcTriples:[{startIndex:0,sagittaMm:0}]}]}),"تعریف قوس شماره");
@@ -154,7 +155,7 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مستطیل مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:107,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:108,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
