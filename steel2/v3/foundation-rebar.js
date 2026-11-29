@@ -75,7 +75,9 @@
    const totalM=count*barLength/1000;
    return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,clearSpacing,required:s.required,provided,positions,edgeOffset:index===1?null:edgeOffset,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
   });
-  const requiredSteelTotal=regions.reduce((v,r)=>v+r.required*r.width,0);
+  // Region widths are stored in mm while As intensity is mm²/m.
+  // Convert each band width to metres before integrating required steel.
+  const requiredSteelTotal=regions.reduce((v,r)=>v+r.required*r.width/1000,0);
   const totalBars=regions.reduce((v,r)=>v+r.count,0);
   // Count actual bars once; integrating a nominal intensity over full band widths
   // would overstate steel because outer bands reserve the edge-cover zone.
