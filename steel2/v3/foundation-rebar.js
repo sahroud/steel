@@ -1,0 +1,35 @@
+/* SAHROUD STEEL V3 - isolated footing reinforcement geometry helper.
+ * Pure calculations only; no code-minimum steel or capacity verification.
+ */
+(function(root){
+ "use strict";
+ function finitePositive(v){return Number.isFinite(v)&&v>0;}
+ function axis(a,cover,distributionMm,barLengthMm){
+  if(!(finitePositive(a.req)))throw new Error("As موردنیاز راستای "+a.name+" باید عددی محدود و مثبت باشد.");
+  if(!(Number.isFinite(a.dia)&&a.dia>=6&&a.dia<=50))throw new Error("قطر میلگرد راستای "+a.name+" باید عددی محدود و بین 6 تا 50 میلی‌متر باشد.");
+  if(!(Number.isFinite(a.spacing)&&a.spacing>0&&a.spacing<=1000))throw new Error("فاصله میلگرد راستای "+a.name+" باید عددی محدود، بیشتر از صفر و حداکثر 1000 میلی‌متر باشد.");
+  const area=Math.PI*a.dia*a.dia/4;
+  const centerlineOffset=cover+a.dia/2;
+  const clearSpan=distributionMm-2*centerlineOffset;
+  const cutLength=barLengthMm-2*centerlineOffset;
+  if(!(Number.isFinite(clearSpan)&&clearSpan>0&&Number.isFinite(cutLength)&&cutLength>0))
+   throw new Error("پوشش خالص و قطر میلگرد راستای "+a.name+" با ابعاد پی سازگار نیست؛ فاصله محور میلگرد تا لبه باید مثبت باشد.");
+  const count=Math.ceil(clearSpan/a.spacing)+1;
+  if(!Number.isSafeInteger(count)||count<2||count>1000)
+   throw new Error("تعداد میلگرد راستای "+a.name+" خارج از محدوده قابل محاسبه است؛ فاصله انتخابی را بازبینی کنید.");
+  const actualSpacing=clearSpan/(count-1);
+  const provided=area*1000/actualSpacing;
+  const ratio=provided/a.req;
+  const totalM=count*cutLength/1000;
+  const weight=totalM*(a.dia*a.dia/162);
+  return {name:a.name,req:a.req,dia:a.dia,spacing:a.spacing,area,centerlineOffset,count,actualSpacing,provided,ratio,cutLength,totalM,weight};
+ }
+ function calculate(input){
+  const {B,L,cover,axes}=input||{};
+  if(!(finitePositive(B)&&finitePositive(L)))throw new Error("ابعاد معتبر و محدود B و L پی را وارد کنید.");
+  if(!(Number.isFinite(cover)&&cover>=0))throw new Error("پوشش خالص بتن باید عددی معتبر و نامنفی باشد.");
+  if(!Array.isArray(axes)||axes.length!==2)throw new Error("اطلاعات دو راستای آرماتور کامل نیست.");
+  return {axes:axes.map(a=>axis(a,cover,(a.barLengthAxis==="B"?L:B)*1000,(a.barLengthAxis==="B"?B:L)*1000))};
+ }
+ root.SahroudSteelFoundationRebar={calculate};
+})(window);
