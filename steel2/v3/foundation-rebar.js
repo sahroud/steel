@@ -5,6 +5,8 @@
  "use strict";
  function finitePositive(v){return Number.isFinite(v)&&v>0;}
  function axis(a,cover,distributionMm,barLengthMm){
+  if(!a||typeof a!=="object")throw new Error("تعریف راستای آرماتور معتبر نیست.");
+  if(a.barLengthAxis!=="B"&&a.barLengthAxis!=="L")throw new Error("جهت طول میلگرد باید دقیقاً B یا L باشد.");
   if(!(finitePositive(a.req)))throw new Error("As موردنیاز راستای "+a.name+" باید عددی محدود و مثبت باشد.");
   if(!(Number.isFinite(a.dia)&&a.dia>=6&&a.dia<=50))throw new Error("قطر میلگرد راستای "+a.name+" باید عددی محدود و بین 6 تا 50 میلی‌متر باشد.");
   if(!(Number.isFinite(a.spacing)&&a.spacing>0&&a.spacing<=1000))throw new Error("فاصله میلگرد راستای "+a.name+" باید عددی محدود، بیشتر از صفر و حداکثر 1000 میلی‌متر باشد.");
@@ -29,7 +31,11 @@
   if(!(finitePositive(B)&&finitePositive(L)))throw new Error("ابعاد معتبر و محدود B و L پی را وارد کنید.");
   if(!(Number.isFinite(cover)&&cover>=0))throw new Error("پوشش خالص بتن باید عددی معتبر و نامنفی باشد.");
   if(!Array.isArray(axes)||axes.length!==2)throw new Error("اطلاعات دو راستای آرماتور کامل نیست.");
-  return {axes:axes.map(a=>axis(a,cover,(a.barLengthAxis==="B"?L:B)*1000,(a.barLengthAxis==="B"?B:L)*1000))};
+  return {axes:axes.map(a=>{
+   if(!a||typeof a!=="object")throw new Error("تعریف راستای آرماتور معتبر نیست.");
+   if(a.barLengthAxis!=="B"&&a.barLengthAxis!=="L")throw new Error("جهت طول میلگرد باید دقیقاً B یا L باشد.");
+   return axis(a,cover,(a.barLengthAxis==="B"?L:B)*1000,(a.barLengthAxis==="B"?B:L)*1000);
+  })};
  }
  root.SahroudSteelFoundationRebar={calculate};
 })(window);
