@@ -69,10 +69,12 @@
    const actualSpacing=count>1?cellWidth:null;
    const clearSpacing=actualSpacing===null?null:actualSpacing-a.dia;
    if(clearSpacing!==null&&clearSpacing < -1e-9)throw new Error("فاصله میلگردهای نوار "+s.name+" از قطر میلگرد کمتر است؛ تداخل هندسی رخ می‌دهد.");
+   // Place each bar at the center of its cell. Use cellWidth rather than
+   // actualSpacing: for a single-bar region actualSpacing is intentionally null.
    let positions;
-   if(index===0)positions=Array.from({length:count},(_,i)=>s.from+edgeOffset+actualSpacing*(i+0.5));
-   else if(index===2)positions=Array.from({length:count},(_,i)=>s.to-edgeOffset-actualSpacing*(i+0.5)).sort((x,y)=>x-y);
-   else positions=Array.from({length:count},(_,i)=>s.from+actualSpacing*(i+0.5));
+   if(index===0)positions=Array.from({length:count},(_,i)=>s.from+edgeOffset+cellWidth*(i+0.5));
+   else if(index===2)positions=Array.from({length:count},(_,i)=>s.to-edgeOffset-cellWidth*(i+0.5)).sort((x,y)=>x-y);
+   else positions=Array.from({length:count},(_,i)=>s.from+cellWidth*(i+0.5));
    // Average provided steel over the full band width, not only its usable width.
    const provided=count*area*1000/width;
    const totalM=count*barLength/1000;
