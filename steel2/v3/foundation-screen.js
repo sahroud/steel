@@ -42,11 +42,14 @@
   const r=window.SahroudSteelV3AnalysisResults?.[caseSelect?.value]?.supportReactionsAll?.find(x=>String(x.nodeId)===nodeSelect?.value);
   if(!r){reactionOutput.textContent="ابتدا تحلیل بار را اجرا و گره تکیه‌گاهی را انتخاب کنید.";return;}
   const vertical=Number(r.values[1])/1000;
-  if(!Number.isFinite(vertical)||Math.abs(vertical)<1e-9){reactionOutput.textContent="واکنش قائم این گره در حالت انتخاب‌شده تقریباً صفر است؛ انتقال انجام نشد.";return;}
-  form.elements.namedItem("footingN").value=String(Math.abs(vertical));
+  if(!Number.isFinite(vertical)||vertical<=1e-9){
+   reactionOutput.textContent="واکنش قائم این گره فشاریِ مثبت نیست (احتمال کشش/بلندشدگی یا مقدار صفر). برای جلوگیری از تبدیل بلندشدگی به فشار، انتقال انجام نشد.";
+   return;
+  }
+  form.elements.namedItem("footingN").value=String(vertical);
   form.elements.namedItem("footingMx").value="";
   form.elements.namedItem("footingMz").value="";
-  reactionOutput.textContent="قدر مطلق واکنش قائم "+fmt(Math.abs(vertical))+" kN در N قرار گرفت. لنگرهای پی عمداً منتقل نشدند؛ محورهای محلی پی و ترکیب بار خدمت هنوز تعیین نشده‌اند. از یک حالت بار منفرد برای طراحی نهایی استفاده نکنید.";
+  reactionOutput.textContent="واکنش قائم فشاریِ مثبت "+fmt(vertical)+" kN در N قرار گرفت. علامت واکنش حفظ شد؛ لنگرها منتقل نشدند. این فقط یک حالت بار منفرد است و برای طراحی نهایی کافی نیست.";
  });
 
  /* User-entered factors only; this module does not prescribe code combinations. */
@@ -124,10 +127,10 @@
   try{
    const r=getCombo();
    window.SahroudSteelV3CombinedReaction=r;
-   const n=Math.abs(r.total[1])/1000;
-   if(!(n>0))throw Error("نیروی قائم ترکیبی تقریباً صفر است.");
+   const n=r.total[1]/1000;
+   if(!(n>1e-9))throw Error("Fy ترکیبی فشاریِ مثبت نیست؛ انتقال برای جلوگیری از تبدیل کشش/بلندشدگی به فشار متوقف شد.");
    form.elements.namedItem("footingN").value=String(n);
-   comboOut.textContent="قدر مطلق Fy ترکیبی، "+fmt(n)+" kN، به N منتقل شد. لنگرها به دلیل نیاز به تعیین دقیق محورهای پی به‌صورت خودکار منتقل نشدند. ترکیب باید از نظر آیین‌نامه و نوع خدمت/مقاومت جداگانه تأیید شود.";
+   comboOut.textContent="Fy فشاریِ مثبت و با علامت اصلی، "+fmt(n)+" kN، به N منتقل شد. لنگرها خودکار منتقل نشدند؛ محورهای محلی پی و اعتبار ترکیب باید جداگانه کنترل شوند.";
   }catch(e){comboOut.textContent="انتقال انجام نشد: "+e.message;}
  });
 
