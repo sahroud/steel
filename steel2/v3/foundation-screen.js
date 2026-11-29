@@ -319,7 +319,8 @@
    lines.push("فاصله آزاد محاسباتی بین میلگردهای موازی: راستای X حداقل "+fmt(minClearX)+" mm؛ راستای Z "+fmt(minClearZ)+" mm. مقدار هندسی از فاصله محورهای واقعی منهای قطر میلگرد محاسبه شده؛ کنترل حداقل مجاز آیین‌نامه‌ای هنوز انجام نشده است.");
    if(minClearX<=0||minClearZ<=0)lines.push("هشدار هندسی: در یکی از راستاها فاصله آزاد صفر یا منفی است؛ آرایش با قطر/فاصله انتخابی قابل قبول هندسی نیست.");
    const vl=result.verticalLayerCheck;
-   if(vl.status==="not_checked")lines.push("کنترل فاصله قائم دو شبکه متعامد: انجام نشده؛ ترتیب لایه‌ها، فاصله آزاد قائم و پوشش رویی را تکمیل کنید.");
+   if(vl.status==="not_checked")lines.push("کنترل فاصله قائم دو شبکه متعامد: انجام نشده؛ ترتیب لایه‌ها، فاصله آزاد قائم و پوشش رویی را وارد کنید.");
+   else if(vl.status==="incomplete")lines.push("کنترل فاصله قائم دو شبکه متعامد: ناقص؛ "+vl.message);
    else lines.push("کنترل هندسی قائم شبکه‌ها: "+vl.message+" | لایه زیرین "+vl.bottomAxis+" و لایه بالایی "+vl.topAxis+" | فاصله آزاد واردشده "+fmt(vl.clearGapMm)+" mm | فاصله محور تا محور "+fmt(vl.centerToCenterMm)+" mm | پوشش رویی محاسباتی "+fmt(vl.topSurfaceCoverMm)+" mm (مقدار درخواستی "+fmt(vl.requiredTopCoverMm)+" mm).");
    lines.push("این کنترل فقط جاگیری هندسی در ضخامت پی را بررسی می‌کند؛ حداقل فاصله آیین‌نامه‌ای، لقمه‌گذاری، تلرانس اجرا، میلگرد انتظار و برخورد با بولت/صفحه‌ستون هنوز کنترل نشده‌اند.");
    if(result.shortDirectionDistribution){
