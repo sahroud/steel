@@ -64,14 +64,16 @@
    if(!(usableWidth>0))throw new Error("عرض نوار کناری برای رعایت پوشش بتن کافی نیست.");
    const count=Math.max(1,Math.ceil(usableWidth/targetSpacing));
    if(!Number.isSafeInteger(count)||count>1000)throw new Error("تعداد میلگردهای ناحیه‌ای از حد مجاز محاسبه بیشتر است.");
-   const actualSpacing=usableWidth/count;
-   const clearSpacing=actualSpacing-a.dia;
-   if(clearSpacing < -1e-9)throw new Error("فاصله میلگردهای نوار "+s.name+" از قطر میلگرد کمتر است؛ تداخل هندسی رخ می‌دهد.");
+   // With one bar in a band there is no inter-bar spacing to check.
+   const actualSpacing=count>1?usableWidth/count:null;
+   const clearSpacing=actualSpacing===null?null:actualSpacing-a.dia;
+   if(clearSpacing!==null&&clearSpacing < -1e-9)throw new Error("فاصله میلگردهای نوار "+s.name+" از قطر میلگرد کمتر است؛ تداخل هندسی رخ می‌دهد.");
    let positions;
    if(index===0)positions=Array.from({length:count},(_,i)=>s.from+edgeOffset+actualSpacing*(i+0.5));
    else if(index===2)positions=Array.from({length:count},(_,i)=>s.to-edgeOffset-actualSpacing*(i+0.5)).sort((x,y)=>x-y);
    else positions=Array.from({length:count},(_,i)=>s.from+actualSpacing*(i+0.5));
-   const provided=area*1000/actualSpacing;
+   // Average provided steel over the full band width, not only its usable width.
+   const provided=count*area*1000/width;
    const totalM=count*barLength/1000;
    return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,clearSpacing,required:s.required,provided,positions,edgeOffset:index===1?null:edgeOffset,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
   });
