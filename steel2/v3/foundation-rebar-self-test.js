@@ -109,12 +109,12 @@
   assert(aboveLayer.status==="clear","obstacle outside both reinforcement layer elevations should not conflict in 3D");
   const missingVertical=root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[obstacle3D]}).planObstacleCheck;
   assert(missingVertical.status==="incomplete_3d","3D obstacle without vertical layer elevations must be marked incomplete");
-  throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{...obstacle3D,yMin:undefined}]}),"هر دو تراز yMin و yMax");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{name:"تراز ناقص",xMin:-10,xMax:10,zMin:-820,zMax:-815,yMin:0}]}),"هر دو تراز yMin و yMax");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:850,xMax:950,zMin:0,zMax:10}]}),"از محدوده پلان پی خارج است");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:86,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:87,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
