@@ -527,6 +527,9 @@
  );
  const clearFootingResults=()=>{
   footingResultIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="ورودی‌های پی تغییر کرده‌اند؛ برای به‌روزرسانی، محاسبه را دوباره اجرا کنید.";});
+  const drawing=document.getElementById("foundationRebarDrawing");
+  if(drawing){drawing.dataset.ready="false";drawing.textContent="ورودی‌های پی تغییر کرده‌اند؛ نقشه قبلی منقضی است. کنترل آرماتور را دوباره اجرا کنید.";}
+  if(printRebarBtn)printRebarBtn.disabled=true;
  };
  form.addEventListener("input",e=>{if(isFootingInput(e.target))clearFootingResults();});
  form.addEventListener("change",e=>{if(isFootingInput(e.target))clearFootingResults();});
