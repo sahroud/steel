@@ -71,8 +71,10 @@
    return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,required:s.required,provided,positions,edgeOffset:index===1?null:edgeOffset,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
   });
   const requiredSteelTotal=regions.reduce((v,r)=>v+r.required*r.width,0);
-  const providedSteelTotal=regions.reduce((v,r)=>v+r.provided*r.width,0);
   const totalBars=regions.reduce((v,r)=>v+r.count,0);
+  // Count actual bars once; integrating a nominal intensity over full band widths
+  // would overstate steel because outer bands reserve the edge-cover zone.
+  const providedSteelTotal=totalBars*area;
   return {regions,totalBars,totalM:regions.reduce((v,r)=>v+r.totalM,0),weight:regions.reduce((v,r)=>v+r.weight,0),requiredSteelTotal,providedSteelTotal,steelSupplyRatio:providedSteelTotal/requiredSteelTotal,barLength,axis:"B",distributionAxis:"L"};
  }
  function calculate(input){
