@@ -297,12 +297,14 @@
     if(!(a.dia>=6&&a.dia<=50))throw Error("قطر میلگرد راستای "+a.name+" باید بین 6 تا 50 میلی‌متر باشد.");
     if(!(a.spacing>0&&a.spacing<=1000))throw Error("فاصله میلگرد راستای "+a.name+" باید بیشتر از صفر و حداکثر 1000 میلی‌متر باشد.");
     const area=Math.PI*a.dia*a.dia/4;
-    const provided=area*1000/a.spacing;
-    const ratio=provided/a.req;
     const clearSpan=a.distribution*1000-2*cover;
     if(!(clearSpan>0))throw Error("پوشش انتخابی در راستای "+a.name+" برای ابعاد پی بیش از حد است.");
     const count=Math.ceil(clearSpan/a.spacing)+1;
-    const actualSpacing=count>1?clearSpan/(count-1):0;
+    if(count<2)throw Error("تعداد میلگرد راستای "+a.name+" نامعتبر است.");
+    const actualSpacing=clearSpan/(count-1);
+    /* Use the realized spacing, not the requested maximum spacing, for As provided. */
+    const provided=area*1000/actualSpacing;
+    const ratio=provided/a.req;
     const cutLength=a.barLength*1000-2*cover;
     if(!(cutLength>0))throw Error("طول برش میلگرد راستای "+a.name+" نامعتبر است.");
     const totalM=count*cutLength/1000;
