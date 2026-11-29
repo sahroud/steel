@@ -394,6 +394,39 @@
    lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
    rebarOut.textContent=lines.join("\\n");
+   const drawing=document.getElementById("foundationRebarDrawing");
+   if(drawing){
+    const Bmm=value("footingWidth")*1000,Lmm=value("footingLength")*1000;
+    const scale=Math.min(650/Bmm,520/Lmm),plotW=Bmm*scale,plotH=Lmm*scale;
+    const left=120+(650-plotW)/2,top=72+(520-plotH)/2;
+    const sx=x=>left+(x+Bmm/2)*scale,sz=z=>top+(Lmm/2-z)*scale;
+    const esc=s=>String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+    const shapes=[];
+    shapes.push('<rect x="'+left+'" y="'+top+'" width="'+plotW+'" height="'+plotH+'" fill="#fff" stroke="#172b3a" stroke-width="3"/>');
+    barSchedule.forEach(b=>{
+     const x1=b.axis==="X"?sx(b.from):sx(b.fixed),y1=b.axis==="X"?sz(b.fixed):sz(b.from);
+     const x2=b.axis==="X"?sx(b.to):sx(b.fixed),y2=b.axis==="X"?sz(b.fixed):sz(b.to);
+     shapes.push('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#176b87" stroke-width="2.1"/>');
+     const tx=b.axis==="X"?x1+4:x1+5,ty=b.axis==="X"?y1-4:y1+12;
+     shapes.push('<text x="'+tx+'" y="'+ty+'" font-size="10" fill="#123b52" direction="ltr">'+esc(b.mark)+'</text>');
+    });
+    let bentIndex=0;
+    (pc.geometrySummaries||[]).filter(g=>g.type==="starter_bar"||g.type==="rebar").forEach(g=>{
+     bentIndex++;
+     const pts=g.points.map(p=>sx(p.x)+","+sz(p.z)).join(" ");
+     const mark=g.barMark||("FW-"+String(bentIndex).padStart(3,"0"));
+     shapes.push('<polyline points="'+pts+'" fill="none" stroke="#b56a20" stroke-width="3" stroke-dasharray="8 5"/>');
+     const first=g.points[0];shapes.push('<text x="'+(sx(first.x)+5)+'" y="'+(sz(first.z)-7)+'" font-size="11" fill="#8a4c12" direction="ltr">'+esc(mark)+'</text>');
+    });
+    shapes.push('<text x="445" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#172b3a">نقشه جانمایی شبکه آرماتور پی</text>');
+    shapes.push('<text x="445" y="52" text-anchor="middle" font-size="12" fill="#334">B='+esc(fmt(Bmm))+' mm | L='+esc(fmt(Lmm))+' mm | مبدأ: مرکز پی</text>');
+    shapes.push('<text x="'+(left+plotW/2)+'" y="'+(top+plotH+28)+'" text-anchor="middle" font-size="13" fill="#172b3a">X موازی عرض B</text>');
+    shapes.push('<text x="'+(left-28)+'" y="'+(top+plotH/2)+'" text-anchor="middle" font-size="13" fill="#172b3a" transform="rotate(-90 '+(left-28)+' '+(top+plotH/2)+')">Z موازی طول L</text>');
+    shapes.push('<text x="120" y="650" font-size="11" fill="#555">خطوط آبی: شبکه مستقیم | خط‌چین نارنجی: تصویر افقی میلگرد انتظار/خم‌دار</text>');
+    shapes.push('<text x="120" y="672" font-size="10" fill="#777">نمای پلان؛ تراز قائم، خم اجرایی، طول برش، مهاری و وصله در این تصویر نمایش داده نمی‌شوند.</text>');
+    drawing.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" role="img" aria-label="نقشه پلان جانمایی میلگردهای فونداسیون" style="width:100%;height:auto;max-width:900px">'+shapes.join("")+'</svg>';
+    drawing.dataset.ready="true";
+   }
   }catch(e){if(rebarOut)rebarOut.textContent="کنترل انجام نشد: "+e.message;}
  });
  /* Prevent stale footing results from remaining visible after footing inputs change. */
