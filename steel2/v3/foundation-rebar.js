@@ -128,7 +128,8 @@
     positions=Array.from({length:a.count},(_,i)=>-(runX?Lmm:Bmm)/2+a.distributionOffset+span*i/(a.count-1));
    }
    positions.forEach((fixed,index)=>{
-    const bar={axis:runX?"X":"Z",fixed,start,end};
+    const barY=verticalReady?(verticalLayerCheck.bottomAxis===a.name?verticalLayerCheck.bottomCenterFromBottomMm:verticalLayerCheck.topCenterFromBottomMm):undefined;
+    const bar={axis:runX?"X":"Z",fixed,start,end,y:barY};
     raw.forEach((o,oi)=>{
      if(!o||typeof o!=="object"||![o.xMin,o.xMax,o.zMin,o.zMax].every(Number.isFinite)||o.xMax<=o.xMin||o.zMax<=o.zMin)
       throw new Error("مختصات مانع شماره "+(oi+1)+" معتبر نیست؛ xMin/xMax/zMin/zMax باید میلی‌متر و دارای بازه مثبت باشند.");
