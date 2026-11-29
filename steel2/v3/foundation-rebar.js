@@ -99,8 +99,11 @@
   const shortDirection=B<L&&shortAxis?shortDirectionDistribution(B,L,shortAxis.req):null;
   const shortLayout=B<L&&shortAxis?shortDirectionLayout(shortAxis,coverB,coverL,B,L):null;
   const v=input.verticalLayers||{};
-  let verticalLayerCheck={status:"not_checked",message:"برای کنترل فاصله قائم، ترتیب لایه‌ها، فاصله آزاد قائم و پوشش رویی را وارد کنید."};
-  if(v.bottomAxis&&Number.isFinite(v.topClearGapMm)&&Number.isFinite(v.topCoverMm)&&Number.isFinite(v.thicknessMm)){
+  const verticalFields=["bottomAxis","topClearGapMm","topCoverMm","thicknessMm"];
+  const verticalLabels={bottomAxis:"راستای لایه زیرین",topClearGapMm:"فاصله آزاد قائم",topCoverMm:"پوشش خالص رویی",thicknessMm:"ضخامت پی"};
+  const verticalMissing=verticalFields.filter(k=>k==="bottomAxis"?!v[k]:!Number.isFinite(v[k]));
+  let verticalLayerCheck={status:verticalMissing.length===verticalFields.length?"not_checked":"incomplete",missing:verticalMissing.map(k=>verticalLabels[k]),message:verticalMissing.length===verticalFields.length?"برای کنترل فاصله قائم، ترتیب لایه‌ها، فاصله آزاد قائم و پوشش رویی را وارد کنید.":"ورودی کنترل قائم ناقص است؛ موارد زیر را تکمیل کنید: "+verticalMissing.map(k=>verticalLabels[k]).join("، ")};
+  if(verticalMissing.length===0){
    if(!["X","Z"].includes(v.bottomAxis))throw new Error("راستای لایه زیرین باید X یا Z باشد.");
    if(v.topClearGapMm<0)throw new Error("فاصله آزاد قائم باید نامنفی باشد.");
    if(v.topCoverMm<0)throw new Error("پوشش رویی باید نامنفی باشد.");
