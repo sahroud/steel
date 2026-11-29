@@ -150,8 +150,17 @@
        validPoint(p,pointIndex+2);
        collisionPoints.push(p);
       }
+      const tangentAt=(radial)=>{const tangent=cross(normal,radial),tn=norm(tangent);return tangent.map(v=>v/tn);};
+      const startTangent=tangentAt(e1u),endRadial=e1u.map((v,k)=>v*Math.cos(sweep)+e2[k]*Math.sin(sweep)),endTangent=tangentAt(endRadial);
+      const junctionAngle=(v,tangent)=>{const vn=norm(v);if(vn<=1e-12)return null;return Math.acos(Math.max(-1,Math.min(1,dot(v.map(x=>x/vn),tangent))))*180/Math.PI;};
+      const incoming=pointIndex>0?sub(A,o.points[pointIndex-1]):null,outgoing=pointIndex+3<o.points.length?sub(o.points[pointIndex+3],C):null;
+      const startTangentAngleDeg=incoming?junctionAngle(incoming,startTangent):null,endTangentAngleDeg=outgoing?junctionAngle(outgoing,endTangent):null;
+      const tangentToleranceDeg=Number.isFinite(arc.tangentToleranceDeg)?arc.tangentToleranceDeg:2;
+      if(tangentToleranceDeg<=0||tangentToleranceDeg>15)throw new Error("تلرانس زاویه اتصال قوس باید بزرگ‌تر از صفر و حداکثر ۱۵ درجه باشد.");
+      const tangentChecks=[startTangentAngleDeg,endTangentAngleDeg].filter(v=>v!==null),tangentContinuous=tangentChecks.every(v=>v<=tangentToleranceDeg);
+      if(arc.requireTangent===true&&!tangentContinuous)throw new Error("اتصال مماسی قوس شماره "+(pointIndex+1)+" برقرار نیست؛ زاویه شکست ابتدا/انتها را اصلاح کنید.");
       const length=radius*sweep;segmentLengthsMm.push(length);segmentTypes.push("arc");pathLengthMm+=length;
-      arcSummaries.push({startIndex:pointIndex,radiusMm:radius,sweepRad:sweep,sweepDeg:sweep*180/Math.PI,lengthMm:length,sagittaMm:sagitta,collisionDivisions:divisions});
+      arcSummaries.push({startIndex:pointIndex,radiusMm:radius,sweepRad:sweep,sweepDeg:sweep*180/Math.PI,lengthMm:length,sagittaMm:sagitta,collisionDivisions:divisions,startTangentAngleDeg,endTangentAngleDeg,tangentToleranceDeg,tangentContinuous,checkedJunctions:tangentChecks.length});
       pointIndex+=2;
      }else{
       const P=o.points[pointIndex],Q=o.points[pointIndex+1],length=Math.hypot(Q.x-P.x,Q.y-P.y,Q.z-P.z);
