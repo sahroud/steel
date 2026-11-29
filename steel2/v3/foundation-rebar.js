@@ -62,7 +62,7 @@
    // the internal band boundary prevent overlap with the central band.
    const usableWidth=width-(index===1?0:edgeOffset);
    if(!(usableWidth>0))throw new Error("عرض نوار کناری برای رعایت پوشش بتن کافی نیست.");
-   const count=Math.max(1,Math.ceil(usableWidth/targetSpacing));
+   const count=Math.max(1,Math.ceil(width/targetSpacing));
    if(!Number.isSafeInteger(count)||count>1000)throw new Error("تعداد میلگردهای ناحیه‌ای از حد مجاز محاسبه بیشتر است.");
    // With one bar in a band there is no inter-bar spacing to check.
    const cellWidth=usableWidth/count;
