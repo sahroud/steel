@@ -310,10 +310,18 @@
     }
    });
    lines.push("جمع دو راستا: طول کل "+fmt(totalLength)+" m | وزن نظری تقریبی "+fmt(totalWeight)+" kg (بدون پرت، خم، قلاب، وصله و میلگردهای اضافی).");
+   const minClearX=result.shortDirectionLayout
+    ?Math.min(...result.shortDirectionLayout.regions.map(r=>r.actualSpacing))-result.axes.find(a=>a.name==="X").dia
+    :result.axes.find(a=>a.name==="X").actualSpacing-result.axes.find(a=>a.name==="X").dia;
+   const zAxis=result.axes.find(a=>a.name==="Z");
+   const minClearZ=zAxis.actualSpacing-zAxis.dia;
+   lines.push("فاصله آزاد محاسباتی بین میلگردهای موازی: راستای X حداقل "+fmt(minClearX)+" mm؛ راستای Z "+fmt(minClearZ)+" mm. این مقدار فقط از فاصله محورهای هم‌راستا منهای قطر همان میلگرد به‌دست آمده است.");
+   if(minClearX<=0||minClearZ<=0)lines.push("هشدار هندسی: در یکی از راستاها فاصله آزاد صفر یا منفی است؛ آرایش با قطر/فاصله انتخابی قابل قبول هندسی نیست.");
+   lines.push("تداخل و فاصله قائم دو شبکه متعامد: کنترل نشده؛ فاصله مرکز تا مرکز لایه‌های بالا و پایین و قطر هر دو شبکه باید در جزئیات مقطع مشخص شود. صرفاً دانستن پوشش زیرین برای نتیجه‌گیری درباره فاصله قائم کافی نیست.");
    if(result.shortDirectionDistribution){
     const d=result.shortDirectionDistribution;
     lines.push("توزیع ضابطه‌ای میلگرد راستای کوتاه در پی مستطیلی (محاسبه سهم فولاد): β="+fmt(d.beta)+" | γs="+fmt(d.gamma)+" | سهم نوار مرکزی با عرض "+fmt(d.centralBandWidth)+" m: "+fmt(d.centralSteelShare*100)+"% فولاد کل | سهم دو نوار کناری: "+fmt(d.outsideSteelShare*100)+"% فولاد کل.");
-    lines.push("شدت فولاد متناظر: نوار مرکزی As="+fmt(d.centralAsPerM)+" mm²/m؛ نوارهای کناری As="+fmt(d.outsideAsPerM)+" mm²/m. هشدار: جدول هندسی بالا هنوز میلگردها را یکنواخت توزیع می‌کند و این تفکیک ناحیه‌ای را اجرا نکرده است؛ بنابراین برای پی مستطیلی، جدول بالا نقشه اجرایی منطبق با ضابطه توزیع نیست.");
+    lines.push("شدت فولاد متناظر: نوار مرکزی As="+fmt(d.centralAsPerM)+" mm²/m؛ نوارهای کناری As="+fmt(d.outsideAsPerM)+" mm²/m. آرایش هندسی سه‌نوار در جدول بالا اعمال شده است؛ این موضوع به‌تنهایی تأیید طراحی آیین‌نامه‌ای نیست.");
    }
    lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
