@@ -333,10 +333,10 @@
    const pc=result.planObstacleCheck;
    if(pc.status==="not_checked")lines.push("کنترل برخورد صفحه‌ای با میلگرد انتظار/انکربولت/موانع: انجام نشده؛ برای بررسی، مستطیل موانع را در ورودی JSON ثبت کنید.");
    else{
-    lines.push("کنترل برخورد صفحه‌ای با موانع واردشده: "+pc.message+" | تعداد آزمون‌های خط/مانع: "+pc.checked+" | تعداد برخورد: "+pc.conflicts.length+".");
-    pc.conflicts.forEach(x=>lines.push("تداخل: میلگرد راستای "+x.axis+" شماره "+x.barIndex+" با "+x.obstacle+" ("+x.obstacleType+") در مختصات ثابت "+fmt(x.barCoordinateMm)+" mm؛ فاصله آزاد درخواستی "+fmt(x.clearanceMm)+" mm."));
+    lines.push("کنترل برخورد با موانع: "+pc.message+" | آزمون‌های دوبعدی: "+pc.checked2D+" | آزمون‌های سه‌بعدی: "+pc.checked3D+" | موانع سه‌بعدیِ فاقد تراز شبکه: "+pc.planOnly+" | برخورد: "+pc.conflicts.length+".");
+    pc.conflicts.forEach(x=>lines.push("تداخل: میلگرد راستای "+x.axis+" شماره "+x.barIndex+" با "+x.obstacle+" ("+x.obstacleType+") | مدل "+x.dimension+" | مختصات ثابت "+fmt(x.barCoordinateMm)+" mm"+(Number.isFinite(x.barElevationMm)?" | تراز محور میلگرد "+fmt(x.barElevationMm)+" mm":"")+"؛ فاصله آزاد درخواستی "+fmt(x.clearanceMm)+" mm."));
    }
-   lines.push("محدودیت: این کنترل دوبعدی و محافظه‌کارانه بر مبنای تصویر افقی مستطیلی موانع است؛ ارتفاع و قطر/خم سه‌بعدی میلگرد انتظار، طول مهاری، خاموت، صفحه‌ستون، انکربولت و تلرانس نصب هنوز مدل نشده‌اند.");
+   lines.push("محدودیت: برای موانع سه‌بعدی، مستطیل x/z و بازه y نسبت به کف پی (همگی mm) به‌همراه تراز محور شبکه‌ها بررسی می‌شود. این مدل، حجم مستطیلی ساده‌شده است و هندسه واقعی خم، رزوه، مهره، صفحه‌ستون، طول مهاری، خاموت، لقمه و تلرانس نصب را جایگزین نمی‌کند.");
    if(result.shortDirectionDistribution){
     const d=result.shortDirectionDistribution;
     lines.push("توزیع ضابطه‌ای میلگرد راستای کوتاه در پی مستطیلی (محاسبه سهم فولاد): β="+fmt(d.beta)+" | γs="+fmt(d.gamma)+" | سهم نوار مرکزی با عرض "+fmt(d.centralBandWidth)+" m: "+fmt(d.centralSteelShare*100)+"% فولاد کل | سهم دو نوار کناری: "+fmt(d.outsideSteelShare*100)+"% فولاد کل.");
