@@ -308,7 +308,7 @@
     totalLength+=length;totalWeight+=weight;
     if(isShortRectAxis){
      lines.push("راستای کوتاه X: As ورودی="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" | آرایش سه‌نوار؛ از جدول یکنواخت این راستا استفاده نشده است.");
-     layout.regions.forEach(r=>lines.push(r.name+": "+r.count+" شاخه | بازه مختصات عرضی "+fmt(r.from)+" تا "+fmt(r.to)+" mm | فاصله محور="+fmt(r.actualSpacing)+" mm | فاصله آزاد="+fmt(r.clearSpacing)+" mm | As تأمین‌شده="+fmt(r.provided)+" mm²/m | طول برش="+fmt(r.cutLength/1000)+" m"));
+     layout.regions.forEach(r=>lines.push(r.name+": "+r.count+" شاخه | بازه مختصات عرضی "+fmt(r.from)+" تا "+fmt(r.to)+" mm | فاصله محور="+(Number.isFinite(r.actualSpacing)?fmt(r.actualSpacing)+" mm":"برای یک میلگرد تعریف ندارد")+" | فاصله آزاد="+(Number.isFinite(r.clearSpacing)?fmt(r.clearSpacing)+" mm":"برای یک میلگرد موضوعیت ندارد")+" | As تأمین‌شده="+fmt(r.provided)+" mm²/m | طول برش="+fmt(r.cutLength/1000)+" m"));
      lines.push("جمع راستای کوتاه X: "+layout.totalBars+" شاخه | طول کل="+fmt(layout.totalM)+" m | وزن="+fmt(layout.weight)+" kg.");
      lines.push("موازنه فولاد سه ناحیه: As کل موردنیاز="+fmt(layout.requiredSteelTotal)+" mm² در هر متر طول پی | As کل تأمین‌شده="+fmt(layout.providedSteelTotal)+" mm² | نسبت تأمین="+fmt(layout.steelSupplyRatio*100)+"%.");
     }else{
@@ -318,13 +318,15 @@
     }
    });
    lines.push("جمع دو راستا: طول کل "+fmt(totalLength)+" m | وزن نظری تقریبی "+fmt(totalWeight)+" kg (بدون پرت، خم، قلاب، وصله و میلگردهای اضافی).");
+   const xDia=result.axes.find(a=>a.name==="X").dia;
+   const xRegions=result.shortDirectionLayout?result.shortDirectionLayout.regions.filter(r=>r.count>1):[];
    const minClearX=result.shortDirectionLayout
-    ?Math.min(...result.shortDirectionLayout.regions.map(r=>r.actualSpacing))-result.axes.find(a=>a.name==="X").dia
-    :result.axes.find(a=>a.name==="X").actualSpacing-result.axes.find(a=>a.name==="X").dia;
+    ?(xRegions.length?Math.min(...xRegions.map(r=>r.actualSpacing-xDia)):null)
+    :result.axes.find(a=>a.name==="X").actualSpacing-xDia;
    const zAxis=result.axes.find(a=>a.name==="Z");
    const minClearZ=zAxis.actualSpacing-zAxis.dia;
-   lines.push("فاصله آزاد محاسباتی بین میلگردهای موازی: راستای X حداقل "+fmt(minClearX)+" mm؛ راستای Z "+fmt(minClearZ)+" mm. مقدار هندسی از فاصله محورهای واقعی منهای قطر میلگرد محاسبه شده؛ کنترل حداقل مجاز آیین‌نامه‌ای هنوز انجام نشده است.");
-   if(minClearX<=0||minClearZ<=0)lines.push("هشدار هندسی: در یکی از راستاها فاصله آزاد صفر یا منفی است؛ آرایش با قطر/فاصله انتخابی قابل قبول هندسی نیست.");
+   lines.push("فاصله آزاد محاسباتی بین میلگردهای موازی: راستای X "+(minClearX===null?"در نوارهای تک‌میلگرد فاصله بین میلگردها تعریف ندارد": "حداقل "+fmt(minClearX)+" mm")+"؛ راستای Z "+fmt(minClearZ)+" mm. مقدار هندسی از فاصله محورهای واقعی منهای قطر میلگرد محاسبه شده؛ کنترل حداقل مجاز آیین‌نامه‌ای هنوز انجام نشده است.");
+   if((minClearX!==null&&minClearX<=0)||minClearZ<=0)lines.push("هشدار هندسی: در یکی از راستاها فاصله آزاد صفر یا منفی است؛ آرایش با قطر/فاصله انتخابی قابل قبول هندسی نیست.");
    const vl=result.verticalLayerCheck;
    if(vl.status==="not_checked")lines.push("کنترل فاصله قائم دو شبکه متعامد: انجام نشده؛ ترتیب لایه‌ها، فاصله آزاد قائم و پوشش رویی را وارد کنید.");
    else if(vl.status==="incomplete")lines.push("کنترل فاصله قائم دو شبکه متعامد: ناقص؛ "+vl.message);
