@@ -57,6 +57,10 @@
   assert(layout.steelSupplyRatio>=1-1e-10,"total steel supply ratio is below unity");
     const narrowBands=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:1.98}).shortDirectionLayout;
   assert(narrowBands.regions[0].count===1&&narrowBands.regions[0].actualSpacing===null&&narrowBands.regions[0].clearSpacing===null,"single-bar outer band must not report a fictitious inter-bar spacing");
+  assert(narrowBands.regions[0].positions.length===1&&Number.isFinite(narrowBands.regions[0].positions[0]),"single-bar left band position must be finite");
+  assert(close(narrowBands.regions[0].positions[0],(-990+83)+(narrowBands.regions[0].cellWidth/2),1e-9),"single-bar left band must be centered in its usable cell");
+  assert(narrowBands.regions[2].positions.length===1&&Number.isFinite(narrowBands.regions[2].positions[0]),"single-bar right band position must be finite");
+  assert(close(narrowBands.regions[2].positions[0],(990-83)-(narrowBands.regions[2].cellWidth/2),1e-9),"single-bar right band must be centered in its usable cell");
 [1.1,1.5,2,3].forEach(beta=>{
    const B=1.8,L=B*beta;
    const q=root.SahroudSteelFoundationRebar.calculate({...validInput(),B,L});
