@@ -43,9 +43,26 @@
   assert(close(layout.totalM,layout.totalBars*(1800-2*83)/1000,1e-10),"three-band total length mismatch");
   assert(close(layout.weight,layout.totalM*256/162,1e-10),"three-band weight mismatch");
   assert(close(rect.centralSteelShare*rect.centralBandWidth+rect.outsideSteelShare*rect.outsideTotalWidth,1.8,1e-12),"steel share width equilibrium mismatch");
+  const sortedPositions=layout.regions.flatMap(x=>x.positions).sort((x,y)=>x-y);
+  assert(sortedPositions.every((x,i)=>i===0||x>sortedPositions[i-1]),"band layout contains duplicate or unordered bar positions");
+  assert(layout.regions.every(x=>x.provided+1e-8>=x.required),"a band provides less steel than its allocated requirement");
+  assert(close(layout.requiredSteelTotal,1000*3.6,1e-8),"integrated required steel does not equal As_req times footing length");
+  assert(layout.providedSteelTotal+1e-8>=layout.requiredSteelTotal,"integrated provided steel is below total required steel");
+  assert(layout.steelSupplyRatio>=1-1e-10,"total steel supply ratio is below unity");
+  [1.1,1.5,2,3].forEach(beta=>{
+   const B=1.8,L=B*beta;
+   const q=root.SahroudSteelFoundationRebar.calculate({...validInput(),B,L});
+   const d=q.shortDirectionDistribution, z=q.shortDirectionLayout;
+   assert(close(d.centralSteelShare+d.outsideSteelShare,1,1e-12),"steel shares do not sum to unity at beta="+beta);
+   assert(close(d.centralAsPerM*B,d.gamma*1000*L,1e-8),"central-band integrated steel share mismatch at beta="+beta);
+   assert(close(d.outsideAsPerM*(L-B),(1-d.gamma)*1000*L,1e-8),"outer-band integrated steel share mismatch at beta="+beta);
+   assert(close(z.requiredSteelTotal,1000*L,1e-7),"regional required steel total mismatch at beta="+beta);
+   assert(z.providedSteelTotal+1e-8>=z.requiredSteelTotal,"regional provided steel insufficient at beta="+beta);
+   assert(z.regions.every(x=>x.provided+1e-8>=x.required),"regional As provision below requirement at beta="+beta);
+  });
   const square=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:1.8}).shortDirectionDistribution;
   assert(square===null,"square footing must not create rectangular band distribution");
-  return {passed:true,checks:30,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:45,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
