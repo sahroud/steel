@@ -82,6 +82,46 @@
   const providedSteelTotal=totalBars*area;
   return {regions,totalBars,totalM:regions.reduce((v,r)=>v+r.totalM,0),weight:regions.reduce((v,r)=>v+r.weight,0),requiredSteelTotal,providedSteelTotal,steelSupplyRatio:providedSteelTotal/requiredSteelTotal,barLength,axis:"B",distributionAxis:"L"};
  }
+ function checkPlanObstacles(input,axes,B,L,coverB,coverL,shortLayout){
+  const raw=input.planObstacles;
+  if(raw===undefined||raw===null||raw.length===0)return {status:"not_checked",checked:0,conflicts:[],message:"تداخل صفحه‌ای با موانع کنترل نشده است؛ ابعاد و مختصات موانع را وارد کنید."};
+  if(!Array.isArray(raw))throw new Error("فهرست موانع صفحه‌ای باید آرایه باشد.");
+  const conflicts=[];
+  let checked=0;
+  const expanded=(o,r)=>{
+   const x1=o.xMin-r,x2=o.xMax+r,z1=o.zMin-r,z2=o.zMax+r;
+   return {x1,x2,z1,z2};
+  };
+  const intersects=(bar,box)=>{
+   if(bar.axis==="X")return bar.fixed>=box.z1&&bar.fixed<=box.z2&&bar.end>=box.x1&&bar.start<=box.x2;
+   return bar.fixed>=box.x1&&bar.fixed<=box.x2&&bar.end>=box.z1&&bar.start<=box.z2;
+  };
+  axes.forEach(a=>{
+   const runX=a.barLengthAxis==="B";
+   const Bmm=B*1000,Lmm=L*1000;
+   const start=-(runX?Bmm:Lmm)/2+a.lengthOffset;
+   const end=(runX?Bmm:Lmm)/2-a.lengthOffset;
+   let positions;
+   if(runX&&shortLayout)positions=shortLayout.regions.flatMap(r=>r.positions);
+   else {
+    const span=(runX?Lmm:Bmm)-2*a.distributionOffset;
+    positions=Array.from({length:a.count},(_,i)=>-(runX?Lmm:Bmm)/2+a.distributionOffset+span*i/(a.count-1));
+   }
+   positions.forEach((fixed,index)=>{
+    const bar={axis:runX?"X":"Z",fixed,start,end};
+    raw.forEach((o,oi)=>{
+     if(!o||typeof o!=="object"||![o.xMin,o.xMax,o.zMin,o.zMax].every(Number.isFinite)||o.xMax<=o.xMin||o.zMax<=o.zMin)
+      throw new Error("مختصات مانع شماره "+(oi+1)+" معتبر نیست؛ xMin/xMax/zMin/zMax باید میلی‌متر و دارای بازه مثبت باشند.");
+     const gap=o.clearanceMm===undefined?0:o.clearanceMm;
+     if(!Number.isFinite(gap)||gap<0)throw new Error("فاصله آزاد مانع شماره "+(oi+1)+" باید عددی نامنفی باشد.");
+     const box=expanded(o,a.dia/2+gap);
+     checked++;
+     if(intersects(bar,box))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.name||("مانع "+(oi+1)),obstacleType:o.type||"نامشخص",barCoordinateMm:fixed,clearanceMm:gap});
+    });
+   });
+  });
+  return {status:conflicts.length?"conflict":"clear",checked,conflicts,message:conflicts.length?"برخورد صفحه‌ای میلگرد با یک یا چند مانع تشخیص داده شد.":"در محدوده موانع واردشده، برخورد صفحه‌ای میلگرد تشخیص داده نشد."};
+ }
  function calculate(input){
   const {B,L,cover,axes}=input||{};
   if(!(finitePositive(B)&&finitePositive(L)))throw new Error("ابعاد معتبر و محدود B و L پی را وارد کنید.");
@@ -116,7 +156,8 @@
    const fits=topSurfaceCover+1e-9>=v.topCoverMm;
    verticalLayerCheck={status:fits?"geometric_fit":"does_not_fit",bottomAxis:bottom.name,topAxis:top.name,clearGapMm:v.topClearGapMm,centerToCenterMm:centerToCenter,bottomCenterFromBottomMm:bottomCenter,topCenterFromBottomMm:topCenter,topSurfaceCoverMm:topSurfaceCover,requiredTopCoverMm:v.topCoverMm,bottomSurfaceCoverMm:cover,thicknessMm:v.thicknessMm,message:fits?"چیدمان قائم از نظر هندسی در ضخامت پی جا می‌گیرد؛ این نتیجه تأیید حداقل فاصله یا ضوابط اجرایی نیست.":"چیدمان قائم با ضخامت پی و پوشش رویی واردشده سازگار نیست."};
   }
-  return {axes:results,shortDirectionDistribution:shortDirection,shortDirectionLayout:shortLayout,verticalLayerCheck};
+  const planObstacleCheck=checkPlanObstacles(input,results,B,L,coverB,coverL,shortLayout);
+  return {axes:results,shortDirectionDistribution:shortDirection,shortDirectionLayout:shortLayout,verticalLayerCheck,planObstacleCheck};
  }
  root.SahroudSteelFoundationRebar={calculate};
 })(window);
