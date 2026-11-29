@@ -293,9 +293,9 @@
    const lines=["کنترل سطح مقطع فولاد و برآورد هندسی جدول میلگرد — نه طراحی آیین‌نامه‌ای"];
    let totalWeight=0,totalLength=0;
    for(const a of axes){
-    if(!(a.req>0))throw Error("As موردنیاز راستای "+a.name+" را از محاسبه معتبر وارد کنید.");
-    if(!(a.dia>=6&&a.dia<=50))throw Error("قطر میلگرد راستای "+a.name+" باید بین 6 تا 50 میلی‌متر باشد.");
-    if(!(a.spacing>0&&a.spacing<=1000))throw Error("فاصله میلگرد راستای "+a.name+" باید بیشتر از صفر و حداکثر 1000 میلی‌متر باشد.");
+    if(!(Number.isFinite(a.req)&&a.req>0))throw Error("As موردنیاز راستای "+a.name+" باید عددی محدود و مثبت باشد.");
+    if(!(Number.isFinite(a.dia)&&a.dia>=6&&a.dia<=50))throw Error("قطر میلگرد راستای "+a.name+" باید عددی محدود و بین 6 تا 50 میلی‌متر باشد.");
+    if(!(Number.isFinite(a.spacing)&&a.spacing>0&&a.spacing<=1000))throw Error("فاصله میلگرد راستای "+a.name+" باید عددی محدود، بیشتر از صفر و حداکثر 1000 میلی‌متر باشد.");
     const area=Math.PI*a.dia*a.dia/4;
     /* Cover is clear cover to the outside bar surface; place bar centerlines at cover + dia/2. */
     const centerlineOffset=cover+a.dia/2;
