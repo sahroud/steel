@@ -101,13 +101,14 @@
 <label>نیروی افقی خدمت در راستای X، Hx (kN)<input name="footingHx" type="number" step=".1" placeholder="از واکنش تحلیل/ترکیب خدمت"></label>
 <label>نیروی افقی خدمت در راستای Z، Hz (kN)<input name="footingHz" type="number" step=".1" placeholder="از واکنش تحلیل/ترکیب خدمت"></label>
 <label>ضریب اصطکاک پایه پی و خاک، μ<input name="footingFriction" type="number" min="0" max="2" step=".01" placeholder="از گزارش ژئوتکنیک"></label>
+<div class="wide callout"><b>محدودیت کنترل نیروهای افقی و پیچش</b><p>نسبت μN/H فقط مقایسه مقدماتی اصطکاک با برآیند نیروی افقی است؛ وزن پی و خاک، فشار جانبی/پسیو، آب، ضرایب بار و معیار آیین‌نامه‌ای در آن منظور نشده‌اند. کنترل واژگونی به ارتفاع و محل اعمال نیرو و هندسه تراز پی نیاز دارد و فعلاً انجام نمی‌شود. My پیچش حول محور قائم است و در فشار زیر پی یا ظرفیت پیچشی منظور نشده؛ برای تأیید نهایی باید جداگانه تحلیل شود.</p></div>
 <div class="wide callout"><b>غربال مقدماتی فشار زیر پی</b><p>با واردکردن واکنش‌های خدمت N و Mx و Mz، فشارهای تقریبی زیر پی و خروج از مرکزیت محاسبه می‌شوند. بارها باید از ترکیب خدمت معتبر و متناسب با مبنای خالص/ناخالص ظرفیت خاک باشند. این ابزار جایگزین طراحی کامل فونداسیون نیست.</p><button type="button" id="foundationScreenBtn" class="secondary">کنترل مقدماتی فشار زیر پی</button>
 <div class="field-grid" style="margin-top:12px">
 <label>حالت تحلیل<select id="foundationReactionCase"><option value="DEAD_ROOF">بار مرده سقف</option><option value="LIVE_ROOF">بار زنده سقف</option><option value="BALANCED_SNOW_ROOF">برف متوازن</option><option value="WIND_FROM_LEFT">باد از چپ</option><option value="WIND_FROM_RIGHT">باد از راست</option><option value="WIND_FROM_FRONT">باد از پیشانی</option><option value="WIND_FROM_REAR">باد از انتها</option></select></label>
 <label>گره تکیه‌گاهی<select id="foundationReactionNode"><option value="">ابتدا تحلیل بار را اجرا کنید</option></select></label>
 </div>
 <button type="button" id="foundationReactionRefresh" class="secondary">خواندن واکنش‌های تحلیل موجود</button>
-<button type="button" id="foundationReactionImport" class="secondary">انتقال قدرمطلق واکنش قائم به N</button>
+<button type="button" id="foundationReactionImport" class="secondary">انتقال واکنش قائم و مؤلفه‌های تکیه‌گاهی به پی</button>
 <div class="wide callout"><b>ترکیب واکنش‌ها با ضرایب ورودی کاربر</b>
 <p>ضرایب باید عیناً از ترکیب بار معتبر پروژه و ویرایش قابل اعمال مبحث ششم وارد شوند. هیچ ضریب آیین‌نامه‌ای به‌صورت حدسی پیش‌فرض نشده است. ضرایب این فرم فقط برای ترکیب خطی واکنش حالت‌های موجود است.</p>
 <div class="field-grid">
