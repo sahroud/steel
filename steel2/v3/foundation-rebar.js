@@ -109,19 +109,54 @@
    }else if(shape==="polyline"){
     if(!Array.isArray(o.points)||o.points.length<2||o.points.length>50||!Number.isFinite(o.radiusMm)||o.radiusMm<=0)
      throw new Error("میلگرد خمیده شماره "+(oi+1)+" باید 2 تا 50 نقطه سه‌بعدی و شعاع مثبت داشته باشد.");
-    let pathLengthMm=0;
-    const segmentLengthsMm=[];
-    o.points.forEach((p,pi)=>{
+    const validPoint=(p,pi)=>{
      if(!p||![p.x,p.y,p.z].every(Number.isFinite)||p.y<0||p.x-o.radiusMm < -Bmm/2||p.x+o.radiusMm>Bmm/2||p.z-o.radiusMm < -Lmm/2||p.z+o.radiusMm>Lmm/2)
       throw new Error("مختصات نقطه "+(pi+1)+" از مسیر میلگرد خمیده شماره "+(oi+1)+" معتبر یا داخل پلان پی نیست.");
-     if(pi>0){
-      const prev=o.points[pi-1];
-      const seg=Math.hypot(p.x-prev.x,p.y-prev.y,p.z-prev.z);
-      if(seg<=1e-9)throw new Error("دو نقطه متوالی مسیر میلگرد خمیده شماره "+(oi+1)+" نباید یکسان باشند.");
-      segmentLengthsMm.push(seg);pathLengthMm+=seg;
-     }
+    };
+    o.points.forEach((p,pi)=>{validPoint(p,pi);if(pi>0&&Math.hypot(p.x-o.points[pi-1].x,p.y-o.points[pi-1].y,p.z-o.points[pi-1].z)<=1e-9)throw new Error("دو نقطه متوالی مسیر میلگرد خمیده شماره "+(oi+1)+" نباید یکسان باشند.");});
+    const arcs=Array.isArray(o.arcTriples)?o.arcTriples:[];
+    if(arcs.length>24)throw new Error("تعداد قوس‌های مسیر میلگرد خمیده نباید از 24 بیشتر باشد.");
+    const arcByStart=new Map();
+    arcs.forEach((arc,ai)=>{
+     if(!arc||!Number.isInteger(arc.startIndex)||arc.startIndex<0||arc.startIndex+2>=o.points.length||arcByStart.has(arc.startIndex)||!Number.isFinite(arc.sagittaMm??0.5)||(arc.sagittaMm??0.5)<=0||(arc.sagittaMm??0.5)>5)
+      throw new Error("تعریف قوس شماره "+(ai+1)+" معتبر نیست؛ startIndex و sagittaMm را بازبینی کنید.");
+     arcByStart.set(arc.startIndex,arc);
     });
-    o._pathMetrics={pathLengthMm,segmentLengthsMm,straightDistanceMm:Math.hypot(o.points[o.points.length-1].x-o.points[0].x,o.points[o.points.length-1].y-o.points[0].y,o.points[o.points.length-1].z-o.points[0].z),pointCount:o.points.length};
+    const collisionPoints=[o.points[0]],segmentLengthsMm=[],segmentTypes=[],arcSummaries=[];
+    let pathLengthMm=0,pointIndex=0;
+    while(pointIndex<o.points.length-1){
+     const arc=arcByStart.get(pointIndex);
+     if(arc){
+      const A=o.points[pointIndex],M=o.points[pointIndex+1],C=o.points[pointIndex+2];
+      const sub=(u,v)=>[u.x-v.x,u.y-v.y,u.z-v.z],cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],norm=u=>Math.hypot(...u);
+      const u=sub(M,A),v=sub(C,A),n=cross(u,v),n2=dot(n,n);
+      if(n2<=1e-12)throw new Error("سه نقطه قوس شماره "+(pointIndex+1)+" هم‌خط یا نامعتبر هستند.");
+      const centerOffset=cross(v,n).map((x,k)=>x*dot(u,u)).map((x,k)=>x+cross(n,u)[k]*dot(v,v)).map(x=>x/(2*n2));
+      const center={x:A.x+centerOffset[0],y:A.y+centerOffset[1],z:A.z+centerOffset[2]};
+      const e1=sub(A,center),radius=norm(e1),normal=n.map(x=>x/Math.sqrt(n2)),e1u=e1.map(x=>x/radius),e2=cross(normal,e1u);
+      const angleOf=P=>{const d=sub(P,center);let a=Math.atan2(dot(d,e2),dot(d,e1u));return a<0?a+2*Math.PI:a;};
+      const midAngle=angleOf(M),endAngle=angleOf(C),sweep=endAngle>midAngle?endAngle:endAngle+2*Math.PI;
+      if(!(radius>o.radiusMm/2&&sweep>1e-8&&sweep<2*Math.PI+1e-8))throw new Error("شعاع یا زاویه قوس شماره "+(pointIndex+1)+" معتبر نیست.");
+      const sagitta=arc.sagittaMm??0.5,maxStep=2*Math.acos(Math.max(-1,Math.min(1,1-sagitta/radius)));
+      const divisions=Math.max(2,Math.ceil(sweep/Math.max(maxStep,1e-4)));
+      if(divisions>2000)throw new Error("تقسیم‌بندی قوس بیش از 2000 قطعه می‌شود؛ sagittaMm را افزایش دهید.");
+      for(let k=1;k<=divisions;k++){
+       const angle=sweep*k/divisions,ca=Math.cos(angle),sa=Math.sin(angle);
+       const p={x:center.x+radius*(e1u[0]*ca+e2[0]*sa),y:center.y+radius*(e1u[1]*ca+e2[1]*sa),z:center.z+radius*(e1u[2]*ca+e2[2]*sa)};
+       if(k===divisions){p.x=C.x;p.y=C.y;p.z=C.z;}
+       validPoint(p,pointIndex+2);
+       collisionPoints.push(p);
+      }
+      const length=radius*sweep;segmentLengthsMm.push(length);segmentTypes.push("arc");pathLengthMm+=length;
+      arcSummaries.push({startIndex:pointIndex,radiusMm:radius,sweepRad:sweep,sweepDeg:sweep*180/Math.PI,lengthMm:length,sagittaMm:sagitta,collisionDivisions:divisions});
+      pointIndex+=2;
+     }else{
+      const P=o.points[pointIndex],Q=o.points[pointIndex+1],length=Math.hypot(Q.x-P.x,Q.y-P.y,Q.z-P.z);
+      segmentLengthsMm.push(length);segmentTypes.push("line");pathLengthMm+=length;collisionPoints.push(Q);pointIndex++;
+     }
+    }
+    o._collisionPoints=collisionPoints;
+    o._pathMetrics={pathLengthMm,segmentLengthsMm,segmentTypes,arcSummaries,straightDistanceMm:Math.hypot(o.points[o.points.length-1].x-o.points[0].x,o.points[o.points.length-1].y-o.points[0].y,o.points[o.points.length-1].z-o.points[0].z),pointCount:o.points.length,collisionPointCount:collisionPoints.length};
    }else throw new Error("شکل مانع شماره "+(oi+1)+" پشتیبانی نمی‌شود؛ rectangle، cylinder یا polyline وارد کنید.");
    const gap=o.clearanceMm===undefined?0:o.clearanceMm;
    if(!Number.isFinite(gap)||gap<0)throw new Error("فاصله آزاد مانع شماره "+(oi+1)+" باید عددی نامنفی باشد.");
@@ -163,7 +198,7 @@
   };
   const intersects=(bar,o,planOnlyMode)=>{
    if(o.shape==="polyline"){
-    const pts=o.source.points;
+    const pts=o.source._collisionPoints||o.source.points;
     if(planOnlyMode){
      const r=o.source.radiusMm+bar.dia/2+o.gap;
      for(let j=0;j<pts.length-1;j++){
@@ -233,7 +268,7 @@
    });
   });
   const status=conflicts.length?"conflict":(has3D&&!verticalReady?"incomplete_3d":"clear");
-  return {status,checked,checked2D,checked3D,planOnly,conflicts,geometrySummaries:normalized.filter(o=>o.pathMetrics).map(o=>({name:o.source.name||"میلگرد خمیده",type:o.source.type||"starter_bar",pointCount:o.pathMetrics.pointCount,segmentLengthsMm:o.pathMetrics.segmentLengthsMm,pathLengthMm:o.pathMetrics.pathLengthMm,straightDistanceMm:o.pathMetrics.straightDistanceMm,polylineExcessMm:o.pathMetrics.pathLengthMm-o.pathMetrics.straightDistanceMm})),message:conflicts.length?"برخورد میلگرد با یک یا چند مانع تشخیص داده شد.":has3D&&!verticalReady?"تراز شبکه‌ها کامل نیست؛ موانع دارای تراز قائم فقط در پلان قابل غربالگری‌اند.":"در محدوده موانع و ابعاد بررسی‌شده برخوردی تشخیص داده نشد."};
+  return {status,checked,checked2D,checked3D,planOnly,conflicts,geometrySummaries:normalized.filter(o=>o.pathMetrics).map(o=>({name:o.source.name||"میلگرد خمیده",type:o.source.type||"starter_bar",pointCount:o.pathMetrics.pointCount,segmentLengthsMm:o.pathMetrics.segmentLengthsMm,segmentTypes:o.pathMetrics.segmentTypes,arcSummaries:o.pathMetrics.arcSummaries,collisionPointCount:o.pathMetrics.collisionPointCount,pathLengthMm:o.pathMetrics.pathLengthMm,straightDistanceMm:o.pathMetrics.straightDistanceMm,polylineExcessMm:o.pathMetrics.pathLengthMm-o.pathMetrics.straightDistanceMm})),message:conflicts.length?"برخورد میلگرد با یک یا چند مانع تشخیص داده شد.":has3D&&!verticalReady?"تراز شبکه‌ها کامل نیست؛ موانع دارای تراز قائم فقط در پلان قابل غربالگری‌اند.":"در محدوده موانع و ابعاد بررسی‌شده برخوردی تشخیص داده نشد."};
  }
  function calculate(input){
   const {B,L,cover,axes}=input||{};
