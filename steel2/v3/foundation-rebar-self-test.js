@@ -95,6 +95,8 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,topClearGapMm:-1}}),"فاصله آزاد قائم");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,topCoverMm:-1}}),"پوشش رویی");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,thicknessMm:0}}),"ضخامت پی");
+  const noObstacleCheck=root.SahroudSteelFoundationRebar.calculate(validInput()).planObstacleCheck;
+  assert(noObstacleCheck.status==="not_checked","plan obstacle check must remain unchecked when no obstacles are supplied");
   const obstacleInput={...validInput(),planObstacles:[{name:"گروه میلگرد انتظار ستون",type:"starter_bars",xMin:-10,xMax:10,zMin:-820,zMax:-815}]};
   const obstacleCheck=root.SahroudSteelFoundationRebar.calculate(obstacleInput).planObstacleCheck;
   assert(obstacleCheck.status==="conflict"&&obstacleCheck.conflicts.some(x=>x.axis==="X"),"plan obstacle should intersect the first X bar");
@@ -102,7 +104,7 @@
   assert(clearObstacle.status==="clear","nonintersecting plan obstacle should be clear");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:80,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:81,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
