@@ -125,7 +125,7 @@
   assert(close(pathMetrics.pathLengthMm,150,1e-9)&&close(pathMetrics.straightDistanceMm,Math.hypot(100,50),1e-9),"polyline path length and end-to-end chord must be reported independently");
   assert(pathMetrics.segmentLengthsMm.length===2&&close(pathMetrics.polylineExcessMm,150-Math.hypot(100,50),1e-9),"polyline segment lengths and excess length mismatch");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...bentStarter,points:[bentStarter.points[0],bentStarter.points[0]]}]}),"نباید یکسان باشند");
-  const quarterArc={...bentStarter,arcTriples:[{startIndex:0,sagittaMm:0.25}],points:[{x:100,y:100,z:-817},{x:100-100/Math.sqrt(2),y:100-100/Math.sqrt(2),z:-817},{x:0,y:0,z:-817}]};
+  const quarterArc={...bentStarter,arcTriples:[{startIndex:0,sagittaMm:0.25}],points:[{x:100,y:0,z:-817},{x:100/Math.sqrt(2),y:100/Math.sqrt(2),z:-817},{x:0,y:100,z:-817}]};
   const arcMetrics=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[quarterArc]}).planObstacleCheck.geometrySummaries[0];
   assert(arcMetrics.arcSummaries.length===1&&close(arcMetrics.arcSummaries[0].radiusMm,100,1e-6)&&close(arcMetrics.arcSummaries[0].sweepDeg,90,1e-6)&&close(arcMetrics.pathLengthMm,Math.PI*50,1e-6),"three-point circular arc radius, sweep, and exact length must be calculated");
   assert(arcMetrics.collisionPointCount>3&&arcMetrics.arcSummaries[0].collisionDivisions>=2,"arc must be tessellated for obstacle collision checking");
