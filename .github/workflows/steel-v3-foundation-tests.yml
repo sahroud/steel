@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - "steel2/v3/index.html"
       - "steel2/v3/foundation-rebar.js"
       - "steel2/v3/foundation-rebar-self-test.js"
       - "steel2/v3/foundation-screen.js"
@@ -12,6 +13,7 @@ on:
       - ".github/workflows/steel-v3-foundation-tests.yml"
   pull_request:
     paths:
+      - "steel2/v3/index.html"
       - "steel2/v3/foundation-rebar.js"
       - "steel2/v3/foundation-rebar-self-test.js"
       - "steel2/v3/foundation-screen.js"
@@ -33,5 +35,41 @@ jobs:
           node --check steel2/v3/foundation-rebar.js
           node --check steel2/v3/foundation-rebar-self-test.js
           node --check steel2/v3/foundation-screen.js
+      - name: Check inline JavaScript in v3 page
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      if "src" not in attrs and attrs.get("type", "text/javascript") in ("text/javascript", "application/javascript"):
+                          self.current = []
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      self.items.append("".join(self.current))
+                      self.current = None
+
+          parser = Scripts()
+          parser.feed(Path("steel2/v3/index.html").read_text(encoding="utf-8"))
+          if not parser.items:
+              raise SystemExit("No inline JavaScript blocks found")
+          with tempfile.TemporaryDirectory() as directory:
+              for index, source in enumerate(parser.items):
+                  target = Path(directory) / f"inline-{index}.js"
+                  target.write_text(source, encoding="utf-8")
+                  subprocess.run(["node", "--check", str(target)], check=True)
+          print(f"Syntax checked {len(parser.items)} inline script block(s)")
+          PY
       - name: Run 116 deterministic geometry checks
         run: node --test steel2/v3/node-foundation-rebar.test.cjs
