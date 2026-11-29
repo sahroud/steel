@@ -65,7 +65,8 @@
    const count=Math.max(1,Math.ceil(usableWidth/targetSpacing));
    if(!Number.isSafeInteger(count)||count>1000)throw new Error("تعداد میلگردهای ناحیه‌ای از حد مجاز محاسبه بیشتر است.");
    // With one bar in a band there is no inter-bar spacing to check.
-   const actualSpacing=count>1?usableWidth/count:null;
+   const cellWidth=usableWidth/count;
+   const actualSpacing=count>1?cellWidth:null;
    const clearSpacing=actualSpacing===null?null:actualSpacing-a.dia;
    if(clearSpacing!==null&&clearSpacing < -1e-9)throw new Error("فاصله میلگردهای نوار "+s.name+" از قطر میلگرد کمتر است؛ تداخل هندسی رخ می‌دهد.");
    let positions;
@@ -75,7 +76,7 @@
    // Average provided steel over the full band width, not only its usable width.
    const provided=count*area*1000/width;
    const totalM=count*barLength/1000;
-   return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,clearSpacing,required:s.required,provided,positions,edgeOffset:index===1?null:edgeOffset,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
+   return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,cellWidth,clearSpacing,required:s.required,provided,positions,edgeOffset:index===1?null:edgeOffset,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
   });
   // Region widths are stored in mm while As intensity is mm²/m.
   // Convert each band width to metres before integrating required steel.
