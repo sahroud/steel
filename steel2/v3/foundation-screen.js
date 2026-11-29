@@ -283,9 +283,16 @@
  rebarBtn?.addEventListener("click",()=>{
   try{
    const read=id=>{const e=document.getElementById(id);return e&&String(e.value).trim()!==""?Number(e.value):NaN;};
+   const obstacleText=(document.getElementById("footingPlanObstacles")||{}).value||"";
+   let planObstacles=[];
+   if(obstacleText.trim()){
+    try{planObstacles=JSON.parse(obstacleText);}catch(e){throw new Error("JSON موانع صفحه‌ای معتبر نیست: "+e.message);}
+    if(!Array.isArray(planObstacles))throw new Error("موانع صفحه‌ای باید به‌صورت آرایه JSON وارد شوند.");
+   }
    const result=window.SahroudSteelFoundationRebar.calculate({
     B:value("footingWidth"),L:value("footingLength"),cover:read("footingRebarCover"),coverB:read("footingSideCoverB"),coverL:read("footingSideCoverL"),
     verticalLayers:{bottomAxis:(document.getElementById("footingBottomLayerAxis")||{}).value||"",topClearGapMm:read("footingLayerClearGap"),topCoverMm:read("footingTopCover"),thicknessMm:value("footingThickness")*1000},
+    planObstacles,
     axes:[
      {name:"X",req:read("footingAsReqX"),dia:read("footingBarDiaX"),spacing:read("footingBarSpacingX"),barLengthAxis:"B"},
      {name:"Z",req:read("footingAsReqZ"),dia:read("footingBarDiaZ"),spacing:read("footingBarSpacingZ"),barLengthAxis:"L"}
@@ -322,7 +329,14 @@
    if(vl.status==="not_checked")lines.push("کنترل فاصله قائم دو شبکه متعامد: انجام نشده؛ ترتیب لایه‌ها، فاصله آزاد قائم و پوشش رویی را وارد کنید.");
    else if(vl.status==="incomplete")lines.push("کنترل فاصله قائم دو شبکه متعامد: ناقص؛ "+vl.message);
    else lines.push("کنترل هندسی قائم شبکه‌ها: "+vl.message+" | لایه زیرین "+vl.bottomAxis+" و لایه بالایی "+vl.topAxis+" | فاصله آزاد واردشده "+fmt(vl.clearGapMm)+" mm | فاصله محور تا محور "+fmt(vl.centerToCenterMm)+" mm | پوشش رویی محاسباتی "+fmt(vl.topSurfaceCoverMm)+" mm (مقدار درخواستی "+fmt(vl.requiredTopCoverMm)+" mm).");
-   lines.push("این کنترل فقط جاگیری هندسی در ضخامت پی را بررسی می‌کند؛ حداقل فاصله آیین‌نامه‌ای، لقمه‌گذاری، تلرانس اجرا، میلگرد انتظار و برخورد با بولت/صفحه‌ستون هنوز کنترل نشده‌اند.");
+   lines.push("این کنترل فقط جاگیری هندسی در ضخامت پی را بررسی می‌کند؛ حداقل فاصله آیین‌نامه‌ای، لقمه‌گذاری، تلرانس اجرا و برخوردهای خارج از پلان هنوز کنترل نشده‌اند.");
+   const pc=result.planObstacleCheck;
+   if(pc.status==="not_checked")lines.push("کنترل برخورد صفحه‌ای با میلگرد انتظار/انکربولت/موانع: انجام نشده؛ برای بررسی، مستطیل موانع را در ورودی JSON ثبت کنید.");
+   else{
+    lines.push("کنترل برخورد صفحه‌ای با موانع واردشده: "+pc.message+" | تعداد آزمون‌های خط/مانع: "+pc.checked+" | تعداد برخورد: "+pc.conflicts.length+".");
+    pc.conflicts.forEach(x=>lines.push("تداخل: میلگرد راستای "+x.axis+" شماره "+x.barIndex+" با "+x.obstacle+" ("+x.obstacleType+") در مختصات ثابت "+fmt(x.barCoordinateMm)+" mm؛ فاصله آزاد درخواستی "+fmt(x.clearanceMm)+" mm."));
+   }
+   lines.push("محدودیت: این کنترل دوبعدی است؛ ارتفاع، قطر/خم سه‌بعدی میلگرد انتظار، طول مهاری، خاموت، صفحه‌ستون، انکربولت و تلرانس نصب باید جداگانه بررسی شوند.");
    if(result.shortDirectionDistribution){
     const d=result.shortDirectionDistribution;
     lines.push("توزیع ضابطه‌ای میلگرد راستای کوتاه در پی مستطیلی (محاسبه سهم فولاد): β="+fmt(d.beta)+" | γs="+fmt(d.gamma)+" | سهم نوار مرکزی با عرض "+fmt(d.centralBandWidth)+" m: "+fmt(d.centralSteelShare*100)+"% فولاد کل | سهم دو نوار کناری: "+fmt(d.outsideSteelShare*100)+"% فولاد کل.");
