@@ -206,16 +206,21 @@
   const read=n=>Number(form.elements.namedItem(n)?.value);
   const b=read('gradeBeamWidth')*1000,h=read('gradeBeamHeight')*1000,c=read('gradeBeamCover'),st=read('gradeBeamStirrupDia'),clear=read('gradeBeamClearSpacing');
   const nt=read('gradeBeamTopBars'),dt=read('gradeBeamTopBarDia'),nb=read('gradeBeamBottomBars'),db=read('gradeBeamBottomBarDia');
-  if(![b,h,c,st,clear,nt,dt,nb,db].every(Number.isFinite)||b<=0||h<=0||c<0||st<=0||clear<0||nt<1||nb<1||dt<=0||db<=0){geometry.dataset.geometryStatus='incomplete';return;}
+  let report=document.getElementById('gradeBeamGeometryResult');
+  if(!report){report=document.createElement('p');report.id='gradeBeamGeometryResult';report.className='hint';geometry.appendChild(report);}
+  const valid=[b,h,c,st,clear,nt,dt,nb,db].every(Number.isFinite)&&b>0&&h>0&&c>=0&&st>0&&clear>=0&&Number.isInteger(nt)&&Number.isInteger(nb)&&nt>=1&&nb>=1&&dt>0&&db>0;
+  if(!valid){
+   geometry.dataset.geometryStatus='incomplete';
+   report.textContent='غربال هندسی تک‌لایه: ورودی ناقص یا نامعتبر است؛ نتیجه قبلی معتبر نیست. تعداد میلگردها باید عدد صحیح مثبت باشد.';
+   return;
+  }
   const usable=b-2*(c+st);
   const row=(n,d)=>({need:n*d+(n-1)*clear,available:usable,ok:n*d+(n-1)*clear<=usable});
   const top=row(nt,dt),bottom=row(nb,db);
   const verticalClear=h-2*(c+st)-dt-db;
   const verticalOk=verticalClear>=clear;
   const status=top.ok&&bottom.ok&&verticalOk?'pass':'fail';
-  let report=document.getElementById('gradeBeamGeometryResult');
-  if(!report){report=document.createElement('p');report.id='gradeBeamGeometryResult';report.className='hint';geometry.appendChild(report);}
-  report.textContent='غربال هندسی ساده: عرض مفید داخل خاموت '+fmt(usable)+' mm؛ بالا '+(top.ok?'جا می‌گیرد':'جا نمی‌گیرد')+' (نیاز '+fmt(top.need)+' mm)، پایین '+(bottom.ok?'جا می‌گیرد':'جا نمی‌گیرد')+' (نیاز '+fmt(bottom.need)+' mm). فاصله آزاد قائم محاسباتی بین ردیف‌ها '+fmt(verticalClear)+' mm (هدف '+fmt(clear)+' mm؛ '+(verticalOk?'کافی':'ناکافی')+'). '+(status==='pass'?'از نظر این چک هندسی قابل چیدمان':'نیازمند اصلاح ابعاد/آرایش')+'.';
+  report.textContent='غربال هندسی ساده (فقط یک ردیف بالا و یک ردیف پایین؛ بدون لایه‌های اضافی، خم و مهاری): عرض مفید داخل خاموت '+fmt(usable)+' mm؛ بالا '+(top.ok?'جا می‌گیرد':'جا نمی‌گیرد')+' (نیاز '+fmt(top.need)+' mm)، پایین '+(bottom.ok?'جا می‌گیرد':'جا نمی‌گیرد')+' (نیاز '+fmt(bottom.need)+' mm). فاصله آزاد قائم محاسباتی بین ردیف‌ها '+fmt(verticalClear)+' mm (هدف '+fmt(clear)+' mm؛ '+(verticalOk?'کافی':'ناکافی')+'). '+(status==='pass'?'از نظر این غربال ساده قابل چیدمان':'نیازمند اصلاح ابعاد/آرایش')+'. این نتیجه کنترل مقاومت یا تأیید آیین‌نامه‌ای نیست.';
   geometry.dataset.geometryStatus=status;
  }
  ['gradeBeamWidth','gradeBeamHeight','gradeBeamCover','gradeBeamStirrupDia','gradeBeamClearSpacing','gradeBeamTopBars','gradeBeamTopBarDia','gradeBeamBottomBars','gradeBeamBottomBarDia'].forEach(n=>form.elements.namedItem(n)?.addEventListener('input',updateGradeBeamGeometry));
