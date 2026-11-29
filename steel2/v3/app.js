@@ -140,6 +140,7 @@ document.getElementById("stabilityScreenBtn").addEventListener("click",()=>{
  const out=document.getElementById("stabilityScreenResult");
  try{
   if(!window.SahroudSteel3D||!window.SahroudSteelSections)throw Error("موتور تحلیل یا بانک مقاطع بارگذاری نشده است.");
+  if(field("roofType").value==="mono")throw Error("غربال پایداری این مسیر فقط برای قاب دوشیب قابل استفاده است؛ اتصال و اعتبارسنجی کامل قاب تک‌شیب به حل‌گر هنوز انجام نشده و برای جلوگیری از نتیجه گمراه‌کننده، تحلیل متوقف شد.");
   const catalog=JSON.parse(document.getElementById("sectionCatalogInput").value);
   const built=window.SahroudSteelGeometry.build(data());
   if(!built.validation.valid)throw Error("هندسه معتبر نیست: "+built.validation.errors.join("؛ "));
