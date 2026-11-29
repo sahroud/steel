@@ -136,8 +136,8 @@
   const embeddedPlate={name:"صفحه مدفون",type:"embedded_plate",shape:"rectangle",xMin:-100,xMax:100,zMin:-100,zMax:100,yMin:115,yMax:135,clearanceMm:2};
   const plateHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[embeddedPlate]}).planObstacleCheck;
   assert(plateHit.status==="conflict"&&plateHit.conflicts.some(x=>x.obstacleType==="embedded_plate"&&x.dimension==="3D"),"embedded plate must be checked as a 3D rectangular obstacle");
-  const missingVertical=root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[obstacle3D]}).planObstacleCheck;
-  assert(missingVertical.status==="incomplete_3d","3D obstacle without vertical layer elevations must be marked incomplete");
+  const missingVertical=root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{...obstacle3D,xMin:100,xMax:110,zMin:100,zMax:110}]}).planObstacleCheck;
+  assert(missingVertical.status==="incomplete_3d"&&missingVertical.planOnly>0&&missingVertical.checked3D===0,"nonintersecting 3D obstacle without layer elevations must be marked incomplete after plan-only screening");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{name:"تراز ناقص",xMin:-10,xMax:10,zMin:-820,zMax:-815,yMin:0}]}),"هر دو تراز yMin و yMax");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:850,xMax:950,zMin:0,zMax:10}]}),"از محدوده پلان پی خارج است");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
