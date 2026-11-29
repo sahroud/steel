@@ -26,16 +26,29 @@
   const weight=totalM*(a.dia*a.dia/162);
   return {name:a.name,req:a.req,dia:a.dia,spacing:a.spacing,area,centerlineOffset,count,actualSpacing,provided,ratio,cutLength,totalM,weight};
  }
+ function shortDirectionDistribution(B,L,AsReq){
+  if(!(finitePositive(B)&&finitePositive(L)&&B<=L&&finitePositive(AsReq)))throw new Error("برای توزیع ناحیه‌ای، B باید ضلع کوتاه‌تر یا مساوی L و As معتبر باشد.");
+  const beta=L/B;
+  const gamma=2/(beta+1);
+  const centralBandWidth=B;
+  const outsideTotalWidth=Math.max(0,L-centralBandWidth);
+  const centralAs=gamma*beta*AsReq;
+  const outsideAs=beta>1?(1-gamma)*beta/(beta-1)*AsReq:0;
+  return {beta,gamma,centralBandWidth,outsideTotalWidth,centralSteelShare:gamma,outsideSteelShare:1-gamma,centralAsPerM:centralAs,outsideAsPerM:outsideAs};
+ }
  function calculate(input){
   const {B,L,cover,axes}=input||{};
   if(!(finitePositive(B)&&finitePositive(L)))throw new Error("ابعاد معتبر و محدود B و L پی را وارد کنید.");
   if(!(Number.isFinite(cover)&&cover>=0))throw new Error("پوشش خالص بتن باید عددی معتبر و نامنفی باشد.");
   if(!Array.isArray(axes)||axes.length!==2)throw new Error("اطلاعات دو راستای آرماتور کامل نیست.");
-  return {axes:axes.map(a=>{
+  const results=axes.map(a=>{
    if(!a||typeof a!=="object")throw new Error("تعریف راستای آرماتور معتبر نیست.");
    if(a.barLengthAxis!=="B"&&a.barLengthAxis!=="L")throw new Error("جهت طول میلگرد باید دقیقاً B یا L باشد.");
    return axis(a,cover,(a.barLengthAxis==="B"?L:B)*1000,(a.barLengthAxis==="B"?B:L)*1000);
-  })};
+  });
+  const shortAxis=axes.find(a=>a.barLengthAxis==="B");
+  const shortDirection=B<L&&shortAxis?shortDirectionDistribution(B,L,shortAxis.req):null;
+  return {axes:results,shortDirectionDistribution:shortDirection};
  }
  root.SahroudSteelFoundationRebar={calculate};
 })(window);
