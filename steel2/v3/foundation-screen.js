@@ -450,16 +450,28 @@
      sectionSvg='<p class="hint">نمای مقطع قائم تولید نشد؛ برای تعیین تراز واقعی، راستای لایه زیرین، فاصله آزاد قائم و پوشش رویی باید کامل و معتبر باشند.</p>';
     }
     const scheduleRows=[];
-    barSchedule.forEach(b=>scheduleRows.push({mark:b.mark,role:b.role+" "+b.axis,dia:b.dia,quantity:1,geometry:b.geometryLengthMm,cut:null,weight:null}));
+    barSchedule.forEach(b=>scheduleRows.push({mark:b.mark,role:b.role+" "+b.axis,dia:b.dia,quantity:1,geometry:Number.isFinite(b.geometryLengthMm)?b.geometryLengthMm:null,cut:null,weight:null}));
+    const bentItems=(pc.geometrySummaries||[]).filter(g=>g.type==="starter_bar"||g.type==="rebar");
+    const reservedMarks=new Set(barSchedule.map(b=>String(b.mark)));
+    bentItems.forEach(g=>{if(typeof g.barMark==="string"&&g.barMark.trim())reservedMarks.add(g.barMark);});
+    const seenMarks=new Set();
+    scheduleRows.forEach(r=>{seenMarks.add(String(r.mark));});
     let scheduleBentIndex=0;
-    (pc.geometrySummaries||[]).filter(g=>g.type==="starter_bar"||g.type==="rebar").forEach(g=>{
-     scheduleBentIndex++;
+    bentItems.forEach(g=>{
      const qty=g.quantity,dia=g.diameterMm,cut=Number.isFinite(g.shopCutLengthMm)&&g.shopCutLengthMm>0?g.shopCutLengthMm:null;
+     let mark;
+     if(typeof g.barMark==="string"&&g.barMark.trim())mark=g.barMark;
+     else{
+      do{scheduleBentIndex++;mark="FW-"+String(scheduleBentIndex).padStart(3,"0");}while(reservedMarks.has(mark)||seenMarks.has(mark));
+      reservedMarks.add(mark);
+     }
+     const duplicate=seenMarks.has(mark);
+     seenMarks.add(mark);
      const weight=Number.isInteger(qty)&&qty>0&&Number.isFinite(dia)&&dia>0&&cut!==null?qty*(cut/1000)*(dia*dia/162):null;
-     scheduleRows.push({mark:g.barMark||("FW-"+String(scheduleBentIndex).padStart(3,"0")),role:"انتظار/خم‌دار",dia:Number.isFinite(dia)?dia:null,quantity:Number.isInteger(qty)&&qty>0?qty:null,geometry:g.pathLengthMm,cut,weight});
+     scheduleRows.push({mark,markStatus:duplicate?"شناسه تکراری؛ اصلاح لازم است":"",role:"انتظار/خم‌دار",dia:Number.isFinite(dia)?dia:null,quantity:Number.isInteger(qty)&&qty>0?qty:null,geometry:Number.isFinite(g.pathLengthMm)?g.pathLengthMm:null,cut,weight});
     });
-    const tableRows=scheduleRows.map(r=>'<tr><td>'+esc(r.mark)+'</td><td>'+esc(r.role)+'</td><td>'+(Number.isFinite(r.dia)?esc(fmt(r.dia)):"نامشخص")+'</td><td>'+(Number.isInteger(r.quantity)?esc(r.quantity):"نامشخص")+'</td><td>'+esc(fmt(r.geometry))+'</td><td>'+(Number.isFinite(r.cut)?esc(fmt(r.cut)):"ثبت نشده")+'</td><td>'+(Number.isFinite(r.weight)?esc(fmt(r.weight)):"محاسبه نشده")+'</td></tr>').join("");
-    const scheduleHtml='<section class="foundation-bar-schedule"><h3>لیستوفر مقدماتی میلگردها</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th>شناسه</th><th>نقش / راستا</th><th>قطر (mm)</th><th>تعداد</th><th>طول هندسی هر شاخه (mm)</th><th>طول برش ثبت‌شده (mm)</th><th>وزن نظری کل (kg)</th></tr></thead><tbody>'+tableRows+'</tbody></table></div><p>طول هندسی مسیر، طول برش کارگاهی نیست. برای شبکه مستقیم و مسیر خم‌دار فاقد طول برش صریح، وزن لیستوفر محاسبه نشده است. وزن فقط با تعداد، قطر اسمی و طول برش معتبر ثبت‌شده محاسبه می‌شود.</p></section>';
+    const tableRows=scheduleRows.map(r=>'<tr'+(r.markStatus?' class="schedule-mark-warning"':'')+'><td>'+esc(r.mark)+'</td><td>'+esc(r.role)+'</td><td>'+(Number.isFinite(r.dia)?esc(fmt(r.dia)):"نامشخص")+'</td><td>'+(Number.isInteger(r.quantity)?esc(r.quantity):"نامشخص")+'</td><td>'+(Number.isFinite(r.geometry)?esc(fmt(r.geometry)):"نامشخص")+'</td><td>'+(Number.isFinite(r.cut)?esc(fmt(r.cut)):"ثبت نشده")+'</td><td>'+(Number.isFinite(r.weight)?esc(fmt(r.weight)):"محاسبه نشده")+'</td><td>'+(r.markStatus||"—")+'</td></tr>').join("");
+    const scheduleHtml='<section class="foundation-bar-schedule"><h3>لیستوفر مقدماتی میلگردها</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th>شناسه</th><th>نقش / راستا</th><th>قطر (mm)</th><th>تعداد</th><th>طول هندسی هر شاخه (mm)</th><th>طول برش ثبت‌شده (mm)</th><th>وزن نظری کل (kg)</th><th>کنترل شناسه</th></tr></thead><tbody>'+tableRows+'</tbody></table></div><p>طول هندسی مسیر، طول برش کارگاهی نیست. برای شبکه مستقیم و مسیر خم‌دار فاقد طول برش صریح، وزن لیستوفر محاسبه نشده است. وزن فقط با تعداد، قطر اسمی و طول برش معتبر ثبت‌شده محاسبه می‌شود. شناسه‌های تکراری دستی علامت‌گذاری می‌شوند و پیش از تهیه نقشه اجرایی باید اصلاح شوند.</p></section>';
     drawing.innerHTML=planSvg+'<h3>مقطع قائم و وضعیت تراز شبکه‌ها</h3>'+sectionSvg+scheduleHtml;
     drawing.dataset.ready="true";
     if(printRebarBtn)printRebarBtn.disabled=false;
