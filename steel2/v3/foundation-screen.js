@@ -231,30 +231,53 @@
  flexBtn?.addEventListener("click",()=>{
   try{
    const B=value("footingWidth"),L=value("footingLength"),cx=value("columnWidthX"),cz=value("columnWidthZ"),Pu=value("footingPu");
-   const Mx=value("footingMx"),Mz=value("footingMz");
+   /* Use factored Mux/Muz from the same ultimate combination as Pu. */
+   const Mux=value("footingMux"),Muz=value("footingMuz");
    const missing=[];
    if(!(B>0))missing.push("عرض پی B");
    if(!(L>0))missing.push("طول پی L");
    if(!(cx>0))missing.push("عرض ستون در X");
    if(!(cz>0))missing.push("بعد ستون در Z");
    if(!(Pu>0))missing.push("نیروی محوری ضریب‌دار Pu");
+   if(!Number.isFinite(Mux))missing.push("لنگر ضریب‌دار Mux");
+   if(!Number.isFinite(Muz))missing.push("لنگر ضریب‌دار Muz");
    if(missing.length)throw Error("ورودی‌های لازم کامل نیست: "+missing.join("، "));
-   if(!Number.isFinite(Mx)||!Number.isFinite(Mz))throw Error("مقادیر Mx و Mz را وارد کنید؛ برای لنگر صفر، عدد 0 بنویسید.");
-   if(Math.abs(Mx)>1e-8||Math.abs(Mz)>1e-8)throw Error("این غربال فقط برای بار محوری مرکزی و فشار یکنواخت است؛ برای بار دومحوره باید توزیع فشار و لنگر پی محاسبه شود.");
    if(cx>=B||cz>=L)throw Error("ابعاد ستون/پدستال باید از ابعاد پی کوچک‌تر باشد.");
-   const q=Pu/(B*L),aX=(B-cx)/2,aZ=(L-cz)/2;
-   const MuX=q*aX*aX/2,MuZ=q*aZ*aZ/2;
+   const edgeX=(B-cx)/2,edgeZ=(L-cz)/2;
+   if(edgeX<=0||edgeZ<=0)throw Error("ستون باید کاملاً داخل پی باشد.");
+   const q0=Pu/(B*L),gx=12*Muz/(L*B*B*B),gz=12*Mux/(B*L*L*L);
+   const qmin=q0-Math.abs(gx)*B/2-Math.abs(gz)*L/2;
+   const qmax=q0+Math.abs(gx)*B/2+Math.abs(gz)*L/2;
+   if(qmin<-1e-9)throw Error("فشار گوشه‌ای منفی است؛ تماس جزئی/بلندشدگی در این محاسبه پشتیبانی نمی‌شود.");
+   const q=(x,z)=>q0+gx*x+gz*z;
+   /* Simpson integration is exact here because pressure × lever is quadratic. */
+   const integrate=(a,b,fn)=>{const m=(a+b)/2;return (b-a)*(fn(a)+4*fn(m)+fn(b))/6;};
+   const mxPerM=(z)=>{
+    const pos=integrate(cx/2,B/2,x=>q(x,z)*(x-cx/2));
+    const neg=integrate(-B/2,-cx/2,x=>q(x,z)*(-cx/2-x));
+    return {pos,neg};
+   };
+   const mzPerM=(x)=>{
+    const pos=integrate(cz/2,L/2,z=>q(x,z)*(z-cz/2));
+    const neg=integrate(-L/2,-cz/2,z=>q(x,z)*(-cz/2-z));
+    return {pos,neg};
+   };
+   const mxEdges=[mxPerM(-L/2),mxPerM(L/2)];
+   const mzEdges=[mzPerM(-B/2),mzPerM(B/2)];
+   const maxAbs=arr=>Math.max(...arr.flatMap(v=>[Math.abs(v.pos),Math.abs(v.neg)]));
+   const MuX=maxAbs(mxEdges),MuZ=maxAbs(mzEdges);
    flexOut.textContent=[
-    "تقاضای خمشی مقدماتی در وجه ستون — بدون کنترل ظرفیت",
-    "فرض: Pu مرکزی، فشار یکنواخت qu="+fmt(q)+" kPa و رفتار طره‌ای پی از وجه ستون",
-    "پیش‌آمدگی طره در راستای X: "+fmt(aX)+" m | Mu,X="+fmt(MuX)+" kN.m به ازای هر متر عرض نوار",
-    "پیش‌آمدگی طره در راستای Z: "+fmt(aZ)+" m | Mu,Z="+fmt(MuZ)+" kN.m به ازای هر متر عرض نوار",
-    "مقادیر، تقاضای لنگر خمشی در وجه ستون‌اند؛ وزن پی و خاک روی آن و اثر لنگرهای ستون منظور نشده است.",
-    "ظرفیت خمشی، As لازم، حداقل/حداکثر آرماتور، فاصله میلگرد، ترک‌خوردگی، طول مهاری و ضوابط لرزه‌ای هنوز محاسبه نشده‌اند. این خروجی برای نقشه اجرایی یا تأیید پی کافی نیست."
+    "تقاضای خمشی دومحوره مقدماتی در وجه ستون — بدون کنترل ظرفیت",
+    "فرض: فشار خطی زیر پی و تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
+    "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m",
+    "دامنه فشار گوشه‌ای: qmin="+fmt(qmin)+" تا qmax="+fmt(qmax)+" kPa.",
+    "بیشینه تقاضای خمشی X در وجه ستون: MuX="+fmt(MuX)+" kN.m/m؛ بیشینه دو سمت و دو لبه عرضی کنترل شده است.",
+    "بیشینه تقاضای خمشی Z در وجه ستون: MuZ="+fmt(MuZ)+" kN.m/m؛ بیشینه دو سمت و دو لبه عرضی کنترل شده است.",
+    "این مقادیر، تقاضای هر متر عرض نوار در وجه ستون تحت فشار خطی‌اند؛ وزن پی/خاک، بارهای گسترده، اثر ستون/پدستال خارج از مرکز، تماس جزئی و پی‌های نامنظم منظور نشده‌اند.",
+    "ظرفیت خمشی، As لازم، حداقل/حداکثر آرماتور، فاصله میلگرد، ترک‌خوردگی، طول مهاری، برش پانچ با انتقال لنگر و ضوابط لرزه‌ای هنوز محاسبه نشده‌اند. این خروجی برای نقشه اجرایی یا تأیید پی کافی نیست."
    ].join("\n");
   }catch(e){if(flexOut)flexOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
-
  const rebarBtn=document.getElementById("foundationRebarCheckBtn");
  const rebarOut=document.getElementById("foundationRebarCheckResult");
  rebarBtn?.addEventListener("click",()=>{
