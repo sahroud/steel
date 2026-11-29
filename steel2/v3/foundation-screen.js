@@ -82,7 +82,7 @@
   for(const name of comboCases){
    const result=all?.[name];
    const reaction=result?.supportReactionsAll?.find(x=>String(x.nodeId)===selectedNode);
-   if(!reaction)throw Error("واکنش حالت "+comboLabels[name]+" برای این گره موجود نیست؛ همه پنج حالت باید تحلیل شده باشند.");
+   if(!reaction)throw Error("واکنش حالت "+comboLabels[name]+" برای این گره موجود نیست؛ هر هفت حالت بار باید تحلیل شده باشند.");
    for(let i=0;i<6;i++)total[i]+=factors[name]*Number(reaction.values[i]||0);
    detail.push(comboLabels[name]+"="+factors[name]);
   }
