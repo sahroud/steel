@@ -122,6 +122,9 @@
       throw new Error("تعریف قوس شماره "+(ai+1)+" معتبر نیست؛ startIndex و sagittaMm را بازبینی کنید.");
      arcByStart.set(arc.startIndex,arc);
     });
+    const arcStarts=[...arcByStart.keys()].sort((a,b)=>a-b);
+    for(let ai=1;ai<arcStarts.length;ai++)if(arcStarts[ai]<arcStarts[ai-1]+2)
+     throw new Error("قوس‌های مسیر نباید نقاط مشترک یا هم‌پوشان داشته باشند؛ تعریف قوس‌ها را بازبینی کنید.");
     const collisionPoints=[o.points[0]],segmentLengthsMm=[],segmentTypes=[],arcSummaries=[];
     let pathLengthMm=0,pointIndex=0;
     while(pointIndex<o.points.length-1){
