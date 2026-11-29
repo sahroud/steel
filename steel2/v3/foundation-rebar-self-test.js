@@ -117,11 +117,11 @@
   assert(cylinderMiss.status==="clear","cylinder must use radial distance, not its enclosing rectangle");
   const cylinderWrongElevation=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...cylindricalBolt,yMin:250,yMax:280}]}).planObstacleCheck;
   assert(cylinderWrongElevation.status==="clear","cylinder outside reinforcement elevation must not report a 3D conflict");
+  const bentStarter={name:"انتظار خم‌دار",type:"starter_bar",shape:"polyline",radiusMm:8,clearanceMm:5,points:[{x:0,y:0,z:-817},{x:0,y:100,z:-817},{x:50,y:100,z:-817}]};
   const pathMetrics=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[bentStarter]}).planObstacleCheck.geometrySummaries[0];
   assert(close(pathMetrics.pathLengthMm,150,1e-9)&&close(pathMetrics.straightDistanceMm,Math.hypot(100,50),1e-9),"polyline path length and end-to-end chord must be reported independently");
   assert(pathMetrics.segmentLengthsMm.length===2&&close(pathMetrics.polylineExcessMm,150-Math.hypot(100,50),1e-9),"polyline segment lengths and excess length mismatch");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...bentStarter,points:[bentStarter.points[0],bentStarter.points[0]]}]}),"نباید یکسان باشند");
-  const bentStarter={name:"انتظار خم‌دار",type:"starter_bar",shape:"polyline",radiusMm:8,clearanceMm:5,points:[{x:0,y:0,z:-817},{x:0,y:100,z:-817},{x:50,y:100,z:-817}]};
   const bentStarterHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[bentStarter]}).planObstacleCheck;
   assert(bentStarterHit.status==="conflict"&&bentStarterHit.conflicts.some(x=>x.obstacleType==="starter_bar"&&x.shape==="polyline"),"bent starter bar vertical leg must collide with the lower reinforcement layer");
   const hookAtLayer={...bentStarter,points:[{x:-50,y:83,z:-817},{x:0,y:83,z:-817},{x:50,y:83,z:-817}]};
