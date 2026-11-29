@@ -182,7 +182,7 @@
  const form=document.getElementById('projectForm'); if(!form)return;
  const rules=[['footingWidth',1.5,'عرض پی منفرد'],['footingLength',1.5,'طول پی منفرد'],['footingThickness',0.8,'ضخامت پی'],['gradeBeamWidth',0.5,'عرض شناژ'],['gradeBeamHeight',0.6,'ارتفاع شناژ'],['gradeBeamTopBars',3,'تعداد میلگرد بالای شناژ'],['gradeBeamTopBarDia',14,'قطر میلگرد بالای شناژ'],['gradeBeamBottomBars',3,'تعداد میلگرد پایین شناژ'],['gradeBeamBottomBarDia',14,'قطر میلگرد پایین شناژ']];
  function check(){for(const [name,min,label] of rules){const el=form.elements.namedItem(name);if(!el)continue;const v=Number(el.value);if(!Number.isFinite(v)||v<min){el.setCustomValidity(label+' نباید از حداقل تعیین‌شده پروژه ('+min+') کمتر باشد.');el.reportValidity();el.setCustomValidity('');return false;}}return true;}
- form.addEventListener('click',e=>{if(e.target.closest('#foundationShearDemandBtn,#foundationFlexureDemandBtn,#foundationRebarCalculateBtn')&&!check()){e.preventDefault();e.stopImmediatePropagation();}},true);
+ form.addEventListener('click',e=>{if(e.target.closest('#foundationScreenBtn,#foundationShearDemandBtn,#foundationFlexureDemandBtn,#foundationRebarCheckBtn')&&!check()){e.preventDefault();e.stopImmediatePropagation();}},true);
  for(const [name] of rules){const el=form.elements.namedItem(name);el?.addEventListener('change',check);}
 })();
 </script>
