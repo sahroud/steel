@@ -27,4 +27,6 @@
   return {passed:true,checks:13,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
+ try{root.SahroudSteelFoundationRebarTestResult=run();}
+ catch(e){root.SahroudSteelFoundationRebarTestResult={passed:false,error:e.message};}
 })(window);
