@@ -170,6 +170,13 @@
     o._collisionPoints=collisionPoints;
     o._pathMetrics={pathLengthMm,segmentLengthsMm,segmentTypes,arcSummaries,straightDistanceMm:Math.hypot(o.points[o.points.length-1].x-o.points[0].x,o.points[o.points.length-1].y-o.points[0].y,o.points[o.points.length-1].z-o.points[0].z),pointCount:o.points.length,collisionPointCount:collisionPoints.length};
    }else throw new Error("شکل مانع شماره "+(oi+1)+" پشتیبانی نمی‌شود؛ rectangle، cylinder یا polyline وارد کنید.");
+   if(shape==="polyline"){
+    if(o.barMark!==undefined&&(typeof o.barMark!=="string"||!o.barMark.trim()))throw new Error("شناسه barMark میلگرد باید متن غیرخالی باشد.");
+    if(o.quantity!==undefined&&(!Number.isInteger(o.quantity)||o.quantity<=0))throw new Error("تعداد quantity میلگرد باید عدد صحیح مثبت باشد.");
+    if(o.diameterMm!==undefined&&(!Number.isFinite(o.diameterMm)||o.diameterMm<6||o.diameterMm>50))throw new Error("قطر اسمی diameterMm باید عددی بین 6 تا 50 میلی‌متر باشد.");
+    if(o.shopCutLengthMm!==undefined&&(!Number.isFinite(o.shopCutLengthMm)||o.shopCutLengthMm<=0))throw new Error("طول برش shopCutLengthMm باید عددی مثبت بر حسب میلی‌متر باشد.");
+    if(o.steelGrade!==undefined&&(typeof o.steelGrade!=="string"||!o.steelGrade.trim()))throw new Error("گرید فولاد steelGrade باید متن غیرخالی باشد.");
+   }
    const gap=o.clearanceMm===undefined?0:o.clearanceMm;
    if(!Number.isFinite(gap)||gap<0)throw new Error("فاصله آزاد مانع شماره "+(oi+1)+" باید عددی نامنفی باشد.");
    const hasYMin=o.yMin!==undefined,hasYMax=o.yMax!==undefined;
