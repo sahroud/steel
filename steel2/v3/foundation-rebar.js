@@ -61,7 +61,10 @@
    const totalM=count*barLength/1000;
    return {name:s.name,from:s.from,to:s.to,width,count,targetSpacing,actualSpacing,required:s.required,provided,positions,cutLength:barLength,totalM,weight:totalM*a.dia*a.dia/162};
   });
-  return {regions,totalBars:regions.reduce((v,r)=>v+r.count,0),totalM:regions.reduce((v,r)=>v+r.totalM,0),weight:regions.reduce((v,r)=>v+r.weight,0),barLength,axis:"B",distributionAxis:"L"};
+  const requiredSteelTotal=regions.reduce((v,r)=>v+r.required*r.width,0);
+  const providedSteelTotal=regions.reduce((v,r)=>v+r.provided*r.width,0);
+  const totalBars=regions.reduce((v,r)=>v+r.count,0);
+  return {regions,totalBars,totalM:regions.reduce((v,r)=>v+r.totalM,0),weight:regions.reduce((v,r)=>v+r.weight,0),requiredSteelTotal,providedSteelTotal,steelSupplyRatio:providedSteelTotal/requiredSteelTotal,barLength,axis:"B",distributionAxis:"L"};
  }
  function calculate(input){
   const {B,L,cover,axes}=input||{};
