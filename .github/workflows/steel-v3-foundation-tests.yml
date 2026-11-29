@@ -33,5 +33,5 @@ jobs:
           node --check steel2/v3/foundation-rebar.js
           node --check steel2/v3/foundation-rebar-self-test.js
           node --check steel2/v3/foundation-screen.js
-      - name: Run 111 deterministic geometry checks
+      - name: Run 116 deterministic geometry checks
         run: node --test steel2/v3/node-foundation-rebar.test.cjs
