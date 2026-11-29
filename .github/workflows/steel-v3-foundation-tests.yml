@@ -1,0 +1,37 @@
+name: SAHROUD STEEL V3 foundation geometry tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "steel2/v3/foundation-rebar.js"
+      - "steel2/v3/foundation-rebar-self-test.js"
+      - "steel2/v3/foundation-screen.js"
+      - "steel2/v3/node-foundation-rebar.test.cjs"
+      - ".github/workflows/steel-v3-foundation-tests.yml"
+  pull_request:
+    paths:
+      - "steel2/v3/foundation-rebar.js"
+      - "steel2/v3/foundation-rebar-self-test.js"
+      - "steel2/v3/foundation-screen.js"
+      - "steel2/v3/node-foundation-rebar.test.cjs"
+      - ".github/workflows/steel-v3-foundation-tests.yml"
+
+jobs:
+  foundation-geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JavaScript syntax
+        run: |
+          node --check steel2/v3/foundation-rebar.js
+          node --check steel2/v3/foundation-rebar-self-test.js
+          node --check steel2/v3/foundation-screen.js
+      - name: Run 100 deterministic geometry checks
+        run: node --test steel2/v3/node-foundation-rebar.test.cjs
