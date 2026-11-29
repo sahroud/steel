@@ -88,7 +88,8 @@
    const result=all?.[name];
    const reaction=result?.supportReactionsAll?.find(x=>String(x.nodeId)===selectedNode);
    if(!reaction)throw Error("واکنش حالت "+comboLabels[name]+" برای این گره موجود نیست؛ هر هفت حالت بار باید تحلیل شده باشند.");
-   for(let i=0;i<6;i++)total[i]+=factors[name]*Number(reaction.values[i]||0);
+   if(!Array.isArray(reaction.values)||reaction.values.length!==6||!reaction.values.every(Number.isFinite))throw Error("بردار واکنش حالت "+comboLabels[name]+" ناقص یا نامعتبر است؛ ترکیب متوقف شد تا مؤلفه نامعلوم به‌اشتباه صفر فرض نشود.");
+   for(let i=0;i<6;i++)total[i]+=factors[name]*reaction.values[i];
    detail.push(comboLabels[name]+"="+factors[name]);
   }
   return {nodeId:selectedNode,factors,total,name:document.getElementById("reactionComboName")?.value||"ترکیب کاربر",detail};
