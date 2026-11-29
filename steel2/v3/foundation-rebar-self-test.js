@@ -55,7 +55,10 @@
   assert(layout.providedSteelTotal+1e-8>=layout.requiredSteelTotal,"integrated provided steel is below total required steel");
   assert(close(layout.providedSteelTotal,layout.totalBars*area,1e-8),"provided total steel must count actual bars exactly once");
   assert(layout.steelSupplyRatio>=1-1e-10,"total steel supply ratio is below unity");
-    const narrowBands=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:1.98}).shortDirectionLayout;
+    const edgeCoverStress=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:3.6,L:12,cover:75,axes:validInput().axes.map(x=>({...x,req:4200,dia:18,spacing:115}))}).shortDirectionLayout;
+  assert(edgeCoverStress.regions.every(x=>x.provided+1e-8>=x.required),"outer edge-cover reservation must not reduce provided steel below allocated As requirement");
+  assert(edgeCoverStress.regions[0].count===54&&edgeCoverStress.regions[2].count===54,"outer band count must be based on full band width to preserve required As after edge-cover reservation");
+  const narrowBands=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:1.98}).shortDirectionLayout;
   assert(narrowBands.regions[0].count===1&&narrowBands.regions[0].actualSpacing===null&&narrowBands.regions[0].clearSpacing===null,"single-bar outer band must not report a fictitious inter-bar spacing");
   assert(narrowBands.regions[0].positions.length===1&&Number.isFinite(narrowBands.regions[0].positions[0]),"single-bar left band position must be finite");
   assert(close(narrowBands.regions[0].positions[0],(-990+83)+(narrowBands.regions[0].cellWidth/2),1e-9),"single-bar left band must be centered in its usable cell");
