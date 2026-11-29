@@ -375,8 +375,10 @@
     });
     if(result.shortDirectionLayout){
      const layout=result.shortDirectionLayout,xBars=barSchedule.filter(b=>b.axis==="X");
-     const countMatches=xBars.length===layout.totalBars&&layout.regions.reduce((n,r)=>n+r.positions.length,0)===layout.totalBars;
-     lines.push("ممیزی تطابق آرایش سه‌نوار با نقشه: تعداد محاسباتی "+layout.totalBars+" شاخه | تعداد ترسیم‌شده در راستای X "+xBars.length+" شاخه | "+(countMatches?"تعدادها منطبق‌اند.":"هشدار: تعداد محاسبات و نقشه منطبق نیست."));
+     const expectedPositions=layout.regions.flatMap(r=>r.positions).sort((a,b)=>a-b),drawnPositions=xBars.map(b=>b.fixed).sort((a,b)=>a-b);
+     const countMatches=xBars.length===layout.totalBars&&expectedPositions.length===layout.totalBars;
+     const coordinateMatches=countMatches&&drawnPositions.length===expectedPositions.length&&drawnPositions.every((p,i)=>Number.isFinite(p)&&Math.abs(p-expectedPositions[i])<=1e-7);
+     lines.push("ممیزی تطابق آرایش سه‌نوار با نقشه: تعداد محاسباتی "+layout.totalBars+" شاخه | تعداد ترسیم‌شده در راستای X "+xBars.length+" شاخه | مختصات "+(coordinateMatches?"کاملاً منطبق است.":"هشدار: تعداد یا مختصات محاسبات و نقشه منطبق نیست."));
      layout.regions.forEach(region=>{
       const positions=region.positions,sorted=positions.every((p,i)=>Number.isFinite(p)&&(i===0||p>positions[i-1]));
       const within=positions.every(p=>p>=region.from-1e-7&&p<=region.to+1e-7);
