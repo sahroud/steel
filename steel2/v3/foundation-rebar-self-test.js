@@ -13,6 +13,8 @@
   const a=r.axes[0],area=Math.PI*16*16/4,span=1800-2*(75+8),count=Math.ceil(span/150)+1,actual=span/(count-1),cut=1800-2*83,total=count*cut/1000,weight=total*256/162;
   assert(a.count===count,"bar count reference mismatch");
   assert(close(a.actualSpacing,actual,1e-10),"real spacing reference mismatch");
+  assert(close(a.clearSpacing,actual-16,1e-10),"clear spacing reference mismatch");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),axes:validInput().axes.map(x=>({...x,spacing:15}))}),"تداخل دارند");
   assert(close(a.provided,area*1000/actual,1e-8),"As provided reference mismatch");
   assert(close(a.cutLength,cut,1e-10),"cut length reference mismatch");
   assert(close(a.totalM,total,1e-10),"total length reference mismatch");
@@ -37,6 +39,7 @@
   assert(layout.regions[0].count===6&&layout.regions[1].count===12&&layout.regions[2].count===6,"three-band bar counts mismatch");
   assert(layout.totalBars===24,"three-band total bar count mismatch");
   assert(layout.regions.every(r=>r.actualSpacing<=150+1e-10),"band spacing exceeds user maximum");
+  assert(layout.regions.every(r=>close(r.clearSpacing,r.actualSpacing-16,1e-10)),"regional clear spacing must subtract bar diameter");
   assert(layout.regions[0].positions.every(x=>x>=-1800+83&&x<=-900),"left band violates edge cover or band limit");
   assert(layout.regions[1].positions.every(x=>x>=-900&&x<=900),"central band positions outside band");
   assert(layout.regions[2].positions.every(x=>x>=900&&x<=1800-83),"right band violates edge cover or band limit");
@@ -84,7 +87,7 @@
   assert(tooThin.status==="does_not_fit","insufficient footing thickness must be rejected geometrically");
   const reverse=root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,bottomAxis:"Z"}}).verticalLayerCheck;
   assert(reverse.bottomAxis==="Z"&&reverse.topAxis==="X","layer order selection mismatch");
-  return {passed:true,checks:66,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:69,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
