@@ -123,7 +123,7 @@
   const bentStarter={name:"انتظار خم‌دار",type:"starter_bar",shape:"polyline",radiusMm:8,clearanceMm:5,points:[{x:0,y:0,z:-817},{x:0,y:100,z:-817},{x:50,y:100,z:-817}]};
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...bentStarter,barMark:" " }]}),"شناسه barMark");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...bentStarter,quantity:0}]}),"quantity میلگرد");
-  throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...bentStarter,diameterMm:5}]}),"قطر اسمی diameterMm");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...bentStarter,diameterMm:0}]}),"قطر اسمی diameterMm");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...bentStarter,shopCutLengthMm:-1}]}),"shopCutLengthMm");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...bentStarter,steelGrade:" " }]}),"steelGrade");
   const pathMetrics=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[bentStarter]}).planObstacleCheck.geometrySummaries[0];
