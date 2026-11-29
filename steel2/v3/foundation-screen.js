@@ -273,6 +273,9 @@
   try{
    const B=value("footingWidth"),L=value("footingLength"),qa=value("soilQa");
    const N=value("footingN"),Mx=value("footingMx"),Mz=value("footingMz");
+   const HxRaw=value("footingHx"),HzRaw=value("footingHz");
+   const Hx=Number.isFinite(HxRaw)?HxRaw:0,Hz=Number.isFinite(HzRaw)?HzRaw:0;
+   const Hresult=Math.hypot(Hx,Hz);
    const missing=[];
    if(!(B>0))missing.push("عرض پی");
    if(!(L>0))missing.push("طول پی");
@@ -299,6 +302,7 @@
     "ابعاد پی: "+fmt(B)+" × "+fmt(L)+" متر | مساحت: "+fmt(A)+" مترمربع",
     "محورها: X عرض پی B، Z طول پی L، Y قائم؛ Mz توزیع فشار در عرض و Mx در طول را ایجاد می‌کند.",
     "N خدمت: "+fmt(N)+" kN | Mx: "+fmt(Mx)+" kN.m | Mz: "+fmt(Mz)+" kN.m",
+    "نیروهای افقی منتقل‌شده: Hx="+fmt(Hx)+" kN، Hz="+fmt(Hz)+" kN؛ برآیند افقی H="+fmt(Hresult)+" kN (صرفاً تقاضا؛ کنترل ظرفیت لغزش انجام نشده است).",
     "q میانگین: "+fmt(q0)+" kPa | q حداقل تقریبی: "+fmt(qmin)+" kPa | q حداکثر تقریبی: "+fmt(qmax)+" kPa",
     "ظرفیت مجاز واردشده: "+fmt(qa)+" kPa ("+form.elements.namedItem("soilQaBasis").value+")",
     "خروج از مرکزیت: ex=|Mz|/N="+fmt(ex)+" m ، ez=|Mx|/N="+fmt(ez)+" m",
