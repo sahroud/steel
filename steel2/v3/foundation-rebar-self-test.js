@@ -102,11 +102,14 @@
   assert(obstacleCheck.status==="conflict"&&obstacleCheck.conflicts.some(x=>x.axis==="X"),"plan obstacle should intersect the first X bar");
   const clearObstacle=root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{name:"داخل پی و بدون برخورد",xMin:100,xMax:110,zMin:100,zMax:110}]}).planObstacleCheck;
   assert(clearObstacle.status==="clear","valid nonintersecting in-footing obstacle should be clear");
-  const obstacle3D={name:"انکربولت در تراز شبکه پایین",type:"anchor_bolt",xMin:-10,xMax:10,zMin:-820,zMax:-815,yMin:0,yMax:40};
+  const obstacle3D={name:"انکربولت در تراز شبکه پایین",type:"anchor_bolt",xMin:-10,xMax:10,zMin:-820,zMax:-815,yMin:70,yMax:90};
   const threeD=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[obstacle3D]}).planObstacleCheck;
   assert(threeD.status==="conflict"&&threeD.conflicts.some(x=>x.dimension==="3D"),"3D obstacle overlapping bottom reinforcement elevation should conflict");
+  assert(threeD.conflicts.some(x=>x.dimension==="3D"&&Math.abs(x.barElevationMm-83)<1e-9),"3D conflict must report the bottom bar center elevation in mm");
   const aboveLayer=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...obstacle3D,yMin:250,yMax:280}]}).planObstacleCheck;
   assert(aboveLayer.status==="clear","obstacle outside both reinforcement layer elevations should not conflict in 3D");
+  const topLayer=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...obstacle3D,yMin:115,yMax:135}]}).planObstacleCheck;
+  assert(topLayer.status==="conflict"&&topLayer.conflicts.some(x=>x.dimension==="3D"&&Math.abs(x.barElevationMm-124)<1e-9),"3D obstacle must be checked against the top reinforcement layer elevation");
   const missingVertical=root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[obstacle3D]}).planObstacleCheck;
   assert(missingVertical.status==="incomplete_3d","3D obstacle without vertical layer elevations must be marked incomplete");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{name:"تراز ناقص",xMin:-10,xMax:10,zMin:-820,zMax:-815,yMin:0}]}),"هر دو تراز yMin و yMax");
@@ -114,7 +117,7 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:87,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:90,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
