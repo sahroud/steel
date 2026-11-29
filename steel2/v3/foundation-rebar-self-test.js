@@ -65,7 +65,18 @@
   });
   const square=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:1.8}).shortDirectionDistribution;
   assert(square===null,"square footing must not create rectangular band distribution");
-  return {passed:true,checks:54,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  const verticalInput={...validInput(),verticalLayers:{bottomAxis:"X",topClearGapMm:25,topCoverMm:50,thicknessMm:300}};
+  const vertical=root.SahroudSteelFoundationRebar.calculate(verticalInput).verticalLayerCheck;
+  assert(vertical.status==="geometric_fit","valid vertical layer stack should fit");
+  assert(close(vertical.centerToCenterMm,41,1e-10),"vertical center-to-center distance mismatch");
+  assert(close(vertical.topSurfaceCoverMm,168,1e-10),"top cover geometry mismatch");
+  const noVertical=root.SahroudSteelFoundationRebar.calculate(validInput()).verticalLayerCheck;
+  assert(noVertical.status==="not_checked","missing vertical inputs must remain unchecked");
+  const tooThin=root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,thicknessMm:180}}).verticalLayerCheck;
+  assert(tooThin.status==="does_not_fit","insufficient footing thickness must be rejected geometrically");
+  const reverse=root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,bottomAxis:"Z"}}).verticalLayerCheck;
+  assert(reverse.bottomAxis==="Z"&&reverse.topAxis==="X","layer order selection mismatch");
+  return {passed:true,checks:60,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
