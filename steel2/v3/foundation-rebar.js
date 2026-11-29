@@ -157,8 +157,8 @@
       const startTangentAngleDeg=incoming?junctionAngle(incoming,startTangent):null,endTangentAngleDeg=outgoing?junctionAngle(outgoing,endTangent):null;
       const tangentToleranceDeg=Number.isFinite(arc.tangentToleranceDeg)?arc.tangentToleranceDeg:2;
       if(tangentToleranceDeg<=0||tangentToleranceDeg>15)throw new Error("تلرانس زاویه اتصال قوس باید بزرگ‌تر از صفر و حداکثر ۱۵ درجه باشد.");
-      const tangentChecks=[startTangentAngleDeg,endTangentAngleDeg].filter(v=>v!==null),tangentContinuous=tangentChecks.every(v=>v<=tangentToleranceDeg);
-      if(arc.requireTangent===true&&!tangentContinuous)throw new Error("اتصال مماسی قوس شماره "+(pointIndex+1)+" برقرار نیست؛ زاویه شکست ابتدا/انتها را اصلاح کنید.");
+      const tangentChecks=[startTangentAngleDeg,endTangentAngleDeg].filter(v=>v!==null),tangentContinuous=tangentChecks.length>0&&tangentChecks.every(v=>v<=tangentToleranceDeg);
+      if(arc.requireTangent===true&&(tangentChecks.length!==2||!tangentContinuous))throw new Error("اتصال مماسی قوس شماره "+(pointIndex+1)+" برقرار نیست؛ زاویه شکست ابتدا/انتها را اصلاح کنید.");
       const length=radius*sweep;segmentLengthsMm.push(length);segmentTypes.push("arc");pathLengthMm+=length;
       arcSummaries.push({startIndex:pointIndex,radiusMm:radius,sweepRad:sweep,sweepDeg:sweep*180/Math.PI,lengthMm:length,sagittaMm:sagitta,collisionDivisions:divisions,startTangentAngleDeg,endTangentAngleDeg,tangentToleranceDeg,tangentContinuous,checkedJunctions:tangentChecks.length});
       pointIndex+=2;
