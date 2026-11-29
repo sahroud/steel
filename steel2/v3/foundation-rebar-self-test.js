@@ -117,6 +117,12 @@
   assert(cylinderMiss.status==="clear","cylinder must use radial distance, not its enclosing rectangle");
   const cylinderWrongElevation=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...cylindricalBolt,yMin:250,yMax:280}]}).planObstacleCheck;
   assert(cylinderWrongElevation.status==="clear","cylinder outside reinforcement elevation must not report a 3D conflict");
+  const bentStarter={name:"انتظار خم‌دار",type:"starter_bar",shape:"polyline",radiusMm:8,clearanceMm:5,points:[{x:0,y:0,z:-817},{x:0,y:100,z:-817},{x:50,y:100,z:-817}]};
+  const bentStarterHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[bentStarter]}).planObstacleCheck;
+  assert(bentStarterHit.status==="conflict"&&bentStarterHit.conflicts.some(x=>x.obstacleType==="starter_bar"&&x.shape==="polyline"),"bent starter bar vertical leg must collide with the lower reinforcement layer");
+  const hookAtLayer={...bentStarter,points:[{x:-50,y:83,z:-817},{x:0,y:83,z:-817},{x:50,y:83,z:-817}]};
+  const hookHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[hookAtLayer]}).planObstacleCheck;
+  assert(hookHit.status==="conflict","horizontal hook segment must be checked in full 3D against reinforcement");
   const starterBar={name:"میلگرد انتظار ستون",type:"starter_bar",shape:"cylinder",centerX:0,centerZ:-817,radiusMm:8,yMin:0,yMax:300,clearanceMm:5};
   const starterHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[starterBar]}).planObstacleCheck;
   assert(starterHit.status==="conflict"&&starterHit.conflicts.some(x=>x.obstacleType==="starter_bar"&&x.dimension==="3D"),"vertical column starter bar must be checked as an individual 3D cylinder");
@@ -130,7 +136,7 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:95,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:97,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
