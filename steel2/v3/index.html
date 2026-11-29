@@ -95,6 +95,7 @@
 <label>قطر میلگرد طولی بالای شناژ (mm) — حداقل Ø14<input name="gradeBeamTopBarDia" type="number" min="14" step="1" value="14" required></label>
 <label>تعداد میلگرد طولی پایین شناژ — حداقل ۳ شاخه<input name="gradeBeamBottomBars" type="number" min="3" step="1" value="3" required></label>
 <label>قطر میلگرد طولی پایین شناژ (mm) — حداقل Ø14<input name="gradeBeamBottomBarDia" type="number" min="14" step="1" value="14" required></label>
+<div class="wide callout" id="gradeBeamRebarSummary" aria-live="polite"><b>برآورد هندسی آرماتور طولی شناژ</b><p>پس از تغییر تعداد یا قطر میلگردها، سطح فولاد و وزن واحد طول به‌صورت خودکار نمایش داده می‌شود. این گزارش کنترل ظرفیت خمشی/برشی یا حداقل فولاد آیین‌نامه‌ای نیست.</p><div id="gradeBeamRebarSummaryText">۳Ø۱۴ بالا و ۳Ø۱۴ پایین — محاسبه هندسی در حال آماده‌سازی</div></div>
 <label>عمق مؤثر d (m)<input name="footingEffectiveDepth" type="number" min=".1" step=".01" placeholder="از جزئیات آرماتور"></label>
 <label>عرض ستون در راستای X (m)<input name="columnWidthX" type="number" min=".1" step=".01" placeholder="بعد واقعی ستون/پدستال"></label>
 <label>بعد ستون در راستای Z (m)<input name="columnWidthZ" type="number" min=".1" step=".01" placeholder="بعد واقعی ستون/پدستال"></label>
@@ -184,6 +185,19 @@
  function check(){for(const [name,min,label] of rules){const el=form.elements.namedItem(name);if(!el)continue;const v=Number(el.value);if(!Number.isFinite(v)||v<min){el.setCustomValidity(label+' نباید از حداقل تعیین‌شده پروژه ('+min+') کمتر باشد.');el.reportValidity();el.setCustomValidity('');return false;}}return true;}
  form.addEventListener('click',e=>{if(e.target.closest('#foundationScreenBtn,#foundationShearDemandBtn,#foundationFlexureDemandBtn,#foundationRebarCheckBtn')&&!check()){e.preventDefault();e.stopImmediatePropagation();}},true);
  for(const [name] of rules){const el=form.elements.namedItem(name);el?.addEventListener('change',check);}
+ const summary=document.getElementById('gradeBeamRebarSummaryText');
+ const fmt=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
+ function updateGradeBeamSummary(){
+  if(!summary)return;
+  const read=n=>Number(form.elements.namedItem(n)?.value);
+  const nt=read('gradeBeamTopBars'),dt=read('gradeBeamTopBarDia'),nb=read('gradeBeamBottomBars'),db=read('gradeBeamBottomBarDia');
+  if(![nt,dt,nb,db].every(Number.isFinite)||nt<1||nb<1||dt<=0||db<=0){summary.textContent='برای برآورد، تعداد و قطر هر دو ردیف میلگرد را معتبر وارد کنید.';return;}
+  const area=(n,d)=>n*Math.PI*d*d/4;
+  const mass=(n,d)=>n*d*d/162;
+  summary.textContent='بالا: '+fmt(nt)+'Ø'+fmt(dt)+' | As='+fmt(area(nt,dt))+' mm² | وزن نظری='+fmt(mass(nt,dt))+' kg/m ؛ پایین: '+fmt(nb)+'Ø'+fmt(db)+' | As='+fmt(area(nb,db))+' mm² | وزن نظری='+fmt(mass(nb,db))+' kg/m ؛ مجموع فولاد طولی: As بالا '+fmt(area(nt,dt))+' و As پایین '+fmt(area(nb,db))+' mm². خاموت، وصله، مهاری، خم و پرت در وزن منظور نشده است.';
+ }
+ ['gradeBeamTopBars','gradeBeamTopBarDia','gradeBeamBottomBars','gradeBeamBottomBarDia'].forEach(n=>form.elements.namedItem(n)?.addEventListener('input',updateGradeBeamSummary));
+ updateGradeBeamSummary();
 })();
 </script>
 </body></html>
