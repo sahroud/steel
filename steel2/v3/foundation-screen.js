@@ -347,6 +347,39 @@
     const byDiameter=new Map();materialRows.forEach(r=>{const key=String(r.dia)+"|"+r.role+"|"+(r.mark||"");const v=byDiameter.get(key)||{role:r.role,mark:r.mark||"",dia:r.dia,count:0,geometryLength:0,cutLength:0,hasCutLength:true,weight:0,hasWeight:true};v.count+=r.count;v.geometryLength+=r.geometryLength??r.length; if(Number.isFinite(r.cutLength))v.cutLength+=r.cutLength;else v.hasCutLength=false;if(Number.isFinite(r.weight))v.weight+=r.weight;else v.hasWeight=false;byDiameter.set(key,v);});
     lines.push("لیستوفر مقدماتی مصالح آرماتور پی (تفکیک نقش، قطر و شناسه):");
     byDiameter.forEach(r=>lines.push((r.mark?r.mark+" | ":"")+r.role+" | قطر "+fmt(r.dia)+" mm | تعداد "+r.count+" شاخه | طول هندسی کل "+fmt(r.geometryLength)+" m | "+(r.hasCutLength?"طول برش ثبت‌شده "+fmt(r.cutLength)+" m":"طول برش کارگاهی: ثبت نشده")+" | وزن نظری "+(r.hasWeight?fmt(r.weight)+" kg":"نیازمند تکمیل طول برش")));
+    const barSchedule=[];
+    const vertical=vl.status==="geometric_fit"||vl.status==="does_not_fit";
+    const barY=(axisName,dia)=>vertical?(vl.bottomAxis===axisName?vl.bottomCenterFromBottomMm:vl.topCenterFromBottomMm):null;
+    const pushStraight=(axisName,barIndex,fixed,from,to,dia,barLength)=>{
+     const mark="F"+axisName+"-"+String(barIndex).padStart(3,"0");
+     barSchedule.push({mark,role:"شبکه اصلی",axis:axisName,fixed,from,to,y:barY(axisName,dia),dia,geometryLengthMm:barLength,shopCutLengthMm:null});
+    };
+    result.axes.forEach(a=>{
+     if(a.name==="X"&&result.shortDirectionLayout){
+      let n=0;
+      result.shortDirectionLayout.regions.forEach(region=>region.positions.forEach(z=>{
+       n++;pushStraight("X",n,z,-(value("footingWidth")*500-read("footingSideCoverB")-a.dia/2),value("footingWidth")*500-read("footingSideCoverB")-a.dia/2,a.dia,region.cutLength);
+      }));
+     }else{
+      const isB=a.barLengthAxis==="B",distributionLength=(isB?value("footingLength"):value("footingWidth"))*1000;
+      const distributionCover=isB?read("footingSideCoverL"):read("footingSideCoverB");
+      const lengthCover=isB?read("footingSideCoverB"):read("footingSideCoverL");
+      for(let i=0;i<a.count;i++){
+       const fixed=-distributionLength/2+distributionCover+a.dia/2+i*a.actualSpacing;
+       if(isB)pushStraight(a.name,i+1,fixed,-value("footingWidth")*500+lengthCover+a.dia/2,value("footingWidth")*500-lengthCover-a.dia/2,a.dia,a.cutLength);
+       else pushStraight(a.name,i+1,fixed,-value("footingLength")*500+lengthCover+a.dia/2,value("footingLength")*500-lengthCover-a.dia/2,a.dia,a.cutLength);
+      }
+     }
+    });
+    lines.push("نقشه مختصات و شماره‌گذاری میلگردهای مستقیم (مبدأ مختصات مرکز پی، واحد mm؛ X موازی B و Z موازی L):");
+    barSchedule.forEach(b=>lines.push(b.mark+" | "+b.role+" | محور "+b.axis+" | مختصات ثابت "+fmt(b.fixed)+" | ابتدا/انتها "+fmt(b.from)+" تا "+fmt(b.to)+" | تراز محور از کف "+(b.y===null?"نامشخص؛ کنترل لایه قائم تکمیل نشده":fmt(b.y))+" | قطر "+fmt(b.dia)+" | طول هندسی محور "+fmt(b.geometryLengthMm)+" mm | طول برش کارگاهی: ثبت نشده"));
+    let bentMarkIndex=0;
+    (pc.geometrySummaries||[]).filter(g=>g.type==="starter_bar"||g.type==="rebar").forEach(g=>{
+     bentMarkIndex++;
+     const mark=g.barMark||("FW-"+String(bentMarkIndex).padStart(3,"0"));
+     lines.push(mark+" | میلگرد انتظار/خم‌دار | تعداد "+(g.quantity??"نامشخص")+" | قطر "+(g.diameterMm??"نامشخص")+" mm | طول محور "+fmt(g.pathLengthMm)+" mm | نقاط مسیر "+g.points.map(p=>"("+fmt(p.x)+","+fmt(p.y)+","+fmt(p.z)+")").join(" ← ")+" | طول برش "+(Number.isFinite(g.shopCutLengthMm)?fmt(g.shopCutLengthMm)+" mm":"ثبت نشده؛ نیازمند جزئیات اجرایی"));
+    });
+    lines.push("یادداشت لیستوفر: شناسه‌های F* یکتا در محدوده همین پی تولید می‌شوند. مختصات و طول‌های بالا هندسی‌اند؛ طول برش کارگاهی، خم استاندارد، قلاب، مهاری و وصله فقط با جزئیات مصوب قابل تعیین است.");
     lines.push("جمع طول هندسی اقلام دارای مشخصات: "+fmt(totalLength)+" m | جمع طول برش‌های صریحاً ثبت‌شده: "+fmt(starterBarShopCutLengthM)+" m | جمع وزن اقلام دارای طول برش معتبر: "+fmt(totalWeight)+" kg. مسیرهای فاقد طول برش از محاسبه وزن حذف شده‌اند.");
     if(starterBarIncomplete)lines.push("هشدار متره: "+starterBarIncomplete+" مسیر انتظار خم‌دار مشخصات کافی برای درج در جمع مصالح ندارد؛ پس از تکمیل قطر اسمی و تعداد، جمع به‌روزرسانی می‌شود.");
 
