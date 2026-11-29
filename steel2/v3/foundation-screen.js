@@ -47,11 +47,12 @@
    return;
   }
   const fixed=r.fixedDofs||[];
-  const hasMx=fixed.includes(3),hasMz=fixed.includes(5);
+  const hasMx=fixed.includes(3),hasMy=fixed.includes(4),hasMz=fixed.includes(5);
   const foundationMx=hasMx?-Number(r.values[3])/1000:0;
+  const foundationMy=hasMy?-Number(r.values[4])/1000:0;
   const foundationMz=hasMz?-Number(r.values[5])/1000:0;
   if(!Number.isFinite(foundationMx)||!Number.isFinite(foundationMz)){reactionOutput.textContent="مؤلفه لنگر نامعتبر است؛ انتقال انجام نشد.";return;}
-  const foundationHx=-Number(r.values[0])/1000,foundationHz=-Number(r.values[2])/1000,foundationMy=-Number(r.values[4])/1000;
+  const foundationHx=-Number(r.values[0])/1000,foundationHz=-Number(r.values[2])/1000;
   if(!Number.isFinite(foundationHx)||!Number.isFinite(foundationHz)||!Number.isFinite(foundationMy)){reactionOutput.textContent="مؤلفه نیروی افقی یا لنگر پیچشی نامعتبر است؛ انتقال انجام نشد.";return;}
   form.elements.namedItem("footingN").value=String(vertical);
   form.elements.namedItem("footingMx").value=String(foundationMx);
@@ -140,10 +141,11 @@
    const n=r.total[1]/1000;
    if(!(n>1e-9))throw Error("Fy ترکیبی فشاریِ مثبت نیست؛ انتقال برای جلوگیری از تبدیل کشش/بلندشدگی به فشار متوقف شد.");
    const hasMx=r.total.length===6&&r.factors&&comboCases.every(name=>window.SahroudSteelV3AnalysisResults?.[name]?.supportReactionsAll?.find(x=>String(x.nodeId)===r.nodeId)?.fixedDofs?.includes(3));
+   const hasMy=r.total.length===6&&r.factors&&comboCases.every(name=>window.SahroudSteelV3AnalysisResults?.[name]?.supportReactionsAll?.find(x=>String(x.nodeId)===r.nodeId)?.fixedDofs?.includes(4));
    const hasMz=r.total.length===6&&r.factors&&comboCases.every(name=>window.SahroudSteelV3AnalysisResults?.[name]?.supportReactionsAll?.find(x=>String(x.nodeId)===r.nodeId)?.fixedDofs?.includes(5));
-   const mx=hasMx?-r.total[3]/1000:0,mz=hasMz?-r.total[5]/1000:0;
+   const mx=hasMx?-r.total[3]/1000:0,my=hasMy?-r.total[4]/1000:0,mz=hasMz?-r.total[5]/1000:0;
    if(!Number.isFinite(mx)||!Number.isFinite(mz))throw Error("لنگر ترکیبی نامعتبر است.");
-   const hx=-r.total[0]/1000,hz=-r.total[2]/1000,my=-r.total[4]/1000;
+   const hx=-r.total[0]/1000,hz=-r.total[2]/1000;
    if(!Number.isFinite(hx)||!Number.isFinite(hz)||!Number.isFinite(my))throw Error("نیروی افقی یا لنگر پیچشی ترکیبی نامعتبر است.");
    form.elements.namedItem("footingN").value=String(n);
    form.elements.namedItem("footingMx").value=String(mx);
