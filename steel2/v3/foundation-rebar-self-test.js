@@ -126,10 +126,10 @@
   assert(pathMetrics.segmentLengthsMm.length===2&&close(pathMetrics.polylineExcessMm,150-Math.hypot(100,50),1e-9),"polyline segment lengths and excess length mismatch");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...bentStarter,points:[bentStarter.points[0],bentStarter.points[0]]}]}),"نباید یکسان باشند");
   const quarterArc={...bentStarter,arcTriples:[{startIndex:0,sagittaMm:0.25}],points:[{x:100,y:0,z:-817},{x:100/Math.sqrt(2),y:100/Math.sqrt(2),z:-817},{x:0,y:100,z:-817}]};
-  const tangentArc={...bentStarter,points:[{x:100,y:-50,z:-817},{x:100,y:0,z:-817},{x:100/Math.sqrt(2),y:100/Math.sqrt(2),z:-817},{x:0,y:100,z:-817},{x:-50,y:100,z:-817}],arcTriples:[{startIndex:1,requireTangent:true}]};
+  const tangentArc={...bentStarter,points:[{x:100,y:0,z:-867},{x:100,y:0,z:-817},{x:100/Math.sqrt(2),y:0,z:-817+100/Math.sqrt(2)},{x:0,y:0,z:-717},{x:-50,y:0,z:-717}],arcTriples:[{startIndex:1,requireTangent:true}]};
   const tangentResult=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[tangentArc]}).planObstacleCheck.geometrySummaries[0].arcSummaries[0];
   assert(tangentResult.tangentContinuous&&close(tangentResult.startTangentAngleDeg,0,1e-6)&&close(tangentResult.endTangentAngleDeg,0,1e-6),"tangent circular arc junctions must be detected");
-  const kinkArc={...tangentArc,points:[...tangentArc.points.slice(0,4),{x:0,y:150,z:-817}]};
+  const kinkArc={...tangentArc,points:[...tangentArc.points.slice(0,4),{x:0,y:0,z:-667}]};
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[kinkArc]}),"اتصال مماسی قوس");
   const arcMetrics=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[quarterArc]}).planObstacleCheck.geometrySummaries[0];
   assert(arcMetrics.arcSummaries.length===1&&close(arcMetrics.arcSummaries[0].radiusMm,100,1e-6)&&close(arcMetrics.arcSummaries[0].sweepDeg,90,1e-6)&&close(arcMetrics.pathLengthMm,Math.PI*50,1e-6),"three-point circular arc radius, sweep, and exact length must be calculated");
