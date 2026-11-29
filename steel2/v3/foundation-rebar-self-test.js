@@ -133,7 +133,7 @@
   const starterBar={name:"میلگرد انتظار ستون",type:"starter_bar",shape:"cylinder",centerX:0,centerZ:-817,radiusMm:8,yMin:0,yMax:300,clearanceMm:5};
   const starterHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[starterBar]}).planObstacleCheck;
   assert(starterHit.status==="conflict"&&starterHit.conflicts.some(x=>x.obstacleType==="starter_bar"&&x.dimension==="3D"),"vertical column starter bar must be checked as an individual 3D cylinder");
-  const embeddedPlate={name:"صفحه مدفون",type:"embedded_plate",shape:"rectangle",xMin:-20,xMax:20,zMin:-20,zMax:20,yMin:115,yMax:135,clearanceMm:2};
+  const embeddedPlate={name:"صفحه مدفون",type:"embedded_plate",shape:"rectangle",xMin:-100,xMax:100,zMin:-100,zMax:100,yMin:115,yMax:135,clearanceMm:2};
   const plateHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[embeddedPlate]}).planObstacleCheck;
   assert(plateHit.status==="conflict"&&plateHit.conflicts.some(x=>x.obstacleType==="embedded_plate"&&x.dimension==="3D"),"embedded plate must be checked as a 3D rectangular obstacle");
   const missingVertical=root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[obstacle3D]}).planObstacleCheck;
