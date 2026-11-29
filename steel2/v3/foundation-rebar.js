@@ -82,7 +82,7 @@
   const providedSteelTotal=totalBars*area;
   return {regions,totalBars,totalM:regions.reduce((v,r)=>v+r.totalM,0),weight:regions.reduce((v,r)=>v+r.weight,0),requiredSteelTotal,providedSteelTotal,steelSupplyRatio:providedSteelTotal/requiredSteelTotal,barLength,axis:"B",distributionAxis:"L"};
  }
- function checkPlanObstacles(input,axes,B,L,coverB,coverL,shortLayout){
+ function checkPlanObstacles(input,axes,B,L,coverB,coverL,shortLayout,verticalLayerCheck,cover){
   const raw=input.planObstacles;
   if(raw===undefined||raw===null||raw.length===0)return {status:"not_checked",checked:0,conflicts:[],message:"تداخل صفحه‌ای با موانع کنترل نشده است؛ ابعاد و مختصات موانع را وارد کنید."};
   if(!Array.isArray(raw))throw new Error("فهرست موانع صفحه‌ای باید آرایه باشد.");
@@ -95,16 +95,26 @@
     throw new Error("مانع شماره "+(oi+1)+" از محدوده پلان پی خارج است؛ مختصات را نسبت به مرکز پی و بر حسب میلی‌متر بازبینی کنید.");
    const gap=o.clearanceMm===undefined?0:o.clearanceMm;
    if(!Number.isFinite(gap)||gap<0)throw new Error("فاصله آزاد مانع شماره "+(oi+1)+" باید عددی نامنفی باشد.");
+   const hasYMin=o.yMin!==undefined,hasYMax=o.yMax!==undefined;
+   if(hasYMin!==hasYMax)throw new Error("برای مانع شماره "+(oi+1)+" هر دو تراز yMin و yMax باید وارد شوند.");
+   if(hasYMin&&(!Number.isFinite(o.yMin)||!Number.isFinite(o.yMax)||o.yMax<=o.yMin||o.yMin<0))
+    throw new Error("ترازهای قائم مانع شماره "+(oi+1)+" معتبر نیست؛ yMin/yMax باید میلی‌متر، نامنفی و دارای بازه مثبت باشند.");
   });
+  const has3D=raw.some(o=>o.yMin!==undefined&&o.yMax!==undefined);
+  const verticalReady=verticalLayerCheck&&["geometric_fit","does_not_fit"].includes(verticalLayerCheck.status);
   const conflicts=[];
+  let checked2D=0,checked3D=0,planOnly=0;
   let checked=0;
   const expanded=(o,r)=>{
-   const x1=o.xMin-r,x2=o.xMax+r,z1=o.zMin-r,z2=o.zMax+r;
-   return {x1,x2,z1,z2};
+   const box={x1:o.xMin-r,x2:o.xMax+r,z1:o.zMin-r,z2:o.zMax+r};
+   if(o.yMin!==undefined){box.y1=o.yMin-r;box.y2=o.yMax+r;}
+   return box;
   };
   const intersects=(bar,box)=>{
-   if(bar.axis==="X")return bar.fixed>=box.z1&&bar.fixed<=box.z2&&bar.end>=box.x1&&bar.start<=box.x2;
-   return bar.fixed>=box.x1&&bar.fixed<=box.x2&&bar.end>=box.z1&&bar.start<=box.z2;
+   const plan=bar.axis==="X"
+    ?bar.fixed>=box.z1&&bar.fixed<=box.z2&&bar.end>=box.x1&&bar.start<=box.x2
+    :bar.fixed>=box.x1&&bar.fixed<=box.x2&&bar.end>=box.z1&&bar.start<=box.z2;
+   return plan&&(box.y1===undefined||bar.y>=box.y1&&bar.y<=box.y2);
   };
   axes.forEach(a=>{
    const runX=a.barLengthAxis==="B";
@@ -124,13 +134,18 @@
       throw new Error("مختصات مانع شماره "+(oi+1)+" معتبر نیست؛ xMin/xMax/zMin/zMax باید میلی‌متر و دارای بازه مثبت باشند.");
      const gap=o.clearanceMm===undefined?0:o.clearanceMm;
      if(!Number.isFinite(gap)||gap<0)throw new Error("فاصله آزاد مانع شماره "+(oi+1)+" باید عددی نامنفی باشد.");
+     const is3D=o.yMin!==undefined&&o.yMax!==undefined;
      const box=expanded(o,a.dia/2+gap);
-     checked++;
-     if(intersects(bar,box))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.name||("مانع "+(oi+1)),obstacleType:o.type||"نامشخص",barCoordinateMm:fixed,clearanceMm:gap});
+     if(is3D&&!verticalReady){planOnly++;checked2D++;if(intersects({...bar,y:0},{...box,y1:undefined,y2:undefined}))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.name||("مانع "+(oi+1)),obstacleType:o.type||"نامشخص",barCoordinateMm:fixed,clearanceMm:gap,dimension:"2D-only",note:"تراز لایه میلگرد مشخص نیست؛ فقط پلان بررسی شد."});}
+     else{
+      checked++;if(is3D)checked3D++;else checked2D++;
+      if(intersects(bar,box))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.name||("مانع "+(oi+1)),obstacleType:o.type||"نامشخص",barCoordinateMm:fixed,barElevationMm:barY,clearanceMm:gap,dimension:is3D?"3D":"2D"});
+     }
     });
    });
   });
-  return {status:conflicts.length?"conflict":"clear",checked,conflicts,message:conflicts.length?"برخورد صفحه‌ای میلگرد با یک یا چند مانع تشخیص داده شد.":"در محدوده موانع واردشده، برخورد صفحه‌ای میلگرد تشخیص داده نشد."};
+  const status=conflicts.length?"conflict":(has3D&&!verticalReady?"incomplete_3d":"clear");
+  return {status,checked,checked2D,checked3D,planOnly,conflicts,message:conflicts.length?"برخورد میلگرد با یک یا چند مانع تشخیص داده شد.":has3D&&!verticalReady?"تراز شبکه‌ها کامل نیست؛ موانع دارای تراز قائم فقط در پلان قابل غربالگری‌اند.":"در محدوده موانع و ابعاد بررسی‌شده برخوردی تشخیص داده نشد."};
  }
  function calculate(input){
   const {B,L,cover,axes}=input||{};
@@ -166,7 +181,7 @@
    const fits=topSurfaceCover+1e-9>=v.topCoverMm;
    verticalLayerCheck={status:fits?"geometric_fit":"does_not_fit",bottomAxis:bottom.name,topAxis:top.name,clearGapMm:v.topClearGapMm,centerToCenterMm:centerToCenter,bottomCenterFromBottomMm:bottomCenter,topCenterFromBottomMm:topCenter,topSurfaceCoverMm:topSurfaceCover,requiredTopCoverMm:v.topCoverMm,bottomSurfaceCoverMm:cover,thicknessMm:v.thicknessMm,message:fits?"چیدمان قائم از نظر هندسی در ضخامت پی جا می‌گیرد؛ این نتیجه تأیید حداقل فاصله یا ضوابط اجرایی نیست.":"چیدمان قائم با ضخامت پی و پوشش رویی واردشده سازگار نیست."};
   }
-  const planObstacleCheck=checkPlanObstacles(input,results,B,L,coverB,coverL,shortLayout);
+  const planObstacleCheck=checkPlanObstacles(input,results,B,L,coverB,coverL,shortLayout,verticalLayerCheck,cover);
   return {axes:results,shortDirectionDistribution:shortDirection,shortDirectionLayout:shortLayout,verticalLayerCheck,planObstacleCheck};
  }
  root.SahroudSteelFoundationRebar={calculate};
