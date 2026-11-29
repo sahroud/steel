@@ -26,5 +26,5 @@ test("SAHROUD STEEL V3 foundation reinforcement geometry self-tests", () => {
         ]
       }).shortDirectionLayout
     }));
-  assert.equal(sandbox.SahroudSteelFoundationRebarTestResult.checks, 109);
+  assert.equal(sandbox.SahroudSteelFoundationRebarTestResult.checks, 110);
 });
