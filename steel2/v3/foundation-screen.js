@@ -335,6 +335,7 @@
    else{
     lines.push("کنترل برخورد با موانع: "+pc.message+" | آزمون‌های دوبعدی: "+pc.checked2D+" | آزمون‌های سه‌بعدی: "+pc.checked3D+" | موانع سه‌بعدیِ فاقد تراز شبکه: "+pc.planOnly+" | برخورد: "+pc.conflicts.length+".");
     pc.conflicts.forEach(x=>lines.push("تداخل: میلگرد راستای "+x.axis+" شماره "+x.barIndex+" با "+x.obstacle+" ("+x.obstacleType+") | مدل "+x.dimension+" | مختصات ثابت "+fmt(x.barCoordinateMm)+" mm"+(Number.isFinite(x.barElevationMm)?" | تراز محور میلگرد "+fmt(x.barElevationMm)+" mm":"")+"؛ فاصله آزاد درخواستی "+fmt(x.clearanceMm)+" mm."));
+    (pc.geometrySummaries||[]).forEach(g=>lines.push("هندسه "+g.name+": طول مسیر چندپاره‌خطی "+fmt(g.pathLengthMm)+" mm | فاصله مستقیم ابتدا تا انتها "+fmt(g.straightDistanceMm)+" mm | اضافه‌طول مسیر نسبت به وتر "+fmt(g.polylineExcessMm)+" mm | تعداد قطعات "+g.segmentLengthsMm.length+" | طول قطعات: "+g.segmentLengthsMm.map(fmt).join("، ")+" mm. این طول، تقریب مسیر ورودی است و در قوس خم با افزایش نقاط دقیق‌تر می‌شود."));
    }
    lines.push("محدودیت: برای موانع سه‌بعدی، مستطیل x/z و بازه y نسبت به کف پی (همگی mm) به‌همراه تراز محور شبکه‌ها بررسی می‌شود. این مدل، حجم مستطیلی ساده‌شده است و هندسه واقعی خم، رزوه، مهره، صفحه‌ستون، طول مهاری، خاموت، لقمه و تلرانس نصب را جایگزین نمی‌کند.");
    if(result.shortDirectionDistribution){
