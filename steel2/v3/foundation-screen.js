@@ -403,7 +403,10 @@
       const endOk=zBars.every(b=>Number.isFinite(b.from)&&Number.isFinite(b.to)&&Math.abs(b.from-(-L/2+coverL+b.dia/2))<=1e-7&&Math.abs(b.to-(L/2-coverL-b.dia/2))<=1e-7);
       const boundsOk=drawn.every(p=>p>=-B/2+coverB-1e-7&&p<=B/2-coverB+1e-7);
       const spacingOk=drawn.every((p,i)=>i===0||Math.abs((p-drawn[i-1])-zAxis.actualSpacing)<=1e-6);
-      const leftEdgeOk=drawn.length>0&&Math.abs((drawn[0]-(-B/2))-coverB-zAxis.dia/2)<=1e-6;\n      const rightEdgeDistance=B/2-drawn[drawn.length-1];\n      const rightEdgeOk=drawn.length===1?rightEdgeDistance>=coverB+zAxis.dia/2-1e-6:Math.abs(rightEdgeDistance-coverB-zAxis.dia/2)<=1e-6;\n      const edgeClearOk=leftEdgeOk&&rightEdgeOk;
+      const leftEdgeOk=drawn.length>0&&Math.abs((drawn[0]-(-B/2))-coverB-zAxis.dia/2)<=1e-6;
+      const rightEdgeDistance=B/2-drawn[drawn.length-1];
+      const rightEdgeOk=drawn.length===1?rightEdgeDistance>=coverB+zAxis.dia/2-1e-6:Math.abs(rightEdgeDistance-coverB-zAxis.dia/2)<=1e-6;
+      const edgeClearOk=leftEdgeOk&&rightEdgeOk;
       const passed=countOk&&coordsOk&&endOk&&boundsOk&&spacingOk&&edgeClearOk;
       lines.push("ممیزی مستقل شبکه Z: "+(passed?"منطبق":"هشدار/نیازمند بازبینی")+" | تعداد محاسباتی "+zAxis.count+"، ترسیمی "+zBars.length+" | مختصات محور "+(coordsOk?"منطبق":"نامنطبق")+" | طول و پوشش دو سر "+(endOk?"منطبق":"نامنطبق")+" | محدوده و فاصله‌گذاری "+(boundsOk&&spacingOk?"منطبق":"نامنطبق")+" | پوشش محور تا کناره‌ها "+(edgeClearOk?"منطبق":"نامنطبق")+".");
      }
