@@ -203,12 +203,14 @@
  const geometry=document.getElementById('gradeBeamRebarSummary');
  function updateGradeBeamGeometry(){
   if(!geometry)return;
-  const read=n=>Number(form.elements.namedItem(n)?.value);
+  const raw=n=>String(form.elements.namedItem(n)?.value??'').trim();
+  const read=n=>Number(raw(n));
   const b=read('gradeBeamWidth')*1000,h=read('gradeBeamHeight')*1000,c=read('gradeBeamCover'),st=read('gradeBeamStirrupDia'),clear=read('gradeBeamClearSpacing');
   const nt=read('gradeBeamTopBars'),dt=read('gradeBeamTopBarDia'),nb=read('gradeBeamBottomBars'),db=read('gradeBeamBottomBarDia');
   let report=document.getElementById('gradeBeamGeometryResult');
   if(!report){report=document.createElement('p');report.id='gradeBeamGeometryResult';report.className='hint';geometry.appendChild(report);}
-  const valid=[b,h,c,st,clear,nt,dt,nb,db].every(Number.isFinite)&&b>0&&h>0&&c>=0&&st>0&&clear>=0&&Number.isInteger(nt)&&Number.isInteger(nb)&&nt>=1&&nb>=1&&dt>0&&db>0;
+  const requiredInputs=['gradeBeamWidth','gradeBeamHeight','gradeBeamCover','gradeBeamStirrupDia','gradeBeamClearSpacing','gradeBeamTopBars','gradeBeamTopBarDia','gradeBeamBottomBars','gradeBeamBottomBarDia'];
+  const valid=requiredInputs.every(n=>raw(n)!=='')&&[b,h,c,st,clear,nt,dt,nb,db].every(Number.isFinite)&&b>0&&h>0&&c>=0&&st>0&&clear>=0&&Number.isInteger(nt)&&Number.isInteger(nb)&&nt>=1&&nb>=1&&dt>0&&db>0;
   if(!valid){
    geometry.dataset.geometryStatus='incomplete';
    report.textContent='غربال هندسی تک‌لایه: ورودی ناقص یا نامعتبر است؛ نتیجه قبلی معتبر نیست. تعداد میلگردها باید عدد صحیح مثبت باشد.';
