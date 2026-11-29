@@ -217,7 +217,7 @@
   const usable=b-2*(c+st);
   const row=(n,d)=>({need:n*d+(n-1)*clear,available:usable,ok:n*d+(n-1)*clear<=usable});
   const top=row(nt,dt),bottom=row(nb,db);
-  const verticalClear=h-2*(c+st)-dt-db;
+  const verticalClear=h-2*(c+st)-(dt+db)/2;
   const verticalOk=verticalClear>=clear;
   const projectFloors=[b>=500,h>=600,nt>=3,nb>=3,dt>=14,db>=14];
   const floorsOk=projectFloors.every(Boolean);
