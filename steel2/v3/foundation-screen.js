@@ -388,6 +388,25 @@
       lines.push("ممیزی "+region.name+": "+positions.length+" از "+region.count+" شاخه | مختصات "+(positions.length?fmt(positions[0])+" تا "+fmt(positions[positions.length-1])+" mm":"ندارد")+" | "+(ok?"محدوده، ترتیب، فاصله سلولی و پوشش لبه منطبق است.":"هشدار: مختصات یا تعداد نیازمند بازبینی است."));
      });
     }
+    {
+     const zAxis=result.axes.find(a=>a.name==="Z"),zBars=barSchedule.filter(b=>b.axis==="Z");
+     const B=value("footingWidth")*1000,L=value("footingLength")*1000,coverB=read("footingSideCoverB"),coverL=read("footingSideCoverL");
+     const validInputs=[B,L,coverB,coverL,zAxis?.dia,zAxis?.count,zAxis?.actualSpacing].every(Number.isFinite)&&B>0&&L>0&&coverB>=0&&coverL>=0&&zAxis.dia>0&&Number.isInteger(zAxis.count)&&zAxis.count>0&&zAxis.actualSpacing>=0;
+     if(!validInputs){
+      lines.push("ممیزی مستقل شبکه Z: ناقص؛ ابعاد، پوشش جانبی یا مشخصات آرایش Z معتبر نیست.");
+     }else{
+      const expected=Array.from({length:zAxis.count},(_,i)=>-B/2+coverB+zAxis.dia/2+i*zAxis.actualSpacing);
+      const drawn=zBars.map(b=>b.fixed).sort((a,b)=>a-b);
+      const countOk=zBars.length===zAxis.count;
+      const coordsOk=countOk&&drawn.length===expected.length&&drawn.every((p,i)=>Number.isFinite(p)&&Math.abs(p-expected[i])<=1e-7);
+      const endOk=zBars.every(b=>Number.isFinite(b.from)&&Number.isFinite(b.to)&&Math.abs(b.from-(-L/2+coverL+b.dia/2))<=1e-7&&Math.abs(b.to-(L/2-coverL-b.dia/2))<=1e-7);
+      const boundsOk=drawn.every(p=>p>=-B/2+coverB-1e-7&&p<=B/2-coverB+1e-7);
+      const spacingOk=drawn.every((p,i)=>i===0||Math.abs((p-drawn[i-1])-zAxis.actualSpacing)<=1e-6);
+      const edgeClearOk=drawn.length>0&&Math.abs((drawn[0]-(-B/2))-coverB-zAxis.dia/2)<=1e-6&&Math.abs((B/2-drawn[drawn.length-1])-coverB-zAxis.dia/2)<=1e-6;
+      const passed=countOk&&coordsOk&&endOk&&boundsOk&&spacingOk&&edgeClearOk;
+      lines.push("ممیزی مستقل شبکه Z: "+(passed?"منطبق":"هشدار/نیازمند بازبینی")+" | تعداد محاسباتی "+zAxis.count+"، ترسیمی "+zBars.length+" | مختصات محور "+(coordsOk?"منطبق":"نامنطبق")+" | طول و پوشش دو سر "+(endOk?"منطبق":"نامنطبق")+" | محدوده و فاصله‌گذاری "+(boundsOk&&spacingOk?"منطبق":"نامنطبق")+" | پوشش محور تا کناره‌ها "+(edgeClearOk?"منطبق":"نامنطبق")+".");
+     }
+    }
     lines.push("نقشه مختصات و شماره‌گذاری میلگردهای مستقیم (مبدأ مختصات مرکز پی، واحد mm؛ X موازی B و Z موازی L):");
     barSchedule.forEach(b=>lines.push(b.mark+" | "+b.role+" | محور "+b.axis+" | مختصات ثابت "+fmt(b.fixed)+" | ابتدا/انتها "+fmt(b.from)+" تا "+fmt(b.to)+" | تراز محور از کف "+(b.y===null?"نامشخص؛ کنترل لایه قائم تکمیل نشده":fmt(b.y))+" | قطر "+fmt(b.dia)+" | طول هندسی محور "+fmt(b.geometryLengthMm)+" mm | طول برش کارگاهی: ثبت نشده"));
     let bentMarkIndex=0;
