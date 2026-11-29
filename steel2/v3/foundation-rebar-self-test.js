@@ -91,7 +91,11 @@
   assert(tooThin.status==="does_not_fit","insufficient footing thickness must be rejected geometrically");
   const reverse=root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,bottomAxis:"Z"}}).verticalLayerCheck;
   assert(reverse.bottomAxis==="Z"&&reverse.topAxis==="X","layer order selection mismatch");
-  return {passed:true,checks:72,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,bottomAxis:"Y"}}),"راستای لایه زیرین");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,topClearGapMm:-1}}),"فاصله آزاد قائم");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,topCoverMm:-1}}),"پوشش رویی");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,verticalLayers:{...verticalInput.verticalLayers,thicknessMm:0}}),"ضخامت پی");
+  return {passed:true,checks:76,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
