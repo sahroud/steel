@@ -38,13 +38,13 @@
   assert(layout&&layout.regions.length===3,"three-band layout missing");
   assert(layout.regions[0].count===6&&layout.regions[1].count===12&&layout.regions[2].count===6,"three-band bar counts mismatch");
   assert(layout.totalBars===24,"three-band total bar count mismatch");
-  assert(layout.regions.every(r=>r.actualSpacing<=150+1e-10),"band spacing exceeds user maximum");
-  assert(layout.regions.every(r=>close(r.clearSpacing,r.actualSpacing-16,1e-10)),"regional clear spacing must subtract bar diameter");
+  assert(layout.regions.every(r=>r.count===1?r.actualSpacing===null:r.actualSpacing<=150+1e-10),"band spacing exceeds user maximum or single-bar spacing is misreported");
+  assert(layout.regions.every(r=>r.count===1?r.clearSpacing===null:close(r.clearSpacing,r.actualSpacing-16,1e-10)),"regional clear spacing must subtract bar diameter when multiple bars exist");
   assert(layout.regions[0].positions.every(x=>x>=-1800+83&&x<=-900),"left band violates edge cover or band limit");
   assert(layout.regions[1].positions.every(x=>x>=-900&&x<=900),"central band positions outside band");
   assert(layout.regions[2].positions.every(x=>x>=900&&x<=1800-83),"right band violates edge cover or band limit");
-  assert(close(layout.regions[0].positions[0]-(-1800),83+layout.regions[0].actualSpacing/2,1e-9),"left outer edge offset mismatch");
-  assert(close(1800-layout.regions[2].positions[layout.regions[2].positions.length-1],83+layout.regions[2].actualSpacing/2,1e-9),"right outer edge offset mismatch");
+  assert(close(layout.regions[0].positions[0]-(-1800),83+layout.regions[0].cellWidth/2,1e-9),"left outer edge offset mismatch");
+  assert(close(1800-layout.regions[2].positions[layout.regions[2].positions.length-1],83+layout.regions[2].cellWidth/2,1e-9),"right outer edge offset mismatch");
   assert(close(layout.totalM,layout.totalBars*(1800-2*83)/1000,1e-10),"three-band total length mismatch");
   assert(close(layout.weight,layout.totalM*256/162,1e-10),"three-band weight mismatch");
   assert(close(rect.centralSteelShare*rect.centralBandWidth+rect.outsideSteelShare*rect.outsideTotalWidth,1.8,1e-12),"steel share width equilibrium mismatch");
@@ -55,7 +55,9 @@
   assert(layout.providedSteelTotal+1e-8>=layout.requiredSteelTotal,"integrated provided steel is below total required steel");
   assert(close(layout.providedSteelTotal,layout.totalBars*area,1e-8),"provided total steel must count actual bars exactly once");
   assert(layout.steelSupplyRatio>=1-1e-10,"total steel supply ratio is below unity");
-  [1.1,1.5,2,3].forEach(beta=>{
+    const narrowBands=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:1.98}).shortDirectionLayout;
+  assert(narrowBands.regions[0].count===1&&narrowBands.regions[0].actualSpacing===null&&narrowBands.regions[0].clearSpacing===null,"single-bar outer band must not report a fictitious inter-bar spacing");
+[1.1,1.5,2,3].forEach(beta=>{
    const B=1.8,L=B*beta;
    const q=root.SahroudSteelFoundationRebar.calculate({...validInput(),B,L});
    const d=q.shortDirectionDistribution, z=q.shortDirectionLayout;
@@ -140,7 +142,7 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:100,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:101,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
