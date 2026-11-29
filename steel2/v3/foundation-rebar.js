@@ -90,7 +90,22 @@
   const shortAxis=axes.find(a=>a.barLengthAxis==="B");
   const shortDirection=B<L&&shortAxis?shortDirectionDistribution(B,L,shortAxis.req):null;
   const shortLayout=B<L&&shortAxis?shortDirectionLayout(shortAxis,cover,B,L):null;
-  return {axes:results,shortDirectionDistribution:shortDirection,shortDirectionLayout:shortLayout};
+  const v=input.verticalLayers||{};
+  let verticalLayerCheck={status:"not_checked",message:"برای کنترل فاصله قائم، ترتیب لایه‌ها، فاصله آزاد قائم و پوشش رویی را وارد کنید."};
+  if(v.bottomAxis&&Number.isFinite(v.topClearGapMm)&&Number.isFinite(v.topCoverMm)&&Number.isFinite(v.thicknessMm)){
+   if(!["X","Z"].includes(v.bottomAxis))throw new Error("راستای لایه زیرین باید X یا Z باشد.");
+   if(v.topClearGapMm<0)throw new Error("فاصله آزاد قائم باید نامنفی باشد.");
+   if(v.topCoverMm<0)throw new Error("پوشش رویی باید نامنفی باشد.");
+   if(v.thicknessMm<=0)throw new Error("ضخامت پی برای کنترل لایه‌ها معتبر نیست.");
+   const bottom=results.find(a=>a.name===v.bottomAxis),top=results.find(a=>a.name!==v.bottomAxis);
+   const centerToCenter=bottom.dia/2+v.topClearGapMm+top.dia/2;
+   const bottomCenter=cover+bottom.dia/2;
+   const topCenter=bottomCenter+centerToCenter;
+   const topSurfaceCover=v.thicknessMm-(topCenter+top.dia/2);
+   const fits=topSurfaceCover+1e-9>=v.topCoverMm;
+   verticalLayerCheck={status:fits?"geometric_fit":"does_not_fit",bottomAxis:bottom.name,topAxis:top.name,clearGapMm:v.topClearGapMm,centerToCenterMm:centerToCenter,bottomCenterFromBottomMm:bottomCenter,topCenterFromBottomMm:topCenter,topSurfaceCoverMm:topSurfaceCover,requiredTopCoverMm:v.topCoverMm,bottomSurfaceCoverMm:cover,thicknessMm:v.thicknessMm,message:fits?"چیدمان قائم از نظر هندسی در ضخامت پی جا می‌گیرد؛ این نتیجه تأیید حداقل فاصله یا ضوابط اجرایی نیست.":"چیدمان قائم با ضخامت پی و پوشش رویی واردشده سازگار نیست."};
+  }
+  return {axes:results,shortDirectionDistribution:shortDirection,shortDirectionLayout:shortLayout,verticalLayerCheck};
  }
  root.SahroudSteelFoundationRebar={calculate};
 })(window);
