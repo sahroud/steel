@@ -325,17 +325,18 @@
  });
  /* Prevent stale footing results from remaining visible after footing inputs change. */
  const footingResultIds=["foundationScreenResult","foundationShearDemandResult","foundationFlexureDemandResult","foundationRebarCheckResult"];
+ const footingDependencyIds=new Set(["columnWidthX","columnWidthZ","soilQa","soilQaBasis"]);
+ const isFootingInput=t=>!!t&&(
+  String(t.name||"").startsWith("footing")||
+  String(t.id||"").startsWith("footing")||
+  footingDependencyIds.has(String(t.name||""))||
+  footingDependencyIds.has(String(t.id||""))
+ );
  const clearFootingResults=()=>{
   footingResultIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="ورودی‌های پی تغییر کرده‌اند؛ برای به‌روزرسانی، محاسبه را دوباره اجرا کنید.";});
  };
- form.addEventListener("input",e=>{
-  const t=e.target;
-  if(t&&(String(t.name||"").startsWith("footing")||String(t.id||"").startsWith("footing")))clearFootingResults();
- });
- form.addEventListener("change",e=>{
-  const t=e.target;
-  if(t&&(String(t.name||"").startsWith("footing")||String(t.id||"").startsWith("footing")))clearFootingResults();
- });
+ form.addEventListener("input",e=>{if(isFootingInput(e.target))clearFootingResults();});
+ form.addEventListener("change",e=>{if(isFootingInput(e.target))clearFootingResults();});
  button.addEventListener("click",()=>{
   try{
    const B=value("footingWidth"),L=value("footingLength"),qa=value("soilQa");
