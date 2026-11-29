@@ -51,14 +51,15 @@
   const foundationMx=hasMx?-Number(r.values[3])/1000:0;
   const foundationMz=hasMz?-Number(r.values[5])/1000:0;
   if(!Number.isFinite(foundationMx)||!Number.isFinite(foundationMz)){reactionOutput.textContent="مؤلفه لنگر نامعتبر است؛ انتقال انجام نشد.";return;}
-  const foundationHx=-Number(r.values[0])/1000,foundationHz=-Number(r.values[2])/1000;
-  if(!Number.isFinite(foundationHx)||!Number.isFinite(foundationHz)){reactionOutput.textContent="مؤلفه نیروی افقی نامعتبر است؛ انتقال انجام نشد.";return;}
+  const foundationHx=-Number(r.values[0])/1000,foundationHz=-Number(r.values[2])/1000,foundationMy=-Number(r.values[4])/1000;
+  if(!Number.isFinite(foundationHx)||!Number.isFinite(foundationHz)||!Number.isFinite(foundationMy)){reactionOutput.textContent="مؤلفه نیروی افقی یا لنگر پیچشی نامعتبر است؛ انتقال انجام نشد.";return;}
   form.elements.namedItem("footingN").value=String(vertical);
   form.elements.namedItem("footingMx").value=String(foundationMx);
   form.elements.namedItem("footingMz").value=String(foundationMz);
+  form.elements.namedItem("footingMy").value=String(foundationMy);
   form.elements.namedItem("footingHx").value=String(foundationHx);
   form.elements.namedItem("footingHz").value=String(foundationHz);
-  reactionOutput.textContent="N="+fmt(vertical)+" kN؛ Hx="+fmt(foundationHx)+" kN؛ Hz="+fmt(foundationHz)+" kN؛ لنگرهای پی با عکس‌علامت واکنش: Mx="+fmt(foundationMx)+" و Mz="+fmt(foundationMz)+" kN.m. نیروهای افقی برای کنترل لغزش منتقل شدند؛ ظرفیت اصطکاک/پاسخ خاک هنوز محاسبه نشده است. این یک حالت بار منفرد است.";
+  reactionOutput.textContent="N="+fmt(vertical)+" kN؛ Hx="+fmt(foundationHx)+" kN؛ Hz="+fmt(foundationHz)+" kN؛ Mx="+fmt(foundationMx)+"؛ My پیچشی="+fmt(foundationMy)+"؛ Mz="+fmt(foundationMz)+" kN.m منتقل شد. My حول قائم است و در کنترل فشار زیر پی منظور نمی‌شود؛ کنترل پیچش جداگانه لازم است. این یک حالت بار منفرد است.";
  });
 
  /* User-entered factors only; this module does not prescribe code combinations. */
@@ -142,14 +143,15 @@
    const hasMz=r.total.length===6&&r.factors&&comboCases.every(name=>window.SahroudSteelV3AnalysisResults?.[name]?.supportReactionsAll?.find(x=>String(x.nodeId)===r.nodeId)?.fixedDofs?.includes(5));
    const mx=hasMx?-r.total[3]/1000:0,mz=hasMz?-r.total[5]/1000:0;
    if(!Number.isFinite(mx)||!Number.isFinite(mz))throw Error("لنگر ترکیبی نامعتبر است.");
-   const hx=-r.total[0]/1000,hz=-r.total[2]/1000;
-   if(!Number.isFinite(hx)||!Number.isFinite(hz))throw Error("نیروی افقی ترکیبی نامعتبر است.");
+   const hx=-r.total[0]/1000,hz=-r.total[2]/1000,my=-r.total[4]/1000;
+   if(!Number.isFinite(hx)||!Number.isFinite(hz)||!Number.isFinite(my))throw Error("نیروی افقی یا لنگر پیچشی ترکیبی نامعتبر است.");
    form.elements.namedItem("footingN").value=String(n);
    form.elements.namedItem("footingMx").value=String(mx);
    form.elements.namedItem("footingMz").value=String(mz);
+   form.elements.namedItem("footingMy").value=String(my);
    form.elements.namedItem("footingHx").value=String(hx);
    form.elements.namedItem("footingHz").value=String(hz);
-   comboOut.textContent="N="+fmt(n)+" kN؛ Hx="+fmt(hx)+" kN؛ Hz="+fmt(hz)+" kN منتقل شد. Mx="+fmt(mx)+" و Mz="+fmt(mz)+" kN.m با عکس‌علامت واکنش منتقل شدند. نیروهای افقی برای کنترل لغزش‌اند؛ ظرفیت اصطکاک/خاک و اعتبار آیین‌نامه‌ای ترکیب هنوز کنترل نشده است.";
+   comboOut.textContent="N="+fmt(n)+" kN؛ Hx="+fmt(hx)+" kN؛ Hz="+fmt(hz)+" kN؛ Mx="+fmt(mx)+"؛ My پیچشی="+fmt(my)+"؛ Mz="+fmt(mz)+" kN.m منتقل شد. My حول قائم است و کنترل پیچش جداگانه می‌خواهد؛ اعتبار آیین‌نامه‌ای ترکیب تضمین نشده است.";
   }catch(e){comboOut.textContent="انتقال انجام نشد: "+e.message;}
  });
 
@@ -273,8 +275,8 @@
   try{
    const B=value("footingWidth"),L=value("footingLength"),qa=value("soilQa");
    const N=value("footingN"),Mx=value("footingMx"),Mz=value("footingMz");
-   const HxRaw=value("footingHx"),HzRaw=value("footingHz");
-   const Hx=Number.isFinite(HxRaw)?HxRaw:0,Hz=Number.isFinite(HzRaw)?HzRaw:0;
+   const HxRaw=value("footingHx"),HzRaw=value("footingHz"),MyRaw=value("footingMy");
+   const Hx=Number.isFinite(HxRaw)?HxRaw:0,Hz=Number.isFinite(HzRaw)?HzRaw:0,My=Number.isFinite(MyRaw)?MyRaw:0;
    const Hresult=Math.hypot(Hx,Hz);
    const mu=value("footingFriction");
    const missing=[];
@@ -305,6 +307,7 @@
     "محورها: X عرض پی B، Z طول پی L، Y قائم؛ Mz توزیع فشار در عرض و Mx در طول را ایجاد می‌کند.",
     "N خدمت: "+fmt(N)+" kN | Mx: "+fmt(Mx)+" kN.m | Mz: "+fmt(Mz)+" kN.m",
     "نیروهای افقی منتقل‌شده: Hx="+fmt(Hx)+" kN، Hz="+fmt(Hz)+" kN؛ برآیند افقی H="+fmt(Hresult)+" kN.",
+    "لنگر پیچشی حول محور قائم My="+fmt(My)+" kN.m؛ در توزیع فشار خطی زیر پی لحاظ نشده و کنترل پیچش جداگانه لازم است.",
     Hresult>1e-8?"غربال اصطکاک پایه: μ="+fmt(mu)+"؛ مقاومت اصطکاکی مقدماتی μN="+fmt(mu*N)+" kN؛ نسبت مقاومت اصطکاکی به تقاضای افقی="+fmt((mu*N)/Hresult)+" (بدون معیار قبولی؛ وزن پی/خاک، آب، زلزله، اندرکنش و مقاومت غیراصطکاکی لحاظ نشده‌اند).":"تقاضای افقی ناچیز است؛ نسبت لغزش محاسبه نشد.",
     "q میانگین: "+fmt(q0)+" kPa | q حداقل تقریبی: "+fmt(qmin)+" kPa | q حداکثر تقریبی: "+fmt(qmax)+" kPa",
     "ظرفیت مجاز واردشده: "+fmt(qa)+" kPa ("+form.elements.namedItem("soilQaBasis").value+")",
