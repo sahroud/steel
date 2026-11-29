@@ -14,7 +14,19 @@ function load(d){const x=d?.inputs||d;for(const [k,v] of Object.entries(x||{})){
 function go(n){index=Math.max(0,Math.min(pages.length-1,n));pages.forEach((p,i)=>p.classList.toggle("active",i===index));nav.forEach((b,i)=>b.classList.toggle("active",i===index));document.getElementById("prevBtn").disabled=index===0;document.getElementById("nextBtn").textContent=index===pages.length-1?"پایان مراحل":"مرحله بعد";document.getElementById("progressFill").style.width=((index+1)/pages.length*100)+"%";window.scrollTo({top:0,behavior:"smooth"});}
 function updateGeometry(){const span=Number(field("span").value),length=Number(field("length").value),spacing=Number(field("frameSpacing").value),height=Number(field("columnHeight").value),slope=Number(field("roofSlope").value),type=field("roofType").value;if(!(span>0&&length>0&&spacing>0&&height>0&&slope>0))return;const bays=Math.ceil(length/spacing),rise=type==="mono"?span*slope/100:span/2*slope/100;field("frameCount").value=bays+1;field("ridgeHeight").value=(height+rise).toFixed(2);document.getElementById("geometrySummary").textContent=span+" × "+length+" متر | شیب "+slope+"٪ | "+(bays+1)+" قاب";drawFrame(span,height,rise,type);}
 function drawFrame(span,height,rise,type){const svg=document.getElementById("framePreview");svg.innerHTML="";const ns="http://www.w3.org/2000/svg";const el=(tag,attrs)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));svg.appendChild(e);return e;};const left=130,right=510,base=218,top=base- Math.min(145,height*18),peak=base-Math.min(205,(height+rise)*18),mid=(left+right)/2;el("line",{x1:40,y1:base,x2:600,y2:base,stroke:"#8a9ca5","stroke-width":2});el("line",{x1:left,y1:base,x2:left,y2:top,stroke:"#176b9b","stroke-width":8,"stroke-linecap":"round"});el("line",{x1:right,y1:base,x2:right,y2:top,stroke:"#176b9b","stroke-width":8,"stroke-linecap":"round"});if(type==="mono"){el("line",{x1:left,y1:top,x2:right,y2:peak,stroke:"#d97706","stroke-width":8,"stroke-linecap":"round"});}else{el("line",{x1:left,y1:top,x2:mid,y2:peak,stroke:"#d97706","stroke-width":8,"stroke-linecap":"round"});el("line",{x1:mid,y1:peak,x2:right,y2:top,stroke:"#d97706","stroke-width":8,"stroke-linecap":"round"});}const t=el("text",{x:320,y:25,"text-anchor":"middle",fill:"#345766","font-size":14});t.textContent=type==="mono"?"قاب تک‌شیب":"قاب دوشیب";}
-form.addEventListener("input",()=>{updateGeometry();schedule();});form.addEventListener("change",()=>{updateGeometry();schedule();});
+function invalidateAnalysisResults(){
+ if(window.SahroudSteelV3AnalysisResults){
+  window.SahroudSteelV3AnalysisResults=null;
+  window.SahroudSteelV3LoadCases=null;
+  window.SahroudSteelV3ReactionCombos=null;
+  const ids=["roofGravityAnalysisResult","foundationReactionResult","reactionComboResult","reactionComboEnvelopeResult"];
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ تحلیل قبلی باطل شد. برای استفاده از واکنش‌ها، تحلیل را دوباره اجرا کنید.";});
+  const node=document.getElementById("foundationReactionNode");
+  if(node){node.innerHTML="";node.add(new Option("ابتدا تحلیل بار را دوباره اجرا کنید",""));}
+ }
+}
+form.addEventListener("input",()=>{invalidateAnalysisResults();updateGeometry();schedule();});
+form.addEventListener("change",()=>{invalidateAnalysisResults();updateGeometry();schedule();});
 // مدیریت پروفایل اقلیمی شهر فقط در climate-profile.js انجام می‌شود تا دو منبع متعارض فعال نباشند.
 nav.forEach((b,i)=>b.addEventListener("click",()=>go(i)));
 document.getElementById("prevBtn").addEventListener("click",()=>go(index-1));
