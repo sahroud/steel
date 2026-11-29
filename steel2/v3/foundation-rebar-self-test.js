@@ -50,6 +50,7 @@
   assert(layout.regions.every(x=>x.provided+1e-8>=x.required),"a band provides less steel than its allocated requirement");
   assert(close(layout.requiredSteelTotal,1000*3.6,1e-8),"integrated required steel does not equal As_req times footing length");
   assert(layout.providedSteelTotal+1e-8>=layout.requiredSteelTotal,"integrated provided steel is below total required steel");
+  assert(close(layout.providedSteelTotal,layout.totalBars*area,1e-8),"provided total steel must count actual bars exactly once");
   assert(layout.steelSupplyRatio>=1-1e-10,"total steel supply ratio is below unity");
   [1.1,1.5,2,3].forEach(beta=>{
    const B=1.8,L=B*beta;
@@ -64,7 +65,7 @@
   });
   const square=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:1.8}).shortDirectionDistribution;
   assert(square===null,"square footing must not create rectangular band distribution");
-  return {passed:true,checks:53,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:54,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
