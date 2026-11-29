@@ -1,0 +1,30 @@
+/* Deterministic geometry tests for SAHROUD footing reinforcement helper. */
+(function(root){
+ "use strict";
+ function assert(ok,msg){if(!ok)throw new Error(msg);}
+ function close(a,b,tol){return Math.abs(a-b)<=tol;}
+ function throws(fn,part){let e=null;try{fn();}catch(x){e=x;}assert(e&&String(e.message).includes(part),"Expected validation error: "+part);}
+ function validInput(){return {B:1.8,L:1.8,cover:75,axes:[
+  {name:"X",req:1000,dia:16,spacing:150,barLengthAxis:"B"},
+  {name:"Z",req:1000,dia:16,spacing:150,barLengthAxis:"L"}
+ ]};}
+ function run(){
+  const r=root.SahroudSteelFoundationRebar.calculate(validInput());
+  const a=r.axes[0],area=Math.PI*16*16/4,span=1800-2*(75+8),count=Math.ceil(span/150)+1,actual=span/(count-1),cut=1800-2*83,total=count*cut/1000,weight=total*256/162;
+  assert(a.count===count,"bar count reference mismatch");
+  assert(close(a.actualSpacing,actual,1e-10),"real spacing reference mismatch");
+  assert(close(a.provided,area*1000/actual,1e-8),"As provided reference mismatch");
+  assert(close(a.cutLength,cut,1e-10),"cut length reference mismatch");
+  assert(close(a.totalM,total,1e-10),"total length reference mismatch");
+  assert(close(a.weight,weight,1e-10),"weight reference mismatch");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),cover:900}),"سازگار نیست");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),B:0}),"ابعاد معتبر");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),L:Infinity}),"ابعاد معتبر");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),axes:validInput().axes.map(x=>({...x,spacing:0.01}))}),"تعداد میلگرد");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),axes:validInput().axes.map(x=>({...x,req:NaN}))}),"As موردنیاز");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),axes:validInput().axes.map(x=>({...x,dia:Infinity}))}),"قطر میلگرد");
+  throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),axes:validInput().axes.map(x=>({...x,spacing:Infinity}))}),"فاصله میلگرد");
+  return {passed:true,checks:13,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+ }
+ root.SahroudSteelFoundationRebarTests={run};
+})(window);
