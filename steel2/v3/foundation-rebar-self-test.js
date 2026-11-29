@@ -27,7 +27,15 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),axes:validInput().axes.map((x,i)=>i===0?({...x,barLengthAxis:"Q"}):x)}),"جهت طول میلگرد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),axes:[null,validInput().axes[1]]}),"تعریف راستای آرماتور");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),axes:validInput().axes.map(x=>({...x,req:Infinity}))}),"As موردنیاز");
-  return {passed:true,checks:16,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  const rect=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:3.6}).shortDirectionDistribution;
+  assert(close(rect.beta,2,1e-12),"rectangular beta mismatch");
+  assert(close(rect.gamma,2/3,1e-12),"rectangular central steel share mismatch");
+  assert(close(rect.centralAsPerM,4/3*1000,1e-9),"central band As intensity mismatch");
+  assert(close(rect.outsideAsPerM,2/3*1000,1e-9),"outer band As intensity mismatch");
+  assert(close(rect.centralSteelShare*rect.centralBandWidth+rect.outsideSteelShare*rect.outsideTotalWidth,1.8,1e-12),"steel share width equilibrium mismatch");
+  const square=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:1.8}).shortDirectionDistribution;
+  assert(square===null,"square footing must not create rectangular band distribution");
+  return {passed:true,checks:22,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
