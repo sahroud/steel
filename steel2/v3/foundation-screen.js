@@ -1,6 +1,10 @@
-/* SAHROUD STEEL V3 - preliminary isolated footing service bearing screen.
- * Not a footing design: no settlement, punching, one-way shear, flexure,
- * reinforcement, sliding, overturning, groundwater or seismic checks.
+/* SAHROUD STEEL V3 - preliminary isolated-footing screening.
+ * Includes a linear elastic biaxial service-bearing-pressure screen and
+ * limited preliminary demand / reinforcement summaries in separate panels.
+ * It is NOT a complete footing design or code-compliance verification:
+ * settlement, full punching/one-way shear and flexural capacities,
+ * reinforcement design/detailing, reliable sliding/overturning resistance,
+ * groundwater and seismic effects remain incomplete.
  */
 (function () {
  "use strict";
@@ -35,8 +39,8 @@
   if(!r){reactionOutput.textContent="واکنش گره انتخاب‌شده پیدا نشد.";return;}
   const v=r.values;
   reactionOutput.textContent="گره "+r.nodeId+" | نیروها (kN): Fx="+fmt(v[0]/1000)+" ، Fy="+fmt(v[1]/1000)+" ، Fz="+fmt(v[2]/1000)+
-   "\\nلنگرها (kN.m): Mx="+fmt(v[3]/1000)+" ، My="+fmt(v[4]/1000)+" ، Mz="+fmt(v[5]/1000)+
-   "\\nمحور قائم مدل Y است. اینها واکنش یک حالت بار منفردند، نه ترکیب بار خدمت.";
+   "\nلنگرها (kN.m): Mx="+fmt(v[3]/1000)+" ، My="+fmt(v[4]/1000)+" ، Mz="+fmt(v[5]/1000)+
+   "\nمحور قائم مدل Y است. اینها واکنش یک حالت بار منفردند، نه ترکیب بار خدمت.";
  });
  document.getElementById("foundationReactionImport")?.addEventListener("click",()=>{
   const r=window.SahroudSteelV3AnalysisResults?.[caseSelect?.value]?.supportReactionsAll?.find(x=>String(x.nodeId)===nodeSelect?.value);
@@ -101,7 +105,7 @@
    if(storedCombos.some(x=>x.nodeId===r.nodeId&&x.name===r.name))throw Error("ترکیبی با همین نام برای این گره قبلاً ثبت شده است.");
    storedCombos.push({...r,total:[...r.total],createdAt:new Date().toISOString()});
    window.SahroudSteelV3ReactionCombos=storedCombos;
-   comboList.textContent=storedCombos.map((x,i)=>(i+1)+") "+x.name+" | گره "+x.nodeId+" | "+x.detail.join("، ")).join("\\n");
+   comboList.textContent=storedCombos.map((x,i)=>(i+1)+") "+x.name+" | گره "+x.nodeId+" | "+x.detail.join("، ")).join("\n");
    envelopeOut.textContent="ترکیب ثبت شد. برای پوش، حداقل دو ترکیب برای یک گره ثبت کنید.";
   }catch(e){envelopeOut.textContent="ثبت ترکیب ناموفق: "+e.message;}
  });
@@ -119,7 +123,7 @@
    }
    lines.push("تعداد ترکیبات: "+items.length);
    lines.push("این پوش فقط بین ترکیبات دستیِ ثبت‌شده محاسبه شده و پوش آیین‌نامه‌ای کامل نیست. ترکیبات باید از نظر مبنا، ضرایب، جهت باد، نوع خدمت/مقاومت و همزمانی توسط مهندس کنترل شوند.");
-   envelopeOut.textContent=lines.join("\\n");
+   envelopeOut.textContent=lines.join("\n");
   }catch(e){envelopeOut.textContent="پوش محاسبه نشد: "+e.message;}
  });
 
@@ -127,10 +131,10 @@
   try{
    const r=getCombo();
    window.SahroudSteelV3CombinedReaction=r;
-   comboOut.textContent="ترکیب خطی واکنش‌ها برای گره "+r.nodeId+" ("+r.name+")\\n"+
-    r.detail.join(" ، ")+"\\n"+
-    "Fx="+fmt(r.total[0]/1000)+" kN | Fy="+fmt(r.total[1]/1000)+" kN | Fz="+fmt(r.total[2]/1000)+" kN\\n"+
-    "Mx="+fmt(r.total[3]/1000)+" kN.m | My="+fmt(r.total[4]/1000)+" kN.m | Mz="+fmt(r.total[5]/1000)+" kN.m\\n"+
+   comboOut.textContent="ترکیب خطی واکنش‌ها برای گره "+r.nodeId+" ("+r.name+")\n"+
+    r.detail.join(" ، ")+"\n"+
+    "Fx="+fmt(r.total[0]/1000)+" kN | Fy="+fmt(r.total[1]/1000)+" kN | Fz="+fmt(r.total[2]/1000)+" kN\n"+
+    "Mx="+fmt(r.total[3]/1000)+" kN.m | My="+fmt(r.total[4]/1000)+" kN.m | Mz="+fmt(r.total[5]/1000)+" kN.m\n"+
     "این فقط جمع جبری حالت‌های خطی با ضرایب دستی است؛ اعتبار آیین‌نامه‌ای، همزمانی حالت‌ها، علامت‌گذاری و ترکیب بار خدمت/مقاومت را کاربر باید از مرجع رسمی کنترل کند.";
   }catch(e){comboOut.textContent="ترکیب محاسبه نشد: "+e.message;}
  });
@@ -199,7 +203,7 @@
     "عمق مؤثر d="+fmt(d)+" m | ضخامت کل h="+fmt(h)+" m",
     "این اعداد فقط تقاضای برش تحت فرض‌های فوق‌اند؛ هیچ نتیجه قبول/رد ارائه نمی‌شود.",
     "ظرفیت برشی بتن، اثر اندازه، نسبت ابعاد ستون، آرماتور، ضریب مقاومت، انتقال لنگر، بارهای خارج از مرکز، وزن پی/خاک و ضوابط مبحث نهم هنوز کنترل نشده‌اند. برای طراحی نهایی باید روابط و ضرایب نسخه معتبر آیین‌نامه اعمال شوند."
-   ].join("\\n");
+   ].join("\n");
   }catch(e){if(shearOut)shearOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
 
@@ -228,7 +232,7 @@
     "پیش‌آمدگی طره در راستای Z: "+fmt(aZ)+" m | Mu,Z="+fmt(MuZ)+" kN.m به ازای هر متر عرض نوار",
     "مقادیر، تقاضای لنگر خمشی در وجه ستون‌اند؛ وزن پی و خاک روی آن و اثر لنگرهای ستون منظور نشده است.",
     "ظرفیت خمشی، As لازم، حداقل/حداکثر آرماتور، فاصله میلگرد، ترک‌خوردگی، طول مهاری و ضوابط لرزه‌ای هنوز محاسبه نشده‌اند. این خروجی برای نقشه اجرایی یا تأیید پی کافی نیست."
-   ].join("\\n");
+   ].join("\n");
   }catch(e){if(flexOut)flexOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
 
@@ -270,7 +274,7 @@
    lines.push("جمع دو راستا: طول کل "+fmt(totalLength)+" m | وزن نظری تقریبی "+fmt(totalWeight)+" kg (بدون پرت، خم، قلاب، وصله و میلگردهای اضافی).");
    lines.push("فرض: X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده؛ پوشش از هر دو انتهای طول و عرض کسر شده است. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
-   rebarOut.textContent=lines.join("\\n");
+   rebarOut.textContent=lines.join("\n");
   }catch(e){if(rebarOut)rebarOut.textContent="کنترل انجام نشد: "+e.message;}
  });
  button.addEventListener("click",()=>{
