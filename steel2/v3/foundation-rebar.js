@@ -27,7 +27,7 @@
   const ratio=provided/a.req;
   const totalM=count*cutLength/1000;
   const weight=totalM*(a.dia*a.dia/162);
-  return {name:a.name,req:a.req,dia:a.dia,spacing:a.spacing,area,distributionOffset,lengthOffset,count,actualSpacing,clearSpacing,provided,ratio,cutLength,totalM,weight};
+  return {name:a.name,barLengthAxis:a.barLengthAxis,req:a.req,dia:a.dia,spacing:a.spacing,area,distributionOffset,lengthOffset,count,actualSpacing,clearSpacing,provided,ratio,cutLength,totalM,weight};
  }
  function shortDirectionDistribution(B,L,AsReq){
   if(!(finitePositive(B)&&finitePositive(L)&&B<=L&&finitePositive(AsReq)))throw new Error("برای توزیع ناحیه‌ای، B باید ضلع کوتاه‌تر یا مساوی L و As معتبر باشد.");
