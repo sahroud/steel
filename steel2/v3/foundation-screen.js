@@ -168,7 +168,9 @@
   try{
    const B=value("footingWidth"),L=value("footingLength"),h=value("footingThickness"),d=value("footingEffectiveDepth");
    const cx=value("columnWidthX"),cz=value("columnWidthZ"),Pu=value("footingPu");
-   const Mx=value("footingMx"),Mz=value("footingMz");
+   /* These are factored moments from the SAME ultimate combination as Pu.
+      Do not reuse service-level reaction moments from the bearing screen. */
+   const Mux=value("footingMux"),Muz=value("footingMuz");
    const missing=[];
    if(!(B>0))missing.push("عرض پی B");
    if(!(L>0))missing.push("طول پی L");
@@ -177,36 +179,53 @@
    if(!(cx>0))missing.push("عرض ستون در X");
    if(!(cz>0))missing.push("بعد ستون در Z");
    if(!(Pu>0))missing.push("نیروی محوری ضریب‌دار Pu");
+   if(!Number.isFinite(Mux))missing.push("لنگر ضریب‌دار Mux");
+   if(!Number.isFinite(Muz))missing.push("لنگر ضریب‌دار Muz");
    if(missing.length)throw Error("ورودی‌های لازم کامل نیست: "+missing.join("، "));
-   if(!Number.isFinite(Mx)||!Number.isFinite(Mz))throw Error("مقادیر لنگرهای Mx و Mz را وارد کنید؛ برای لنگر صفر، عدد 0 بنویسید.");
-   if(Math.abs(Mx)>1e-8||Math.abs(Mz)>1e-8)throw Error("این غربال فقط برای بار محوری مرکزی و فشار یکنواخت است. با وجود لنگر، توزیع فشار و برش باید با تحلیل دومحوره محاسبه شود.");
    if(d>=h)throw Error("عمق مؤثر d باید از ضخامت کل پی h کمتر باشد.");
    if(cx>=B||cz>=L)throw Error("ابعاد ستون/پدستال باید از ابعاد پی کوچک‌تر باشد.");
    const edgeX=(B-cx)/2,edgeZ=(L-cz)/2;
    if(edgeX<=0||edgeZ<=0)throw Error("ستون/پدستال باید کاملاً داخل محدوده پی باشد.");
-   /* A complete d/2 punching perimeter is assumed; edge/corner columns need clipped geometry. */
-   if(edgeX<d/2||edgeZ<d/2)throw Error("ستون به لبه پی نزدیک است؛ محیط بحرانی پانچ ناقص می‌شود. محاسبه پانچ مستطیلی کامل متوقف شد.");
-   const A=B*L,q=Pu/A;
+   if(edgeX<d/2||edgeZ<d/2)throw Error("ستون به لبه پی نزدیک است؛ محیط بحرانی پانچ ناقص می‌شود. برای پانچ لبه‌ای/گوشه‌ای باید محیط بریده‌شده محاسبه شود.");
+   const A=B*L,q0=Pu/A;
+   /* Linear elastic full-contact pressure plane. x is across B, z along L. */
+   const gx=12*Muz/(L*B*B*B),gz=12*Mux/(B*L*L*L);
+   const qmax=q0+Math.abs(gx)*B/2+Math.abs(gz)*L/2;
+   const qmin=q0-Math.abs(gx)*B/2-Math.abs(gz)*L/2;
+   if(!(qmin>=-1e-9))throw Error("با این Pu و Mux/Muz فشار گوشه‌ای منفی می‌شود (احتمال بلندشدگی). تحلیل تماس جزئی خاک در این نسخه پشتیبانی نمی‌شود؛ تقاضای برش/پانچ متوقف شد.");
+   const pressureAt=(x,z)=>q0+gx*x+gz*z;
+   const stripForce=(x1,x2,z1,z2)=>{
+    const area=(x2-x1)*(z2-z1);
+    return area*pressureAt((x1+x2)/2,(z1+z2)/2);
+   };
    const aX=edgeX-d,aZ=edgeZ-d;
-   const VuX=aX>0?q*aX*L:null,VuZ=aZ>0?q*aZ*B:null;
+   const vx=aX>0?Math.max(
+    Math.abs(stripForce(cx/2+d,B/2,-L/2,L/2)),
+    Math.abs(stripForce(-B/2,-cx/2-d,-L/2,L/2))
+   ):null;
+   const vz=aZ>0?Math.max(
+    Math.abs(stripForce(-B/2,B/2,cz/2+d,L/2)),
+    Math.abs(stripForce(-B/2,B/2,-L/2,-cz/2-d))
+   ):null;
    const inside=(cx+d)*(cz+d);
    const b0=2*(cx+cz+2*d);
-   const VuPunch=Pu-q*inside;
-   if(!(VuPunch>=0))throw Error("تقاضای پانچ نامعتبر به دست آمد؛ ورودی‌ها را بررسی کنید.");
+   const soilInside=stripForce(-(cx+d)/2,(cx+d)/2,-(cz+d)/2,(cz+d)/2);
+   const VuPunch=Pu-soilInside;
+   if(!(VuPunch>=-1e-8))throw Error("تقاضای پانچ نامعتبر به دست آمد؛ ورودی‌ها و علامت لنگرها را بررسی کنید.");
    shearOut.textContent=[
-    "غربال تقاضای برش — بدون کنترل ظرفیت بتن",
-    "فرض: بار محوری ضریب‌دار مرکزی، فشار یکنواخت و پی مستطیلی؛ Pu="+fmt(Pu)+" kN",
-    "فشار یکنواخت فرضی: qu=Pu/(B×L)="+fmt(q)+" kPa",
-    "برش یک‌طرفه X، مقطع در فاصله d از وجه ستون: "+(aX>0?"Vu="+fmt(VuX)+" kN":"مقطع بحرانی خارج از پی/در لبه است؛ این رابطه برای این هندسه قابل اعمال نیست."),
-    "برش یک‌طرفه Z، مقطع در فاصله d از وجه ستون: "+(aZ>0?"Vu="+fmt(VuZ)+" kN":"مقطع بحرانی خارج از پی/در لبه است؛ این رابطه برای این هندسه قابل اعمال نیست."),
-    "پانچ با محیط بحرانی کامل در فاصله d/2 از وجه ستون: b0="+fmt(b0)+" m | مساحت داخل محیط="+fmt(inside)+" m² | Vu,punch="+fmt(VuPunch)+" kN",
+    "غربال تقاضای برش یک‌طرفه و پانچ — بدون کنترل ظرفیت بتن",
+    "فرض: توزیع خطی فشار زیر پی با تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
+    "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m",
+    "فشار گوشه‌ای خطی: qmin="+fmt(qmin)+" و qmax="+fmt(qmax)+" kPa؛ فشار منفی/بلندشدگی مجاز نیست.",
+    "برش یک‌طرفه X در فاصله d از وجه ستون: "+(vx!==null?"بیشینه دو سمت = "+fmt(vx)+" kN":"مقطع بحرانی در بیرون محدوده پی است؛ رابطه طره‌ای قابل اعمال نیست."),
+    "برش یک‌طرفه Z در فاصله d از وجه ستون: "+(vz!==null?"بیشینه دو سمت = "+fmt(vz)+" kN":"مقطع بحرانی در بیرون محدوده پی است؛ رابطه طره‌ای قابل اعمال نیست."),
+    "پانچ با محیط کامل در فاصله d/2 از وجه ستون: b0="+fmt(b0)+" m | سطح داخل محیط="+fmt(inside)+" m² | واکنش خاک داخل محیط="+fmt(soilInside)+" kN | Vu,punch="+fmt(Math.max(0,VuPunch))+" kN",
     "عمق مؤثر d="+fmt(d)+" m | ضخامت کل h="+fmt(h)+" m",
-    "این اعداد فقط تقاضای برش تحت فرض‌های فوق‌اند؛ هیچ نتیجه قبول/رد ارائه نمی‌شود.",
-    "ظرفیت برشی بتن، اثر اندازه، نسبت ابعاد ستون، آرماتور، ضریب مقاومت، انتقال لنگر، بارهای خارج از مرکز، وزن پی/خاک و ضوابط مبحث نهم هنوز کنترل نشده‌اند. برای طراحی نهایی باید روابط و ضرایب نسخه معتبر آیین‌نامه اعمال شوند."
+    "این خروجی فقط تقاضای برش با مدل فشار خطی و تماس کامل است؛ ظرفیت برشی بتن، اثر اندازه، نسبت ابعاد ستون، ضریب مقاومت، انتقال لنگر در محیط پانچ، وزن پی/خاک، آرماتور و ضوابط مبحث نهم هنوز کنترل نشده‌اند.",
+    "برای پانچ ستون‌های لبه‌ای/گوشه‌ای، تماس جزئی، پی‌های نامنظم و بارگذاری خارج از مرکز پیچیده‌تر، محاسبه تخصصی جداگانه لازم است."
    ].join("\n");
   }catch(e){if(shearOut)shearOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
-
  const flexBtn=document.getElementById("foundationFlexureDemandBtn");
  const flexOut=document.getElementById("foundationFlexureDemandResult");
  flexBtn?.addEventListener("click",()=>{
