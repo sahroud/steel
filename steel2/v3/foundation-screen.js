@@ -426,7 +426,41 @@
     shapes.push('<text x="'+(left-28)+'" y="'+(top+plotH/2)+'" text-anchor="middle" font-size="13" fill="#172b3a" transform="rotate(-90 '+(left-28)+' '+(top+plotH/2)+')">Z موازی طول L</text>');
     shapes.push('<text x="120" y="650" font-size="11" fill="#555">خطوط آبی: شبکه مستقیم | خط‌چین نارنجی: تصویر افقی میلگرد انتظار/خم‌دار</text>');
     shapes.push('<text x="120" y="672" font-size="10" fill="#777">نمای پلان؛ تراز قائم، خم اجرایی، طول برش، مهاری و وصله در این تصویر نمایش داده نمی‌شوند.</text>');
-    drawing.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" role="img" aria-label="نقشه پلان جانمایی میلگردهای فونداسیون" style="width:100%;height:auto;max-width:900px">'+shapes.join("")+'</svg>';
+    const planSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" role="img" aria-label="نقشه پلان جانمایی میلگردهای فونداسیون" style="width:100%;height:auto;max-width:900px">'+shapes.join("")+'</svg>';
+    let sectionSvg="";
+    const sectionReady=vl.status==="geometric_fit"||vl.status==="does_not_fit";
+    if(sectionReady){
+     const sectionShapes=[];
+     const secLeft=150,secTop=42,secWidth=600,secHeight=180;
+     const thicknessMm=vl.thicknessMm;
+     const secScale=secHeight/thicknessMm;
+     const yFromBottom=y=>secTop+secHeight-y*secScale;
+     const bottomY=yFromBottom(vl.bottomCenterFromBottomMm);
+     const topY=yFromBottom(vl.topCenterFromBottomMm);
+     sectionShapes.push('<rect x="'+secLeft+'" y="'+secTop+'" width="'+secWidth+'" height="'+secHeight+'" fill="#f7f9fa" stroke="#172b3a" stroke-width="2"/>');
+     sectionShapes.push('<line x1="'+(secLeft+24)+'" y1="'+bottomY+'" x2="'+(secLeft+secWidth-24)+'" y2="'+bottomY+'" stroke="#176b87" stroke-width="5"/>');
+     sectionShapes.push('<line x1="'+(secLeft+24)+'" y1="'+topY+'" x2="'+(secLeft+secWidth-24)+'" y2="'+topY+'" stroke="#b56a20" stroke-width="5"/>');
+     sectionShapes.push('<text x="450" y="24" text-anchor="middle" font-size="17" font-weight="bold" fill="#172b3a">نمای شماتیک مقطع قائم شبکه‌ها</text>');
+     sectionShapes.push('<text x="450" y="246" text-anchor="middle" font-size="12" fill="#334">ضخامت '+esc(fmt(thicknessMm))+' mm | زیرین: '+esc(vl.bottomAxis)+' | بالایی: '+esc(vl.topAxis)+'</text>');
+     sectionShapes.push('<text x="165" y="'+(bottomY-9)+'" font-size="12" fill="#176b87">محور '+esc(vl.bottomAxis)+' : '+esc(fmt(vl.bottomCenterFromBottomMm))+' mm از کف</text>');
+     sectionShapes.push('<text x="165" y="'+(topY-9)+'" font-size="12" fill="#8a4c12">محور '+esc(vl.topAxis)+' : '+esc(fmt(vl.topCenterFromBottomMm))+' mm از کف</text>');
+     sectionShapes.push('<text x="450" y="270" text-anchor="middle" font-size="11" fill="'+(vl.status==="geometric_fit"?"#276749":"#a33")+'">'+esc(vl.message)+'</text>');
+     sectionSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 290" role="img" aria-label="نمای شماتیک مقطع قائم شبکه‌های آرماتور" style="width:100%;height:auto;max-width:900px">'+sectionShapes.join("")+'</svg>';
+    }else{
+     sectionSvg='<p class="hint">نمای مقطع قائم تولید نشد؛ برای تعیین تراز واقعی، راستای لایه زیرین، فاصله آزاد قائم و پوشش رویی باید کامل و معتبر باشند.</p>';
+    }
+    const scheduleRows=[];
+    barSchedule.forEach(b=>scheduleRows.push({mark:b.mark,role:b.role+" "+b.axis,dia:b.dia,quantity:1,geometry:b.geometryLengthMm,cut:null,weight:null}));
+    let scheduleBentIndex=0;
+    (pc.geometrySummaries||[]).filter(g=>g.type==="starter_bar"||g.type==="rebar").forEach(g=>{
+     scheduleBentIndex++;
+     const qty=g.quantity,dia=g.diameterMm,cut=Number.isFinite(g.shopCutLengthMm)&&g.shopCutLengthMm>0?g.shopCutLengthMm:null;
+     const weight=Number.isInteger(qty)&&qty>0&&Number.isFinite(dia)&&dia>0&&cut!==null?qty*(cut/1000)*(dia*dia/162):null;
+     scheduleRows.push({mark:g.barMark||("FW-"+String(scheduleBentIndex).padStart(3,"0")),role:"انتظار/خم‌دار",dia:Number.isFinite(dia)?dia:null,quantity:Number.isInteger(qty)&&qty>0?qty:null,geometry:g.pathLengthMm,cut,weight});
+    });
+    const tableRows=scheduleRows.map(r=>'<tr><td>'+esc(r.mark)+'</td><td>'+esc(r.role)+'</td><td>'+(Number.isFinite(r.dia)?esc(fmt(r.dia)):"نامشخص")+'</td><td>'+(Number.isInteger(r.quantity)?esc(r.quantity):"نامشخص")+'</td><td>'+esc(fmt(r.geometry))+'</td><td>'+(Number.isFinite(r.cut)?esc(fmt(r.cut)):"ثبت نشده")+'</td><td>'+(Number.isFinite(r.weight)?esc(fmt(r.weight)):"محاسبه نشده")+'</td></tr>').join("");
+    const scheduleHtml='<section class="foundation-bar-schedule"><h3>لیستوفر مقدماتی میلگردها</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th>شناسه</th><th>نقش / راستا</th><th>قطر (mm)</th><th>تعداد</th><th>طول هندسی هر شاخه (mm)</th><th>طول برش ثبت‌شده (mm)</th><th>وزن نظری کل (kg)</th></tr></thead><tbody>'+tableRows+'</tbody></table></div><p>طول هندسی مسیر، طول برش کارگاهی نیست. برای شبکه مستقیم و مسیر خم‌دار فاقد طول برش صریح، وزن لیستوفر محاسبه نشده است. وزن فقط با تعداد، قطر اسمی و طول برش معتبر ثبت‌شده محاسبه می‌شود.</p></section>';
+    drawing.innerHTML=planSvg+'<h3>مقطع قائم و وضعیت تراز شبکه‌ها</h3>'+sectionSvg+scheduleHtml;
     drawing.dataset.ready="true";
     if(printRebarBtn)printRebarBtn.disabled=false;
    }
