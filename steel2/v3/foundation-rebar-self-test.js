@@ -110,6 +110,13 @@
   assert(aboveLayer.status==="clear","obstacle outside both reinforcement layer elevations should not conflict in 3D");
   const topLayer=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...obstacle3D,yMin:115,yMax:135}]}).planObstacleCheck;
   assert(topLayer.status==="conflict"&&topLayer.conflicts.some(x=>x.dimension==="3D"&&Math.abs(x.barElevationMm-124)<1e-9),"3D obstacle must be checked against the top reinforcement layer elevation");
+  const cylindricalBolt={name:"بولت استوانه‌ای",type:"anchor_bolt",shape:"cylinder",centerX:0,centerZ:-817,radiusMm:5,yMin:70,yMax:90};
+  const cylinderHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[cylindricalBolt]}).planObstacleCheck;
+  assert(cylinderHit.status==="conflict"&&cylinderHit.conflicts.some(x=>x.shape==="cylinder"),"cylindrical bolt must conflict with a crossing reinforcement bar");
+  const cylinderMiss=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...cylindricalBolt,centerZ:-790}]}).planObstacleCheck;
+  assert(cylinderMiss.status==="clear","cylinder must use radial distance, not its enclosing rectangle");
+  const cylinderWrongElevation=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...cylindricalBolt,yMin:250,yMax:280}]}).planObstacleCheck;
+  assert(cylinderWrongElevation.status==="clear","cylinder outside reinforcement elevation must not report a 3D conflict");
   const missingVertical=root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[obstacle3D]}).planObstacleCheck;
   assert(missingVertical.status==="incomplete_3d","3D obstacle without vertical layer elevations must be marked incomplete");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{name:"تراز ناقص",xMin:-10,xMax:10,zMin:-820,zMax:-815,yMin:0}]}),"هر دو تراز yMin و yMax");
@@ -117,7 +124,7 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:90,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:93,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
