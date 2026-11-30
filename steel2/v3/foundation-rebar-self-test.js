@@ -157,6 +157,11 @@
   assert(arcMetrics.collisionPointCount>3&&arcMetrics.arcSummaries[0].collisionDivisions>=2,"arc must be tessellated for obstacle collision checking");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...quarterArc,arcTriples:[{startIndex:0,sagittaMm:0}]}]}),"تعریف قوس شماره");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...quarterArc,points:[...quarterArc.points,{x:-100,y:0,z:-817}],arcTriples:[{startIndex:0},{startIndex:1}]}]}),"نقاط مشترک یا هم‌پوشان");
+  const arcAtBottom={...quarterArc,name:"قوس انتظار در تراز شبکه پایین",type:"starter_bar",points:quarterArc.points.map(p=>({...p,y:83}))};
+  const arc3DHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[arcAtBottom]}).planObstacleCheck;
+  assert(arc3DHit.status==="conflict"&&arc3DHit.conflicts.some(x=>x.shape==="polyline"&&x.dimension==="3D"),"curved starter bar must be checked against the lower reinforcement layer in 3D");
+  const arcPlanOnly=root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[arcAtBottom]}).planObstacleCheck;
+  assert(arcPlanOnly.status==="conflict"&&arcPlanOnly.conflicts.some(x=>x.shape==="polyline"&&x.dimension==="2D-only"),"curved starter bar must remain detectable in plan-only screening when layer elevations are missing");
   const bentStarterHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[bentStarter]}).planObstacleCheck;
   assert(bentStarterHit.status==="conflict"&&bentStarterHit.conflicts.some(x=>x.obstacleType==="starter_bar"&&x.shape==="polyline"),"bent starter bar vertical leg must collide with the lower reinforcement layer");
   const hookAtLayer={...bentStarter,points:[{x:-50,y:83,z:-817},{x:0,y:83,z:-817},{x:50,y:83,z:-817}]};
@@ -175,7 +180,7 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مستطیل مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:116,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:118,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
