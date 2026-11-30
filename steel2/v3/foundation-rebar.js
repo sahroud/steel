@@ -220,8 +220,11 @@
   const intersects=(bar,o,planOnlyMode)=>{
    if(o.shape==="polyline"){
     const pts=o.source._collisionPoints||o.source.points;
+    // Arc paths are tessellated into chords; include the maximum sagitta in
+    // the collision envelope so approximation cannot hide a near collision.
+    const arcApproximationTolerance=(o.pathMetrics?.arcSummaries||[]).reduce((m,a)=>Math.max(m,a.sagittaMm||0),0);
     if(planOnlyMode){
-     const r=o.source.radiusMm+bar.dia/2+o.gap;
+     const r=o.source.radiusMm+bar.dia/2+o.gap+arcApproximationTolerance;
      for(let j=0;j<pts.length-1;j++){
       const a=pts[j],b=pts[j+1];
       if(bar.axis==="X"){
@@ -236,7 +239,7 @@
     }
     const p=bar.axis==="X"?[bar.start,bar.y,bar.fixed]:[bar.fixed,bar.y,bar.start];
     const q=bar.axis==="X"?[bar.end,bar.y,bar.fixed]:[bar.fixed,bar.y,bar.end];
-    const limit=o.source.radiusMm+bar.dia/2+o.gap;
+    const limit=o.source.radiusMm+bar.dia/2+o.gap+arcApproximationTolerance;
     for(let j=0;j<pts.length-1;j++){
      const a=pts[j],b=pts[j+1];
      if(segmentDistance3D(p,q,[a.x,a.y,a.z],[b.x,b.y,b.z])<=limit)return true;
