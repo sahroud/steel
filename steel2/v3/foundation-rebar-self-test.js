@@ -157,7 +157,7 @@
   assert(arcMetrics.collisionPointCount>3&&arcMetrics.arcSummaries[0].collisionDivisions>=2,"arc must be tessellated for obstacle collision checking");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...quarterArc,arcTriples:[{startIndex:0,sagittaMm:0}]}]}),"تعریف قوس شماره");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[{...quarterArc,points:[...quarterArc.points,{x:-100,y:0,z:-817}],arcTriples:[{startIndex:0},{startIndex:1}]}]}),"نقاط مشترک یا هم‌پوشان");
-  const arcAtBottom={...quarterArc,name:"قوس انتظار در تراز شبکه پایین",type:"starter_bar",points:quarterArc.points.map(p=>({...p,y:p.y+83,z:0}))};
+  const arcAtBottom={...quarterArc,name:"قوس انتظار در تراز شبکه پایین",type:"starter_bar",points:quarterArc.points.map(p=>({...p,y:p.y+83,z:p.y}))};
   const arc3DHit=root.SahroudSteelFoundationRebar.calculate({...verticalInput,planObstacles:[arcAtBottom]}).planObstacleCheck;
   assert(arc3DHit.status==="conflict"&&arc3DHit.conflicts.some(x=>x.shape==="polyline"&&x.dimension==="3D"),"curved starter bar must be checked against the lower reinforcement layer in 3D");
   const arcPlanOnly=root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[arcAtBottom]}).planObstacleCheck;
