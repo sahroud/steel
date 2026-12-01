@@ -23,7 +23,7 @@
   return {As,c,a,epsT,epsY,phi,Mn,phiMn:phi*Mn,fs:Math.min(ES*epsT,fy),beta1:beta,alpha1:alpha};
  }
  function design(input){
-  const {Mu,d,h,fc,fy}=input||{};
+  const {Mu,d,h,fc,fy,AsMinOverride}=input||{};
   if(!positive(Mu))throw Error("لنگر خمشی ضریب‌دار هر نوار باید مثبت و محدود باشد.");
   if(!positive(d)||d>1500)throw Error("عمق مؤثر باید مثبت و حداکثر 1500 میلی‌متر باشد.");
   if(!positive(h)||h<d||h>2000)throw Error("ضخامت کل پی باید مثبت، حداقل برابر عمق مؤثر و حداکثر 2000 میلی‌متر باشد.");
@@ -34,10 +34,10 @@
   if(high.phiMn+1e-9<Mu)throw Error("ظرفیت خمشی با دامنه جستجوی عددی این ابزار به لنگر موردنیاز نمی‌رسد؛ ابعاد، مصالح و مدل را بازبینی کنید.");
   for(let i=0;i<100;i++){const mid=(lo+hi)/2,s=section(mid,d,fc,fy);if(s.phiMn>=Mu)hi=mid;else lo=mid;}
   const strength=section(hi,d,fc,fy);
-  const AsMin=0.0018*B*h;
+  const AsMin=Math.max(0.0018*B*h,positive(AsMinOverride)?AsMinOverride:0);
   const governingAs=Math.max(strength.As,AsMin);
   const governing=section(governingAs,d,fc,fy);
-  return {...strength,AsStrength:strength.As,AsMin,As:governingAs,governingPhiMn:governing.phiMn,governingPhi:governing.phi,governingEpsT:governing.epsT,minimumControls:AsMin>=strength.As,minimumSteelStatus:"baseline_0018Ag_pending_two_way_punching_check",Mu,b:B,h,fc,fy,stressBlock:"ABA 120-1 (1400), 8-2-2-6",phiRule:"ABA 120-1 (1400), Table 7-2 and 7-4-2",status:governing.phiMn+1e-6>=Mu?"strength_pass":"fail",scope:"بزرگترِ فولاد مقاومت خمشی و حداقل پایه 0.0018Ag؛ برای پی دوطرفه، کنترل آستانه تنش پانچ و در صورت لزوم رابطه 3-10 آبا هنوز انجام نشده است. فاصله، مهاری، وصله و بهره‌برداری نیز کنترل نشده‌اند."};
+  return {...strength,AsStrength:strength.As,AsMin,As:governingAs,governingPhiMn:governing.phiMn,governingPhi:governing.phi,governingEpsT:governing.epsT,minimumControls:AsMin>=strength.As,minimumSteelStatus:positive(AsMinOverride)&&AsMinOverride>0.0018*B*h?"relation_3_10_included":"baseline_0018Ag_pending_behavior_specific_minimum",Mu,b:B,h,fc,fy,stressBlock:"ABA 120-1 (1400), 8-2-2-6",phiRule:"ABA 120-1 (1400), Table 7-2 and 7-4-2",status:governing.phiMn+1e-6>=Mu?"strength_pass":"fail",scope:"بزرگترِ فولاد مقاومت خمشی و حداقل پایه 0.0018Ag؛ برای پی دوطرفه، کنترل آستانه تنش پانچ و در صورت لزوم رابطه 3-10 آبا هنوز انجام نشده است. فاصله، مهاری، وصله و بهره‌برداری نیز کنترل نشده‌اند."};
  }
  root.SahroudSteelFoundationFlexure={design,section,beta1,alpha1};
 })(typeof window!=="undefined"?window:globalThis);
