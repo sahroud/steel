@@ -92,27 +92,52 @@
   el("rect",{x,y,width:w,height:h,rx:2,fill:"#e8edf0",stroke:"#405d6c","stroke-width":3});
   const inset=n.c+n.ds/2,ix=x+inset*scale,iy=y+inset*scale,iw=w-2*inset*scale,ih=h-2*inset*scale;
   if(iw<=0||ih<=0){svg.replaceChildren();return;}
-  const radius=Math.min(10,iw/8,ih/8);
-  // Open stirrup: three 90-degree corners; two inward hooks overlap near the top.
-  const p=[
-   [ix+radius,iy],[ix+iw-radius,iy],[ix+iw,iy+radius],
-   [ix+iw,iy+ih-radius],[ix+iw-radius,iy+ih],
-   [ix+radius,iy+ih],[ix,iy+ih-radius],[ix,iy+radius],
-   [ix+radius,iy]
+  const readOptional=(id,fallback)=>{const v=read(id);return Number.isFinite(v)&&v>0?v:fallback;};
+  const bendRadiusMm=readOptional("gradeBeamStirrupBendRadius",20);
+  const hookAngleDeg=readOptional("gradeBeamStirrupHookAngle",125);
+  const hookExtensionMm=readOptional("gradeBeamStirrupHookExtension",120);
+  const radius=bendRadiusMm*scale;
+  const hx=iw/2,yb=n.c+n.ds/2,yt=n.h-yb;
+  if(!(hookAngleDeg>90&&hookAngleDeg<180&&hookExtensionMm>0&&bendRadiusMm>0&&bendRadiusMm<Math.min((n.b-2*n.c-n.ds)/2,(yt-yb)/2))){
+   svg.replaceChildren();text(320,210,"شعاع یا زاویه قلاب برای ترسیم معتبر نیست","middle","#b23b32",15);return;
+  }
+  const rad=Math.PI/180,polar=(cx,cy,a)=>[cx+bendRadiusMm*Math.cos(a*rad),cy+bendRadiusMm*Math.sin(a*rad)];
+  const h1c=[-hx+6*bendRadiusMm,yb+bendRadiusMm];
+  const h1s=polar(h1c[0],h1c[1],270-hookAngleDeg);
+  const h1e=polar(h1c[0],h1c[1],270);
+  const h1t=[h1s[0]-Math.cos((360-hookAngleDeg)*rad)*hookExtensionMm,h1s[1]-Math.sin((360-hookAngleDeg)*rad)*hookExtensionMm];
+  const h2c=[-hx+bendRadiusMm,yb+6*bendRadiusMm];
+  const h2s=[-hx,yb+6*bendRadiusMm];
+  const h2e=polar(h2c[0],h2c[1],180+hookAngleDeg);
+  const h2t=[h2e[0]+Math.cos((270+hookAngleDeg)*rad)*hookExtensionMm,h2e[1]+Math.sin((270+hookAngleDeg)*rad)*hookExtensionMm];
+  const pts=[
+   h1t,h1s,polar(h1c[0],h1c[1],270-hookAngleDeg/2),h1e,
+   [hx-bendRadiusMm,yb],[hx-bendRadiusMm+bendRadiusMm/Math.SQRT2,yb+bendRadiusMm-bendRadiusMm/Math.SQRT2],[hx,yb+bendRadiusMm],
+   [hx,yt-bendRadiusMm],[hx-bendRadiusMm+bendRadiusMm/Math.SQRT2,yt-bendRadiusMm+bendRadiusMm/Math.SQRT2],[hx-bendRadiusMm,yt],
+   [-hx+bendRadiusMm,yt],[-hx+bendRadiusMm-bendRadiusMm/Math.SQRT2,yt-bendRadiusMm+bendRadiusMm/Math.SQRT2],[-hx,yt-bendRadiusMm],
+   h2s,polar(h2c[0],h2c[1],180+hookAngleDeg/2),h2e,h2t
   ];
-  const d="M "+p.map(q=>q.join(" ")).join(" L ")+" M "+(ix+radius)+" "+iy+" L "+(ix+iw*0.43)+" "+(iy+radius*2.2)+" M "+(ix+iw-radius)+" "+iy+" L "+(ix+iw*0.57)+" "+(iy+radius*2.2);
-  el("path",{d,fill:"none",stroke:"#147a55","stroke-width":Math.max(3,n.ds*scale),"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":"none"});
-  const usableW=iw-2*radius, topY=iy+radius+Math.max(3,n.dt*scale/2),bottomY=iy+ih-radius-Math.max(3,n.db*scale/2);
+  const mapPoint=p=>[ix+(p[0]+hx)*scale,iy+ih-(p[1]-yb)*scale];
+  const P=pts.map(mapPoint);
+  const arc=(end)=>" A "+radius+" "+radius+" 0 0 1 "+end[0]+" "+end[1];
+  const d="M "+P[0].join(" ")+" L "+P[1].join(" ")+arc(P[3])+
+   " L "+P[4].join(" ")+arc(P[6])+" L "+P[7].join(" ")+arc(P[9])+
+   " L "+P[10].join(" ")+arc(P[12])+" L "+P[13].join(" ")+arc(P[15])+" L "+P[16].join(" ");
+  el("path",{d,fill:"none",stroke:"#147a55","stroke-width":Math.max(3,n.ds*scale),"stroke-linecap":"round","stroke-linejoin":"round"});
+  el("circle",{cx:P[0][0],cy:P[0][1],r:3.5,fill:"#d18b25"});
+  el("circle",{cx:P[16][0],cy:P[16][1],r:3.5,fill:"#d18b25"});
+  const topY=y+(n.c+n.ds+n.dt/2)*scale,bottomY=y+h-(n.c+n.ds+n.db/2)*scale;
   const drawBars=(count,yy,diam,color)=>{
-   const r=Math.max(3,diam*scale/2),start=ix+radius+r+2,end=ix+iw-radius-r-2;
-   for(let i=0;i<count;i++){const xx=count===1?(start+end)/2:start+(end-start)*i/(count-1);el("circle",{cx:xx,cy:yy,r,fill:color,stroke:color==="#c34b3f"?"#8d3029":"#174d79","stroke-width":1});}
+   const r=Math.max(3,diam*scale/2),span=(n.b-2*(n.c+n.ds)-diam)*scale;
+   const start=320-span/2;
+   for(let i=0;i<count;i++){const xx=count===1?320:start+span*i/(count-1);el("circle",{cx:xx,cy:yy,r,fill:color,stroke:color==="#c34b3f"?"#8d3029":"#174d79","stroke-width":1});}
   };
   drawBars(n.nt,topY,n.dt,"#c34b3f");drawBars(n.nb,bottomY,n.db,"#236eaa");
   text(320,25,"مقطع شماتیک شناژ و آرایش میلگردها","middle","#294b5c",17);
   text(x+w+22,topY+5,"بالا: "+n.nt+"Ø"+n.dt,"start","#c34b3f",14);
   text(x+w+22,bottomY+5,"پایین: "+n.nb+"Ø"+n.db,"start","#236eaa",14);
   text(320,y+h+35,"عرض "+(n.b/1000).toFixed(2)+" m  ×  ارتفاع "+(n.h/1000).toFixed(2)+" m","middle","#526b77",14);
-  text(320,415,"خاموت بازِ شماتیک: سه گوشه ۹۰° و دو قلاب رو به داخل؛ شکل اجرایی تابع جزئیات تأییدشده است","middle","#718590",11);
+  text(320,415,"خاموت پیوسته: ۳ خم گوشه ۹۰° + ۲ قلاب داخلی "+hookAngleDeg+"° | شعاع محور "+bendRadiusMm+" mm | دنباله "+hookExtensionMm+" mm","middle","#718590",11);
  }
  ["gradeBeamWidth","gradeBeamHeight","gradeBeamCover","gradeBeamStirrupDia","gradeBeamTopBars","gradeBeamTopBarDia","gradeBeamBottomBars","gradeBeamBottomBarDia"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawGradeBeamSection));
  drawGradeBeamSection();
