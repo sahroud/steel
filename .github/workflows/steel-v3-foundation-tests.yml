@@ -71,5 +71,5 @@ jobs:
                   subprocess.run(["node", "--check", str(target)], check=True)
           print(f"Syntax checked {len(parser.items)} inline script block(s)")
           PY
-      - name: Run 116 deterministic geometry checks
+      - name: Run 118 deterministic geometry checks
         run: node --test steel2/v3/node-foundation-rebar.test.cjs
