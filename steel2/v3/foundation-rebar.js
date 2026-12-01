@@ -283,7 +283,7 @@
     normalized.forEach((o,oi)=>{
      if(o.is3D&&!verticalReady){
       planOnly++;checked2D++;
-      if(intersects({...bar,y:0},{...o,is3D:false},true))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||"نامشخص",barCoordinateMm:fixed,clearanceMm:o.gap,dimension:"2D-only",note:"تراز لایه میلگرد مشخص نیست؛ فقط پلان بررسی شد."});
+      if(intersects({...bar,y:0},{...o,is3D:false},true))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||"نامشخص",barCoordinateMm:fixed,clearanceMm:o.gap,dimension:"2D-only",shape:o.shape,note:"تراز لایه میلگرد مشخص نیست؛ فقط پلان بررسی شد."});
      }else{
       checked++;if(o.is3D)checked3D++;else checked2D++;
       if(intersects(bar,o,false))conflicts.push({axis:bar.axis,barIndex:index+1,obstacle:o.source.name||("مانع "+(oi+1)),obstacleType:o.source.type||o.shape,barCoordinateMm:fixed,barElevationMm:barY,clearanceMm:o.gap,dimension:o.is3D?"3D":"2D",shape:o.shape,pathLengthMm:o.pathMetrics?.pathLengthMm,straightDistanceMm:o.pathMetrics?.straightDistanceMm});
