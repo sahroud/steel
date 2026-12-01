@@ -24,7 +24,6 @@
    const centreSpan=2*(b/2-c-s/2-edgeInset);
    if(centreSpan<0)throw new Error("با شعاع خم گوشه و قطر میلگرد، فضای کافی برای جانمایی ردیف "+name+" باقی نمی‌ماند.");
    const spacing=count>1?centreSpan/(count-1):null;
-   if(spacing!==null&&spacing-dia+1e-9<clear)throw new Error("فاصله آزاد میلگردهای ردیف "+name+" با رعایت شعاع خم گوشه کمتر از مقدار ورودی می‌شود.");
    const clearActual=spacing===null?null:spacing-dia;
    const positions=Array.from({length:count},(_,i)=>({
     mark:name+"-"+(i+1),x:count===1?0:-centreSpan/2+i*spacing,y
