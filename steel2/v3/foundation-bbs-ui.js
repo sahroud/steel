@@ -276,7 +276,7 @@
   }
 
 
-  // Generate closed, rounded 3D stirrup loops only from explicit route and spacing inputs.
+  // Generate open 3D grade-beam stirrups with three 90-degree corners and inward hooks.
   if (routePanel && !document.getElementById("gradeBeamStirrupsToBbs")) {
     const field = (id, labelText, placeholder) => {
       const label=document.createElement("label");
@@ -287,10 +287,12 @@
     };
     const maxSpacing=field("gradeBeamStirrupMaxSpacing","حداکثر فاصله خاموت‌ها (mm) — ورودی صریح","مثلاً مطابق نقشه محاسباتی");
     const endOffset=field("gradeBeamStirrupEndOffset","فاصله محور اولین/آخرین خاموت از انتهای شناژ (mm)","مقدار واقعی از جزئیات");
-    const bendRadius=field("gradeBeamStirrupBendRadius","شعاع محور خم خاموت (mm)","شعاع تأییدشده جزئیات");
+    const bendRadius=field("gradeBeamStirrupBendRadius","شعاع مشترک محور خم گوشه و قلاب (mm)","شعاع تأییدشده جزئیات");
+    const hookAngle=field("gradeBeamStirrupHookAngle","زاویه چرخش هر قلاب (درجه) — پیش‌فرض ۱۲۵","125");hookAngle.value="125";
+    const hookExtension=field("gradeBeamStirrupHookExtension","طول مستقیم هر قلاب (mm) — پیش‌فرض ۱۲۰","120");hookExtension.value="120";
     const addStirrups=document.createElement("button");
     addStirrups.type="button";addStirrups.id="gradeBeamStirrupsToBbs";
-    addStirrups.className="secondary";addStirrups.textContent="تولید خاموت‌های سه‌بعدی و افزودن به BBS";
+    addStirrups.className="secondary";addStirrups.textContent="تولید خاموت سه‌بعدی قلاب‌دار و افزودن به BBS";
     const stirrupStatus=document.createElement("pre");
     stirrupStatus.id="gradeBeamStirrupsToBbsResult";stirrupStatus.className="readiness";
     stirrupStatus.style.whiteSpace="pre-wrap";stirrupStatus.setAttribute("aria-live","polite");
@@ -320,7 +322,8 @@
         const built=window.SahroudSteelGradeBeamStirrups.calculate({
           paths:checkedRoutes.paths,section:{widthMm,heightMm},sectionInput,bottomElevationM,
           maxSpacingMm:Number(maxSpacing.value),endOffsetMm:Number(endOffset.value),
-          bendRadiusMm:Number(bendRadius.value)
+          bendRadiusMm:Number(bendRadius.value),
+          hookAngleDeg:Number(hookAngle.value),hookExtensionMm:Number(hookExtension.value)
         });
         let existing={bars:[]};
         if(input.value.trim())existing=JSON.parse(input.value);
@@ -335,7 +338,7 @@
         input.value=JSON.stringify(payload,null,2);
         input.dispatchEvent(new Event("input",{bubbles:true}));
         const detail=built.routes.map(x=>x.id+": "+x.stirrupCount+" عدد، فاصله واقعی "+fmt(x.actualSpacingMm)+" mm").join("؛ ");
-        stirrupStatus.textContent="خاموت‌های هندسی افزوده شدند: "+built.totalStirrups+" عدد. "+detail+". "+built.warning;
+        stirrupStatus.textContent=خاموت‌های هندسی افزوده شدند: "+built.totalStirrups+" عدد. "+detail+". "+built.warning;
         result.textContent="خاموت‌های شناژ به پیش‌نویس BBS افزوده شدند؛ برای ساخت جدول نهایی محاسبه BBS را اجرا کنید.";
       }catch(error){
         stirrupStatus.textContent="تولید خاموت انجام نشد: "+(error&&error.message?error.message:String(error));
