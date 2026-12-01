@@ -48,9 +48,9 @@
    return Math.hypot(p[0]-a[0]-u*dx,p[1]-a[1]-u*dy);
   }
   function pointArcDistance(p,a,m,c){
-   const def=circumcircle(a,m,c),start=angleAt(a,[def.x,def.y]),mid=angleAt(m,[def.x,def.y]),end=angleAt(c,[def.x,def.y]);
+   const def=circumcircle(a,m,c),start=angleAt(a,def),mid=angleAt(m,def),end=angleAt(c,def);
    const mod=x=>(x+2*Math.PI)%(2*Math.PI);
-   const sweep=mod(end-start),midSweep=mod(mid-start),candidate=mod(angleAt(p,[def.x,def.y])-start);
+   const sweep=mod(end-start),midSweep=mod(mid-start),candidate=mod(angleAt(p,def)-start);
    if(midSweep<=sweep+1e-8&&candidate<=sweep+1e-8)
     return Math.abs(Math.hypot(p[0]-def.x,p[1]-def.y)-def.radius);
    return Math.min(Math.hypot(p[0]-a[0],p[1]-a[1]),Math.hypot(p[0]-c[0],p[1]-c[1]));
