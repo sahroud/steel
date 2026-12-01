@@ -34,4 +34,9 @@ jobs:
             steel2/tests/foundation-uls-reaction-batch.test.js \
             steel2/tests/foundation-uls-action-mapping.test.js \
             steel2/tests/foundation-design-input.test.js \
-            steel2/tests/foundation-uls-to-design.integration.test.js \\\n            steel2/tests/foundation-action-mapping-ui.test.js \\\n            steel2/tests/foundation-sizing-ui.test.js \\\n            steel2/tests/foundation-design-input-ui.test.js \\\n            steel2/tests/foundation-uls-action-mapping-ui.test.js \\\n            steel2/tests/foundation-reaction-batch-ui.test.js
+            steel2/tests/foundation-uls-to-design.integration.test.js \
+            steel2/tests/foundation-action-mapping-ui.test.js \
+            steel2/tests/foundation-sizing-ui.test.js \
+            steel2/tests/foundation-design-input-ui.test.js \
+            steel2/tests/foundation-uls-action-mapping-ui.test.js \
+            steel2/tests/foundation-reaction-batch-ui.test.js
