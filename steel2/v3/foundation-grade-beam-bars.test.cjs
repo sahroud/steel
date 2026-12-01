@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test");
 const assert=require("node:assert/strict");
-global.SahroudSteelGradeBeamSection=require("./foundation-tie-beam-section.js");
+require("./foundation-tie-beam-section.js");
 const {calculate}=require("./foundation-grade-beam-bars.js");
 const sectionInput={widthMm:500,heightMm:600,coverMm:40,stirrupDiaMm:10,clearSpacingMm:25,topCount:3,topDiaMm:14,bottomCount:3,bottomDiaMm:14};
 const path={id:"GB01",description:"straight",supportNodeIds:["A","B"],points:[{x:0,y:0,z:0},{x:0,y:0,z:6}]};
