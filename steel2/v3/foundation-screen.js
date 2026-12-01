@@ -305,16 +305,16 @@
    let totalWeight=0,totalLength=0;
    const materialRows=[];
    result.axes.forEach(a=>{
-    const isShortRectAxis=a.name==="X"&&result.shortDirectionLayout;
+    const isShortRectAxis=!!result.shortDirectionLayout&&a.name===result.shortDirectionLayout.axis;
     const layout=isShortRectAxis?result.shortDirectionLayout:null;
     const length=isShortRectAxis?layout.totalM:a.totalM;
     const weight=isShortRectAxis?layout.weight:a.weight;
     totalLength+=length;totalWeight+=weight;
     if(isShortRectAxis){
-     lines.push("راستای کوتاه X: As ورودی="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" | آرایش سه‌نوار؛ از جدول یکنواخت این راستا استفاده نشده است.");
+     lines.push("راستای کوتاه "+a.name+": As ورودی="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" | آرایش سه‌نوار؛ از جدول یکنواخت این راستا استفاده نشده است.");
      layout.regions.forEach(r=>lines.push(r.name+": "+r.count+" شاخه | بازه مختصات عرضی "+fmt(r.from)+" تا "+fmt(r.to)+" mm | فاصله محور="+(Number.isFinite(r.actualSpacing)?fmt(r.actualSpacing)+" mm":"برای یک میلگرد تعریف ندارد")+" | فاصله آزاد="+(Number.isFinite(r.clearSpacing)?fmt(r.clearSpacing)+" mm":"برای یک میلگرد موضوعیت ندارد")+" | As تأمین‌شده="+fmt(r.provided)+" mm²/m | طول برش="+fmt(r.cutLength/1000)+" m"));
-     lines.push("جمع راستای کوتاه X: "+layout.totalBars+" شاخه | طول کل="+fmt(layout.totalM)+" m | وزن="+fmt(layout.weight)+" kg.");
-     materialRows.push({role:"شبکه اصلی X (سه‌نوار)",dia:a.dia,count:layout.totalBars,geometryLength:layout.totalM,cutLength:null,length:layout.totalM,weight:layout.weight});
+     lines.push("جمع راستای کوتاه "+a.name+": "+layout.totalBars+" شاخه | طول کل="+fmt(layout.totalM)+" m | وزن="+fmt(layout.weight)+" kg.");
+     materialRows.push({role:"شبکه اصلی "+a.name+" (سه‌نوار)",dia:a.dia,count:layout.totalBars,geometryLength:layout.totalM,cutLength:null,length:layout.totalM,weight:layout.weight});
      lines.push("موازنه فولاد سه ناحیه: As کل موردنیاز="+fmt(layout.requiredSteelTotal)+" mm² در هر متر طول پی | As کل تأمین‌شده="+fmt(layout.providedSteelTotal)+" mm² | نسبت تأمین="+fmt(layout.steelSupplyRatio*100)+"%.");
     }else{
      lines.push("راستای "+a.name+": As,req="+fmt(a.req)+" mm²/m | ϕ"+fmt(a.dia)+" | فاصله حداکثر درخواستی="+fmt(a.spacing)+" mm | فاصله محور واقعی="+fmt(a.actualSpacing)+" mm | فاصله آزاد هندسی="+fmt(a.clearSpacing)+" mm | As,prov="+fmt(a.provided)+" mm²/m | نسبت تأمین="+fmt(a.ratio*100)+"%");
@@ -324,13 +324,15 @@
     }
    });
 
-   const xDia=result.axes.find(a=>a.name==="X").dia;
-   const xRegions=result.shortDirectionLayout?result.shortDirectionLayout.regions.filter(r=>r.count>1):[];
-   const minClearX=result.shortDirectionLayout
-    ?(xRegions.length?Math.min(...xRegions.map(r=>r.actualSpacing-xDia)):null)
-    :result.axes.find(a=>a.name==="X").actualSpacing-xDia;
-   const zAxis=result.axes.find(a=>a.name==="Z");
-   const minClearZ=zAxis.actualSpacing-zAxis.dia;
+   const xAxis=result.axes.find(a=>a.name==="X"),zAxis=result.axes.find(a=>a.name==="Z");
+   const minClearFor=(axisName,a)=>{
+    if(result.shortDirectionLayout&&result.shortDirectionLayout.axis===axisName){
+     const regions=result.shortDirectionLayout.regions.filter(r=>r.count>1);
+     return regions.length?Math.min(...regions.map(r=>r.actualSpacing-a.dia)):null;
+    }
+    return a.actualSpacing-a.dia;
+   };
+   const minClearX=minClearFor("X",xAxis),minClearZ=minClearFor("Z",zAxis);
    lines.push("فاصله آزاد محاسباتی بین میلگردهای موازی: راستای X "+(minClearX===null?"در نوارهای تک‌میلگرد فاصله بین میلگردها تعریف ندارد": "حداقل "+fmt(minClearX)+" mm")+"؛ راستای Z "+fmt(minClearZ)+" mm. مقدار هندسی از فاصله محورهای واقعی منهای قطر میلگرد محاسبه شده؛ کنترل حداقل مجاز آیین‌نامه‌ای هنوز انجام نشده است.");
    if((minClearX!==null&&minClearX<=0)||minClearZ<=0)lines.push("هشدار هندسی: در یکی از راستاها فاصله آزاد صفر یا منفی است؛ آرایش با قطر/فاصله انتخابی قابل قبول هندسی نیست.");
    const vl=result.verticalLayerCheck;
@@ -358,10 +360,12 @@
      barSchedule.push({mark,role:"شبکه اصلی",axis:axisName,fixed,from,to,y:barY(axisName,dia),dia,geometryLengthMm:barLength,shopCutLengthMm:null});
     };
     result.axes.forEach(a=>{
-     if(a.name==="X"&&result.shortDirectionLayout){
+     if(result.shortDirectionLayout&&a.name===result.shortDirectionLayout.axis){
       let n=0;
-      result.shortDirectionLayout.regions.forEach(region=>region.positions.forEach(z=>{
-       n++;pushStraight("X",n,z,-(value("footingWidth")*500-read("footingSideCoverB")-a.dia/2),value("footingWidth")*500-read("footingSideCoverB")-a.dia/2,a.dia,region.cutLength);
+      result.shortDirectionLayout.regions.forEach(region=>region.positions.forEach(fixed=>{
+       n++;
+       if(a.name==="X")pushStraight("X",n,fixed,-value("footingWidth")*500+read("footingSideCoverB")+a.dia/2,value("footingWidth")*500-read("footingSideCoverB")-a.dia/2,a.dia,region.cutLength);
+       else pushStraight("Z",n,fixed,-value("footingLength")*500+read("footingSideCoverL")+a.dia/2,value("footingLength")*500-read("footingSideCoverL")-a.dia/2,a.dia,region.cutLength);
       }));
      }else{
       const isB=a.barLengthAxis==="B",distributionLength=(isB?value("footingLength"):value("footingWidth"))*1000;
@@ -375,11 +379,11 @@
      }
     });
     if(result.shortDirectionLayout){
-     const layout=result.shortDirectionLayout,xBars=barSchedule.filter(b=>b.axis==="X");
-     const expectedPositions=layout.regions.flatMap(r=>r.positions).sort((a,b)=>a-b),drawnPositions=xBars.map(b=>b.fixed).sort((a,b)=>a-b);
-     const countMatches=xBars.length===layout.totalBars&&expectedPositions.length===layout.totalBars;
+     const layout=result.shortDirectionLayout,shortBars=barSchedule.filter(b=>b.axis===layout.axis);
+     const expectedPositions=layout.regions.flatMap(r=>r.positions).sort((a,b)=>a-b),drawnPositions=shortBars.map(b=>b.fixed).sort((a,b)=>a-b);
+     const countMatches=shortBars.length===layout.totalBars&&expectedPositions.length===layout.totalBars;
      const coordinateMatches=countMatches&&drawnPositions.length===expectedPositions.length&&drawnPositions.every((p,i)=>Number.isFinite(p)&&Math.abs(p-expectedPositions[i])<=1e-7);
-     lines.push("ممیزی تطابق آرایش سه‌نوار با نقشه: تعداد محاسباتی "+layout.totalBars+" شاخه | تعداد ترسیم‌شده در راستای X "+xBars.length+" شاخه | مختصات "+(coordinateMatches?"کاملاً منطبق است.":"هشدار: تعداد یا مختصات محاسبات و نقشه منطبق نیست."));
+     lines.push("ممیزی تطابق آرایش سه‌نوار با نقشه: تعداد محاسباتی "+layout.totalBars+" شاخه | تعداد ترسیم‌شده در راستای "+layout.axis+" "+shortBars.length+" شاخه | مختصات "+(coordinateMatches?"کاملاً منطبق است.":"هشدار: تعداد یا مختصات محاسبات و نقشه منطبق نیست."));
      layout.regions.forEach(region=>{
       const positions=region.positions,sorted=positions.every((p,i)=>Number.isFinite(p)&&(i===0||p>positions[i-1]));
       const within=positions.every(p=>p>=region.from-1e-7&&p<=region.to+1e-7);
@@ -427,11 +431,11 @@
    lines.push("محدودیت: برای موانع سه‌بعدی، مستطیل x/z و بازه y نسبت به کف پی (همگی mm) به‌همراه تراز محور شبکه‌ها بررسی می‌شود. این مدل، حجم مستطیلی ساده‌شده است و هندسه واقعی خم، رزوه، مهره، صفحه‌ستون، طول مهاری، خاموت، لقمه و تلرانس نصب را جایگزین نمی‌کند.");
    if(result.shortDirectionDistribution){
     const d=result.shortDirectionDistribution;
-    lines.push("توزیع ضابطه‌ای میلگرد راستای کوتاه در پی مستطیلی (محاسبه سهم فولاد): β="+fmt(d.beta)+" | γs="+fmt(d.gamma)+" | سهم نوار مرکزی با عرض "+fmt(d.centralBandWidth)+" m: "+fmt(d.centralSteelShare*100)+"% فولاد کل | سهم دو نوار کناری: "+fmt(d.outsideSteelShare*100)+"% فولاد کل.");
+    lines.push("توزیع ضابطه‌ای میلگرد راستای کوتاه در پی مستطیلی؛ محور شبکه "+result.shortDirectionLayout.axis+" (محاسبه سهم فولاد): β="+fmt(d.beta)+" | γs="+fmt(d.gamma)+" | سهم نوار مرکزی با عرض "+fmt(d.centralBandWidth)+" m: "+fmt(d.centralSteelShare*100)+"% فولاد کل | سهم دو نوار کناری: "+fmt(d.outsideSteelShare*100)+"% فولاد کل.");
     lines.push("شدت فولاد متناظر: نوار مرکزی As="+fmt(d.centralAsPerM)+" mm²/m؛ نوارهای کناری As="+fmt(d.outsideAsPerM)+" mm²/m. آرایش هندسی سه‌نوار در جدول بالا اعمال شده است؛ این موضوع به‌تنهایی تأیید طراحی آیین‌نامه‌ای نیست.");
    }
    lines.push("پوشش‌های هندسی ورودی: زیر پی "+fmt(read("footingRebarCover"))+" mm | وجوه عمود بر B "+fmt(read("footingSideCoverB"))+" mm | وجوه عمود بر L "+fmt(read("footingSideCoverL"))+" mm | روی پی "+fmt(read("footingTopCover"))+" mm.");
-   lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
+   lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. در پی مستطیلی، آرایش سه‌نوار به راستای میلگردهای کوتاه‌تر منتقل می‌شود. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
    rebarOut.textContent=lines.join("\\n");
    const drawing=document.getElementById("foundationRebarDrawing");
