@@ -12,9 +12,9 @@
   for(const [name,v] of Object.entries({Pu,q,B,L,cx,cz,d,fc,fy}))if(!Number.isFinite(v))throw Error("ورودی "+name+" نامعتبر است.");
   if(!(Pu>0&&q>=0&&B>0&&L>0&&cx>0&&cz>0&&d>0&&fc>=17&&fc<=70&&fy>0&&fy<=550))throw Error("مقادیر بار، هندسه یا مصالح خارج از محدوده معتبرند.");
   if(cx>=B||cz>=L)throw Error("ابعاد ستون باید از ابعاد پی کوچک‌تر باشد.");
-  if((B-cx)/2<d/2||(L-cz)/2<d/2)throw Error("محیط بحرانی پانچ تا لبه پی بریده می‌شود؛ این نسخه فقط محیط داخلی بسته را کنترل می‌کند.");
+  if((B-cx)/2<d/2000||(L-cz)/2<d/2000)throw Error("محیط بحرانی پانچ تا لبه پی بریده می‌شود؛ این نسخه فقط محیط داخلی بسته را کنترل می‌کند.");
   const b0=2*(cx+cz+2*d); // mm
-  const area=(cx+d)*(cz+d); // m2, critical section offset d/2
+  const area=(cx+d/1000)*(cz+d/1000); // m2, critical section offset d/2
   const soilInside=q*area; // kN, uniform pressure only
   const Vu=Math.max(0,Pu-soilInside); // kN
   const vu=Vu*1000/(b0*d); // MPa
