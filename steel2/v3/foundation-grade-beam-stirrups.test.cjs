@@ -7,7 +7,7 @@ const {calculate}=require("./foundation-grade-beam-stirrups.js");
 const sectionInput={widthMm:500,heightMm:600,coverMm:40,stirrupDiaMm:10,clearSpacingMm:25,topCount:3,topDiaMm:14,bottomCount:3,bottomDiaMm:14};
 const path={id:"GB01",points:[{x:0,y:0,z:0},{x:0,y:0,z:6}]};
 function input(overrides={}){return {paths:[path],section:{widthMm:500,heightMm:600},sectionInput,bottomElevationM:0,maxSpacingMm:200,endOffsetMm:50,bendRadiusMm:12,...overrides};}
-test("creates uniformly distributed closed 3D stirrups and respects maximum spacing",()=>{
+test("creates uniformly distributed open 3D stirrups with three corners and two inward hooks",()=>{
  const r=calculate(input());
  assert.equal(r.totalStirrups,31);
  assert.equal(r.bars.length,31);
@@ -16,13 +16,16 @@ test("creates uniformly distributed closed 3D stirrups and respects maximum spac
  assert.equal(r.bars[0].arcTriples.length,5);
  assert.equal(r.bars[0].arcTriples.filter(a=>a.startIndex===1||a.startIndex===13).length,2);
  assert.equal(r.bars[0].description.includes("125 درجه"),true);
- assert.equal(r.bars[0].points[0].x,r.bars[0].points[0].x);
+ assert.ok(Math.abs(Math.hypot(r.bars[0].points[0].x-r.bars[0].points[1].x,r.bars[0].points[0].y-r.bars[0].points[1].y,r.bars[0].points[0].z-r.bars[0].points[1].z)-120)<1e-6);
+ assert.ok(Math.abs(Math.hypot(r.bars[0].points[15].x-r.bars[0].points[16].x,r.bars[0].points[15].y-r.bars[0].points[16].y,r.bars[0].points[15].z-r.bars[0].points[16].z)-120)<1e-6);
  assert.equal(r.bars[0].diameterMm,10);
  assert.equal(r.clearanceChecks.length,6);
  assert.ok(r.clearanceChecks.every(x=>x.pass&&x.clearanceMm>=-0.5));
  const row=bbs.calculate({bars:[r.bars[0]]}).rows[0];
  const expected=2*(410-24)+2*(510-24)-4*12+12*Math.PI*(1.5+250/180)+240;
  assert.ok(Math.abs(row.centrelinePathMm-expected)<1e-6);
+ assert.equal(row.bendCount,5);
+ assert.equal(row.hookExtensionMm,0);
  assert.equal(r.bars[0].points[0].z,50);
  assert.equal(r.bars[30].points[0].z,5950);
 });
