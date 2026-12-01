@@ -177,6 +177,7 @@
    if(!(L>0))missing.push("طول پی L");
    if(!(h>0))missing.push("ضخامت کل پی h");
    if(!(d>0))missing.push("عمق مؤثر d");
+   if(!(h>0))missing.push("ضخامت کل پی h");
    if(!(cx>0))missing.push("عرض ستون در X");
    if(!(cz>0))missing.push("بعد ستون در Z");
    if(!(Pu>0))missing.push("نیروی محوری ضریب‌دار Pu");
@@ -261,8 +262,8 @@
    const MuX=maxAbs([mxPerM(-L/2),mxPerM(L/2)]);
    const MuZ=maxAbs([mzPerM(-B/2),mzPerM(B/2)]);
    if(!window.SahroudSteelFoundationFlexure)throw Error("موتور مقاومت خمشی آبا بارگذاری نشده است.");
-   const designX=window.SahroudSteelFoundationFlexure.design({Mu:MuX,d,fc,fy});
-   const designZ=window.SahroudSteelFoundationFlexure.design({Mu:MuZ,d,fc,fy});
+   const designX=window.SahroudSteelFoundationFlexure.design({Mu:MuX,d,h,fc,fy});
+   const designZ=window.SahroudSteelFoundationFlexure.design({Mu:MuZ,d,h,fc,fy});
    const asX=Math.ceil(designX.As),asZ=Math.ceil(designZ.As);
    const fieldX=document.getElementById("footingAsReqX"),fieldZ=document.getElementById("footingAsReqZ");
    if(!fieldX||!fieldZ)throw Error("فیلدهای سطح فولاد دو راستا در فرم پیدا نشدند.");
@@ -271,11 +272,11 @@
     "تقاضای خمشی و فولاد لازم از مقاومت مقطع نواری — روش طرح مقاومت آبا",
     "فرض: فشار خطی زیر پی و تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
     "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m | qmin="+fmt(qmin)+" تا qmax="+fmt(qmax)+" kPa.",
-    "تقاضای خمشی X: MuX="+fmt(MuX)+" kN.m/m | As لازم از مقاومت="+fmt(designX.As)+" mm²/m | φMn="+fmt(designX.phiMn)+" kN.m/m | φ="+fmt(designX.phi)+" | εt="+designX.epsT.toExponential(3)+".",
-    "تقاضای خمشی Z: MuZ="+fmt(MuZ)+" kN.m/m | As لازم از مقاومت="+fmt(designZ.As)+" mm²/m | φMn="+fmt(designZ.phiMn)+" kN.m/m | φ="+fmt(designZ.phi)+" | εt="+designZ.epsT.toExponential(3)+".",
+    "تقاضای خمشی X: MuX="+fmt(MuX)+" kN.m/m | As مقاومت="+fmt(designX.AsStrength)+" mm²/m | As حداقل="+fmt(designX.AsMin)+" mm²/m | As حاکم="+fmt(designX.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designX.governingPhiMn)+" kN.m/m | εt="+designX.governingEpsT.toExponential(3)+".",
+    "تقاضای خمشی Z: MuZ="+fmt(MuZ)+" kN.m/m | As مقاومت="+fmt(designZ.AsStrength)+" mm²/m | As حداقل="+fmt(designZ.AsMin)+" mm²/m | As حاکم="+fmt(designZ.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designZ.governingPhiMn)+" kN.m/m | εt="+designZ.governingEpsT.toExponential(3)+".",
     "As مقاومت به‌صورت خودکار در فیلدهای As موردنیاز X و Z قرار گرفت تا آرایش هندسی و BBS با این مقدار مقایسه شود.",
     "مبنای مقطع: نوار یک‌متری، بلوک فشاری معادل آبا بند ۸-۲-۲-۶ و ضریب کاهش مقاومت جدول ۷-۲ و بند ۷-۴-۲؛ بتن معمولی 17 تا 55 MPa.",
-    "هشدار مهم: این As فقط از مقاومت خمشی مقطع نواری به دست آمده است؛ حداقل فولاد، کنترل نسبت فولاد، محدودیت فاصله، ترک‌خوردگی، طول مهاری/وصله، اثر وزن پی و خاک، پانچ با انتقال لنگر، برش بتن و سایر ضوابط هنوز کامل نیستند. بنابراین مقدار نمایش‌داده‌شده، فولاد نهایی یا نقشه مجاز اجرا نیست."
+    "حداقل پایه مطابق بندهای ۱۵-۳-۱-۷ و ۹-۶-۱ / ۱۰-۷-۲ آبا برابر 0.0018Ag در وجه کششی لحاظ شد. برای شالوده دوطرفه، شرط تنش برشی ویژه و رابطه ۳-۱۰ بند ۱۰-۷-۲ هنوز به کنترل پانچ معتبر نیاز دارد و در این نسخه اعمال نشده است. کنترل نسبت فولاد، محدودیت فاصله، ترک‌خوردگی، طول مهاری/وصله، اثر وزن پی و خاک و مقاومت برش بتن نیز کامل نیستند؛ این مقدار هنوز فولاد نهایی یا نقشه مجاز اجرا نیست."
    ].join("\n");
   }catch(e){if(flexOut)flexOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
