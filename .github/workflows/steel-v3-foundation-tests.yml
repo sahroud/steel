@@ -16,6 +16,9 @@ on:
       - "steel2/v3/foundation-tie-beam-section.js"
       - "steel2/v3/foundation-tie-beam-section-ui.js"
       - "steel2/v3/foundation-tie-beam-section.test.cjs"
+      - "steel2/v3/foundation-tie-beam-shear.js"
+      - "steel2/v3/foundation-tie-beam-shear-ui.js"
+      - "steel2/v3/foundation-tie-beam-shear.test.cjs"
       - "steel2/v3/foundation-rebar.js"
       - "steel2/v3/foundation-flexure.js"
       - "steel2/v3/foundation-flexure.test.cjs"
@@ -58,6 +61,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Check grade beam shear engine syntax
+        run: node --check steel2/v3/foundation-tie-beam-shear.js && node --check steel2/v3/foundation-tie-beam-shear-ui.js
+
+      - name: Run grade beam shear design tests
+        run: node --test steel2/v3/foundation-tie-beam-shear.test.cjs
+
       - name: Check JavaScript syntax
         run: |
           node --check steel2/v3/app.js
