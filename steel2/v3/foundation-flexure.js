@@ -23,17 +23,21 @@
   return {As,c,a,epsT,epsY,phi,Mn,phiMn:phi*Mn,fs:Math.min(ES*epsT,fy),beta1:beta,alpha1:alpha};
  }
  function design(input){
-  const {Mu,d,fc,fy}=input||{};
+  const {Mu,d,h,fc,fy}=input||{};
   if(!positive(Mu))throw Error("لنگر خمشی ضریب‌دار هر نوار باید مثبت و محدود باشد.");
   if(!positive(d)||d>1500)throw Error("عمق مؤثر باید مثبت و حداکثر 1500 میلی‌متر باشد.");
+  if(!positive(h)||h<d||h>2000)throw Error("ضخامت کل پی باید مثبت، حداقل برابر عمق مؤثر و حداکثر 2000 میلی‌متر باشد.");
   if(!positive(fc)||fc<17||fc>55)throw Error("این محاسبه برای بتن معمولی با مقاومت مشخصه 17 تا 55 مگاپاسکال تعریف شده است.");
   if(!positive(fy)||fy>550)throw Error("مقاومت تسلیم میلگرد باید مثبت و حداکثر 550 مگاپاسکال باشد.");
   let lo=1e-6,hi=B*d*0.20;
   const high=section(hi,d,fc,fy);
   if(high.phiMn+1e-9<Mu)throw Error("ظرفیت خمشی با دامنه جستجوی عددی این ابزار به لنگر موردنیاز نمی‌رسد؛ ابعاد، مصالح و مدل را بازبینی کنید.");
   for(let i=0;i<100;i++){const mid=(lo+hi)/2,s=section(mid,d,fc,fy);if(s.phiMn>=Mu)hi=mid;else lo=mid;}
-  const result=section(hi,d,fc,fy);
-  return {...result,Mu,b:B,fc,fy,stressBlock:"ABA 120-1 (1400), 8-2-2-6",phiRule:"ABA 120-1 (1400), Table 7-2 and 7-4-2",status:result.phiMn+1e-6>=Mu?"strength_pass":"fail",scope:"فقط فولاد لازم از نظر مقاومت خمشی مقطع نواری؛ حداقل فولاد و سایر کنترل‌ها محاسبه نشده‌اند."};
+  const strength=section(hi,d,fc,fy);
+  const AsMin=0.0018*B*h;
+  const governingAs=Math.max(strength.As,AsMin);
+  const governing=section(governingAs,d,fc,fy);
+  return {...strength,AsStrength:strength.As,AsMin,As:governingAs,governingPhiMn:governing.phiMn,governingPhi:governing.phi,governingEpsT:governing.epsT,minimumControls:AsMin>=strength.As,Mu,b:B,h,fc,fy,stressBlock:"ABA 120-1 (1400), 8-2-2-6",phiRule:"ABA 120-1 (1400), Table 7-2 and 7-4-2",status:governing.phiMn+1e-6>=Mu?"strength_pass":"fail",scope:"بزرگترِ فولاد مقاومت خمشی و حداقل 0.0018Ag؛ کنترل ویژه رابطه 3-10 دال دوطرفه و سایر کنترل‌ها هنوز انجام نشده‌اند."};
  }
  root.SahroudSteelFoundationFlexure={design,section,beta1,alpha1};
 })(typeof window!=="undefined"?window:globalThis);
