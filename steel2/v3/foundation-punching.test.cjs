@@ -37,6 +37,7 @@ test("ABA moment transfer increases maximum punching stress and splits moment 60
  assert.ok(Math.abs(eccentric.gammaF-0.6)<1e-12);
  assert.ok(Math.abs(eccentric.gammaV-0.4)<1e-12);
  assert.ok(eccentric.shearFromMx>0);
+ assert.ok(Math.abs(eccentric.flexuralTransferX-0.6*eccentric.MscX)<1e-10);
  assert.ok(eccentric.vu>centered.vu);
  assert.ok(eccentric.Jc>0);
 });
