@@ -20,7 +20,7 @@
    const cornerRadius=finite(q.cornerBendRadiusMm)?q.cornerBendRadiusMm:0;
    if(cornerRadius<0)throw new Error("شعاع خم گوشه نمی‌تواند منفی باشد.");
    const requiredClearance=(s+dia)/2;
-   const edgeInset=cornerRadius>0?cornerRadius+2*Math.sqrt(cornerRadius*requiredClearance):c+s+dia/2;
+   const edgeInset=cornerRadius>0?cornerRadius+2*Math.sqrt(cornerRadius*requiredClearance):requiredClearance;
    const centreSpan=2*(b/2-c-s/2-edgeInset);
    if(centreSpan<0)throw new Error("با شعاع خم گوشه و قطر میلگرد، فضای کافی برای جانمایی ردیف "+name+" باقی نمی‌ماند.");
    const spacing=count>1?centreSpan/(count-1):null;
