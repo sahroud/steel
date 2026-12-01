@@ -7,8 +7,8 @@ function setup(){
   soilType:"II",soilQa:"300",soilQaBasis:"gross",soilSource:"Geotechnical report G-1 p.4",
   soilFootingThickness:"0.5",soilCoverAboveFooting:"0.5",concreteUnitWeight:"24",soilUnitWeight:"18",
   soilReactionCases:JSON.stringify([
-   {name:"SLS-1",sourceReference:"Approved SLS report p.4",NkN:900,MxkNm:10,MzkNm:10},
-   {name:"SLS-2",sourceReference:"Approved SLS report p.5",NkN:1100,MxkNm:15,MzkNm:12}
+   {name:"SLS-1",sourceReference:"Approved SLS report p.4",serviceabilityCheck:"foundation-bearing",combinationDefinition:"SLS-1 approved",columnOffsetXM:0,columnOffsetZM:0,NkN:900,MxkNm:10,MzkNm:10},
+   {name:"SLS-2",sourceReference:"Approved SLS report p.5",serviceabilityCheck:"foundation-bearing",combinationDefinition:"SLS-2 approved",columnOffsetXM:0,columnOffsetZM:0,NkN:1100,MxkNm:15,MzkNm:12}
   ]),
   sizingMinB:"1",sizingMaxB:"3",sizingStepB:"0.5",
   sizingMinL:"1",sizingMaxL:"3",sizingStepL:"0.5",sizingShape:"rectangular"
