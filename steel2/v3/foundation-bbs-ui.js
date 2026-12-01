@@ -143,15 +143,15 @@
             });
           });
         };
-        let xPositions;
-        if (meshResult.shortDirectionLayout) {
-          xPositions = meshResult.shortDirectionLayout.regions.flatMap(region => region.positions);
-        } else {
-          const a = byName.X, span = L * 1000 - 2 * a.distributionOffset;
-          xPositions = Array.from({ length: a.count }, (_, i) => -L * 500 + a.distributionOffset + span * i / (a.count - 1));
-        }
+        const layout = meshResult.shortDirectionLayout;
+        const x = byName.X, xSpan = L * 1000 - 2 * x.distributionOffset;
+        const xPositions = layout?.axis === "X"
+          ? layout.regions.flatMap(region => region.positions)
+          : Array.from({ length: x.count }, (_, i) => -L * 500 + x.distributionOffset + xSpan * i / (x.count - 1));
         const z = byName.Z, zSpan = B * 1000 - 2 * z.distributionOffset;
-        const zPositions = Array.from({ length: z.count }, (_, i) => -B * 500 + z.distributionOffset + zSpan * i / (z.count - 1));
+        const zPositions = layout?.axis === "Z"
+          ? layout.regions.flatMap(region => region.positions)
+          : Array.from({ length: z.count }, (_, i) => -B * 500 + z.distributionOffset + zSpan * i / (z.count - 1));
         addRow("X", xPositions, "B");
         addRow("Z", zPositions, "L");
         const payload = { bars };
