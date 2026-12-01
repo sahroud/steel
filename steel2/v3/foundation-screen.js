@@ -397,7 +397,9 @@
      const zAxis=result.axes.find(a=>a.name==="Z"),zBars=barSchedule.filter(b=>b.axis==="Z");
      const B=value("footingWidth")*1000,L=value("footingLength")*1000,coverB=read("footingSideCoverB"),coverL=read("footingSideCoverL");
      const validInputs=[B,L,coverB,coverL,zAxis?.dia,zAxis?.count,zAxis?.actualSpacing].every(Number.isFinite)&&B>0&&L>0&&coverB>=0&&coverL>=0&&zAxis.dia>0&&Number.isInteger(zAxis.count)&&zAxis.count>0&&zAxis.actualSpacing>=0;
-     if(!validInputs){
+     if(result.shortDirectionLayout&&result.shortDirectionLayout.axis==="Z"){
+      lines.push("ممیزی مستقل شبکه Z: آرایش سه‌نوار راستای کوتاه است؛ تطابق تعداد و مختصات در ممیزی سه‌نوار بالا بررسی شده است.");
+     }else if(!validInputs){
       lines.push("ممیزی مستقل شبکه Z: ناقص؛ ابعاد، پوشش جانبی یا مشخصات آرایش Z معتبر نیست.");
      }else{
       const expected=Array.from({length:zAxis.count},(_,i)=>-B/2+coverB+zAxis.dia/2+i*zAxis.actualSpacing);
