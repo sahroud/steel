@@ -71,7 +71,10 @@
   function segmentDistance(a,b,c,d){
    const orient=(p,q,t)=>(q[0]-p[0])*(t[1]-p[1])-(q[1]-p[1])*(t[0]-p[0]);
    const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);
-   if(o1*o2<=0&&o3*o4<=0)return 0;
+   const on=(p,q,t)=>t[0]>=Math.min(p[0],q[0])-1e-8&&t[0]<=Math.max(p[0],q[0])+1e-8&&t[1]>=Math.min(p[1],q[1])-1e-8&&t[1]<=Math.max(p[1],q[1])+1e-8;
+   if((o1*o2<0&&o3*o4<0)||(Math.abs(o1)<1e-8&&on(a,b,c))||
+      (Math.abs(o2)<1e-8&&on(a,b,d))||(Math.abs(o3)<1e-8&&on(c,d,a))||
+      (Math.abs(o4)<1e-8&&on(c,d,b)))return 0;
    return Math.min(pointSegmentDistance(a,c,d),pointSegmentDistance(b,c,d),
                    pointSegmentDistance(c,a,b),pointSegmentDistance(d,a,b));
   }
