@@ -130,7 +130,7 @@
   el("circle",{cx:P[16][0],cy:P[16][1],r:3.5,fill:"#d18b25"});
   const topY=y+(n.c+n.ds+n.dt/2)*scale,bottomY=y+h-(n.c+n.ds+n.db/2)*scale;
   const drawBars=(count,yy,diam,color)=>{
-   const r=Math.max(3,diam*scale/2),span=(n.b-2*(n.c+n.ds)-diam)*scale;
+   const r=Math.max(3,diam*scale/2),required=(n.ds+diam)/2,edgeInset=bendRadiusMm+2*Math.sqrt(bendRadiusMm*required),span=2*(n.b/2-n.c-n.ds/2-edgeInset)*scale;
    const start=320-span/2;
    for(let i=0;i<count;i++){const xx=count===1?320:start+span*i/(count-1);el("circle",{cx:xx,cy:yy,r,fill:color,stroke:color==="#c34b3f"?"#8d3029":"#174d79","stroke-width":1});}
   };
