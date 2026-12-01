@@ -117,7 +117,7 @@
         if (meshResult.verticalLayerCheck.status !== "geometric_fit")
           throw new Error("تراز دو شبکه هنوز با کنترل قائم تأیید هندسی نشده است؛ ابتدا راستای لایه زیرین، فاصله قائم، پوشش رویی و ضخامت پی را تکمیل و کنترل کنید.");
         if (meshResult.planObstacleCheck.status !== "clear")
-          throw new Error("کنترل موانع پی وضعیت «" + result.planObstacleCheck.status + "» دارد؛ ابتدا برخوردها یا کنترل سه‌بعدی ناقص را برطرف کنید.");
+          throw new Error("کنترل موانع پی وضعیت «" + meshResult.planObstacleCheck.status + "» دارد؛ ابتدا برخوردها یا کنترل سه‌بعدی ناقص را برطرف کنید.");
         const byName = Object.fromEntries(meshResult.axes.map(a => [a.name, a]));
         const yFor = name => meshResult.verticalLayerCheck.bottomAxis === name
           ? meshResult.verticalLayerCheck.bottomCenterFromBottomMm
