@@ -125,7 +125,20 @@
 <div id="foundationBbsResult" class="readiness" aria-live="polite"></div>
 <div id="foundationBbsPrintArea" class="foundation-rebar-print" aria-live="polite"></div>
 </div>
-<p>جدول برآورد طول و وزن میلگرد بر اساس ابعاد پی، پوشش ورودی و فاصله انتخابی تولید می‌شود. پوشش ورودی به‌صورت پوشش خالص تا سطح بیرونی میلگرد در نظر گرفته می‌شود؛ محل محور میلگرد با افزودن نصف قطر محاسبه می‌شود. پوشش باید با شرایط محیطی و ضوابط پروژه تعیین شود.</p><button type="button" id="foundationRebarCheckBtn" class="secondary">کنترل سطح فولاد تأمین‌شده</button><div id="foundationRebarCheckResult" class="readiness" style="white-space:pre-wrap" aria-live="polite"></div><div class="wide"><button type="button" id="printFoundationRebarDrawing" class="secondary" disabled>چاپ نقشه جانمایی میلگردها</button><div id="foundationRebarDrawing" class="foundation-rebar-print" aria-live="polite"></div></div></div>
+<div class="wide callout" id="gradeBeamRoutePanel">
+ <b>تعریف و کنترل مسیرهای واقعی شناژ</b>
+ <p>ابتدا مدل هندسی سوله را تولید کنید و سپس گره‌های تکیه‌گاهی را نمایش دهید. مسیر هر شناژ باید با شناسه گره‌های واقعی ابتدا/انتها و نقاط میانی آن تعریف شود. مختصات بر حسب متر و مطابق دستگاه مختصات مدل است. این کنترل فقط هندسه مسیر را می‌سنجد و طراحی مقطع یا آرماتور نیست.</p>
+ <button type="button" id="gradeBeamShowSupports" class="secondary">نمایش گره‌های تکیه‌گاهی و مختصات</button>
+ <pre id="gradeBeamSupportsResult" class="readiness" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre>
+ <label class="wide">مسیرهای شناژ (JSON)
+ <textarea id="gradeBeamPathsInput" rows="8" spellcheck="false" placeholder='{"paths":[{"id":"GB-01","description":"مسیر نمونه؛ فقط پس از تطبیق با نقشه وارد شود","supportNodeIds":["N1","N3"],"points":[{"x":0,"y":0,"z":0},{"x":0,"y":0,"z":12}]}]}'></textarea>
+ </label>
+ <p class="hint">شناسه‌ها و مختصات نمونه را برای پروژه واقعی کپی نکنید؛ ابتدا گره‌ها را از مدل جاری بخوانید. برای مسیر چندقاب، شناسه و مختصات تمام تکیه‌گاه‌های میانی نیز باید به همان ترتیب درج شوند.</p>
+ <button type="button" id="gradeBeamPathsCheck" class="secondary">کنترل مسیرهای واردشده</button>
+ <pre id="gradeBeamPathsResult" class="readiness" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre>
+ </div>
+
+ <p>جدول برآورد طول و وزن میلگرد بر اساس ابعاد پی، پوشش ورودی و فاصله انتخابی تولید می‌شود. پوشش ورودی به‌صورت پوشش خالص تا سطح بیرونی میلگرد در نظر گرفته می‌شود؛ محل محور میلگرد با افزودن نصف قطر محاسبه می‌شود. پوشش باید با شرایط محیطی و ضوابط پروژه تعیین شود.</p><button type="button" id="foundationRebarCheckBtn" class="secondary">کنترل سطح فولاد تأمین‌شده</button><div id="foundationRebarCheckResult" class="readiness" style="white-space:pre-wrap" aria-live="polite"></div><div class="wide"><button type="button" id="printFoundationRebarDrawing" class="secondary" disabled>چاپ نقشه جانمایی میلگردها</button><div id="foundationRebarDrawing" class="foundation-rebar-print" aria-live="polite"></div></div></div>
 <label>نیروی محوری فشاری خدمت N (kN)<input name="footingN" type="number" min="0" step=".1" placeholder="از واکنش تحلیل/ترکیب خدمت"></label>
 <label>لنگر خدمت حول محور x (kN.m)<input name="footingMx" type="number" step=".1" placeholder="از واکنش تحلیل/ترکیب خدمت"></label>
 <label>لنگر خدمت حول محور z (kN.m)<input name="footingMz" type="number" step=".1" placeholder="از واکنش تحلیل/ترکیب خدمت"></label>
@@ -190,7 +203,7 @@
 <script src="load-generator-self-test.js?v=1" defer></script>
 <script src="engine-adapter.js?v=2" defer></script>
 <script src="section-profile-generator.js?v=1" defer></script>
-<script src="section-geometry.js?v=2"></script><script src="app.js?v=27" defer></script><script src="climate-profile.js?v=2" defer></script><script src="project-audit.js?v=1" defer></script><script src="foundation-bbs.js?v=1" defer></script><script src="foundation-bbs-ui.js?v=1" defer></script><script src="foundation-rebar.js?v=28" defer></script><script src="foundation-rebar-self-test.js?v=32" defer></script><script src="foundation-screen.js?v=58" defer></script>
+<script src="section-geometry.js?v=2"></script><script src="app.js?v=27" defer></script><script src="climate-profile.js?v=2" defer></script><script src="project-audit.js?v=1" defer></script><script src="foundation-bbs.js?v=1" defer></script><script src="foundation-tie-beams.js?v=1" defer></script><script src="foundation-tie-beams-ui.js?v=1" defer></script><script src="foundation-bbs-ui.js?v=1" defer></script><script src="foundation-rebar.js?v=28" defer></script><script src="foundation-rebar-self-test.js?v=32" defer></script><script src="foundation-screen.js?v=58" defer></script>
 
 <script>
 /* SAHROUD STEEL project foundation minimums: user-defined design floors, not code minima. */
