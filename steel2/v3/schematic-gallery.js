@@ -7,7 +7,7 @@
  const dots=[...document.querySelectorAll("[data-gallery-go]")];
  const caption=document.getElementById("schematicCaption");
  const counter=document.getElementById("schematicCounter");
- const titles=["نمای قاب سوله","مقطع شناژ و آرماتورهای طولی","پلان پی و شبکه آرماتور"];
+ const titles=["نمای قاب سوله","مقطع شناژ و آرماتورهای طولی","پلان پی و شبکه آرماتور","مقطع پی و دو لایه آرماتور"];
  let index=0,startX=null;
  function show(next){
   index=(next+slides.length)%slides.length;
@@ -48,5 +48,32 @@
  }
  ["footingWidth","footingLength","footingSideCoverB","footingSideCoverL","footingBarDiaX","footingBarSpacingX","footingBarDiaZ","footingBarSpacingZ","columnWidthX","columnWidthZ"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawFootingPlan));
  document.getElementById("schematicNext")?.addEventListener("click",drawFootingPlan);document.getElementById("schematicPrev")?.addEventListener("click",drawFootingPlan);dots.forEach(d=>d.addEventListener("click",drawFootingPlan));drawFootingPlan();
+ function drawFootingSection(){
+  const svg=document.getElementById("galleryFootingSectionPreview"),status=document.getElementById("galleryFootingSectionStatus");if(!svg)return;
+  const get=id=>{const e=document.getElementById(id);return e?String(e.value).trim():"";};
+  const n={h:Number(get("footingThickness"))*1000,cover:Number(get("footingRebarCover")),gap:Number(get("footingLayerClearGap")),topCover:Number(get("footingTopCover")),dx:Number(get("footingBarDiaX")),dz:Number(get("footingBarDiaZ")),axis:get("footingBottomLayerAxis")};
+  if(![n.h,n.cover,n.gap,n.topCover,n.dx,n.dz].every(Number.isFinite)||n.h<=0||n.cover<0||n.gap<0||n.topCover<0||n.dx<=0||n.dz<=0||!["X","Z"].includes(n.axis)){svg.replaceChildren();if(status)status.textContent="مقطع دو لایه هنوز قابل ترسیم نیست؛ ضخامت پی، پوشش زیرین، قطرها، راستای لایه زیرین، فاصله آزاد قائم و پوشش رویی را کامل کنید.";return;}
+  const bottomDia=n.axis==="X"?n.dx:n.dz,topDia=n.axis==="X"?n.dz:n.dx;
+  const bottomCenter=n.cover+bottomDia/2,topCenter=bottomCenter+bottomDia/2+n.gap+topDia/2,actualTopCover=n.h-(topCenter+topDia/2),fits=actualTopCover+1e-9>=n.topCover;
+  svg.replaceChildren();const ns="http://www.w3.org/2000/svg";
+  const el=(tag,attrs)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));svg.appendChild(e);return e;};
+  const scale=Math.min(300/n.h,1.1),x=155,w=330,y=75,h=n.h*scale;
+  el("rect",{x,y,width:w,height:h,fill:"#e8edf0",stroke:"#405d6c","stroke-width":3});
+  const bottomY=y+h-bottomCenter*scale,topY=y+h-topCenter*scale;
+  const rB=Math.max(4,bottomDia*scale/2),rT=Math.max(4,topDia*scale/2);
+  el("line",{x1:x+18,y1:bottomY,x2:x+w-18,y2:bottomY,stroke:"#236eaa","stroke-width":3});
+  el("line",{x1:x+18,y1:topY,x2:x+w-18,y2:topY,stroke:"#c34b3f","stroke-width":3});
+  for(let k=0;k<5;k++){const bx=x+38+k*(w-76)/4;el("circle",{cx:bx,cy:bottomY,r:rB,fill:"#236eaa",stroke:"#174d79","stroke-width":1});el("circle",{cx:bx,cy:topY,r:rT,fill:"#c34b3f",stroke:"#8d3029","stroke-width":1});}
+  const txt=(xx,yy,str,anchor="start",color="#405d6c")=>{const t=el("text",{x:xx,y:yy,"text-anchor":anchor,fill:color,"font-size":15});t.textContent=str;};
+  txt(320,42,"مقطع شماتیک پی منفرد","middle","#294b5c");txt(320, y+h+40,"h = "+(n.h/1000).toFixed(2)+" m","middle");
+  txt(x+w+20,bottomY+5,"زیرین "+n.axis+"  Ø"+bottomDia,"start","#236eaa");txt(x+w+20,topY+5,"بالایی "+(n.axis==="X"?"Z":"X")+"  Ø"+topDia,"start","#c34b3f");
+  txt(x-12,bottomY-(rB+9),"پوشش زیرین "+n.cover+" mm","end");txt(x-12,topY-(rT+10),"فاصله آزاد "+n.gap+" mm","end");txt(x-12,y+18,"پوشش رویی "+n.topCover+" mm","end");
+  const statusText="فاصله آزاد واردشده: "+n.gap+" mm؛ پوشش رویی محاسبه‌شده از این آرایش: "+actualTopCover.toFixed(1)+" mm؛ "+(fits?"از نظر هندسی در ضخامت پی جا می‌گیرد.":"با پوشش رویی خواسته‌شده در ضخامت پی جا نمی‌گیرد.")+" این نمایش، کنترل حداقل فاصله آیین‌نامه‌ای، مقاومت، پانچ یا جزئیات مهاری نیست.";
+  if(status)status.textContent=statusText;
+  if(!fits){el("rect",{x:x-5,y:y-5,width:w+10,height:h+10,fill:"none",stroke:"#c0392b","stroke-width":3,"stroke-dasharray":"7 5"});}
+ }
+ ["footingThickness","footingRebarCover","footingLayerClearGap","footingTopCover","footingBarDiaX","footingBarDiaZ","footingBottomLayerAxis"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawFootingSection));
+ ["footingBottomLayerAxis"].forEach(id=>document.getElementById(id)?.addEventListener("change",drawFootingSection));
+ document.getElementById("schematicNext")?.addEventListener("click",drawFootingSection);document.getElementById("schematicPrev")?.addEventListener("click",drawFootingSection);dots.forEach(d=>d.addEventListener("click",drawFootingSection));drawFootingSection();
  show(0);
 })();
