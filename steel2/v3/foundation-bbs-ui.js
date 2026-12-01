@@ -154,13 +154,39 @@
           : Array.from({ length: z.count }, (_, i) => -B * 500 + z.distributionOffset + zSpan * i / (z.count - 1));
         addRow("X", xPositions, "B");
         addRow("Z", zPositions, "L");
+
+        // Include only starter/rebar paths that were explicitly supplied to
+        // the obstacle geometry checker and returned as validated summaries.
+        // Never synthesize starter-bar routes from footing dimensions.
+        const validatedPaths = meshResult.planObstacleCheck.geometrySummaries || [];
+        validatedPaths.filter(g => g.type === "starter_bar" || g.type === "rebar").forEach((g, index) => {
+          if (!Array.isArray(g.points) || g.points.length < 2)
+            throw new Error("مسیر میلگرد انتظار شماره " + (index + 1) + " ناقص است.");
+          if (!Number.isInteger(g.quantity) || g.quantity < 1)
+            throw new Error("تعداد میلگرد انتظار «" + (g.barMark || g.name || (index + 1)) + "» باید عدد صحیح مثبت باشد.");
+          if (!Number.isFinite(g.diameterMm) || g.diameterMm < 6 || g.diameterMm > 50)
+            throw new Error("قطر میلگرد انتظار «" + (g.barMark || g.name || (index + 1)) + "» معتبر نیست.");
+          const mark = String(g.barMark || g.name || ("STARTER-" + (index + 1))).trim();
+          if (!mark || bars.some(b => b.mark === mark))
+            throw new Error("شناسه تکراری یا خالی برای میلگرد انتظار: " + mark);
+          bars.push({
+            mark,
+            description: "میلگرد انتظار خم‌دار؛ مسیر از ورودی هندسی کنترل‌شده پی",
+            diameterMm: g.diameterMm,
+            quantity: g.quantity,
+            points: g.points,
+            arcTriples: (g.arcSummaries || []).map(a => ({ startIndex: a.startIndex, bendRadiusMm: a.radiusMm }))
+          });
+        });
         const payload = { bars };
         // Validate the generated draft before placing it in the editable input.
         window.SahroudSteelFoundationBBS.calculate(payload);
         input.value = JSON.stringify(payload, null, 2);
         input.dispatchEvent(new Event("input", { bubbles: true }));
-        result.textContent = "پیش‌نویس شبکه پی ساخته شد: " + bars.reduce((n, b) => n + b.quantity, 0) +
-          " شاخه در دو ردیف BBS. طول‌ها و وزن پس از فشردن «محاسبه و ساخت جدول BBS» محاسبه می‌شوند. شناژ و وصله/قلاب در این پیش‌نویس نیستند.";
+        const footingBars = bars.filter(b => b.mark.startsWith("F-")).reduce((n, b) => n + b.quantity, 0);
+        const starterBars = bars.length - footingBars;
+        result.textContent = "پیش‌نویس ساخته شد: " + footingBars + " شاخه شبکه پی و " + starterBars +
+          " شاخه انتظار دارای مسیر هندسی کنترل‌شده؛ جمعاً " + bars.length + " ردیف BBS. طول و وزن پس از فشردن «محاسبه و ساخت جدول BBS» محاسبه می‌شوند. آرماتور شناژ، وصله و قلاب تأییدنشده در این پیش‌نویس نیستند.";
         input.scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (error) {
         result.textContent = "ساخت پیش‌نویس انجام نشد: " + (error?.message || String(error));
