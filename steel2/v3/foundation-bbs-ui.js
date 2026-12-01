@@ -124,22 +124,23 @@
           : meshResult.verticalLayerCheck.topCenterFromBottomMm;
         const bars = [];
         const addRow = (name, positions, axis) => {
-          if (!positions.length) return;
           const a = byName[name];
-          if (bars.length >= 2) throw new Error("ساخت ردیف‌های شبکه پی ناموفق بود.");
           const halfB = B * 500, halfL = L * 500;
           const xRun = axis === "B";
           const start = xRun ? -halfB + a.lengthOffset : -halfL + a.lengthOffset;
           const end = xRun ? halfB - a.lengthOffset : halfL - a.lengthOffset;
           const y = yFor(name);
-          bars.push({
-            mark: "F-" + name + "-MESH",
-            description: "شبکه " + (name === "X" ? "X زیرین/بالایی" : "Z زیرین/بالایی") + "؛ پیش‌نویس از آرایش محاسبه‌شده پی",
-            diameterMm: a.dia,
-            quantity: positions.length,
-            points: xRun
-              ? [{ x: start, y, z: positions[0] }, { x: end, y, z: positions[0] }]
-              : [{ x: positions[0], y, z: start }, { x: positions[0], y, z: end }]
+          positions.forEach((fixed, index) => {
+            if (bars.length >= 500) throw new Error("تعداد شاخه‌های شبکه بیش از سقف ۵۰۰ ردیف BBS است؛ جدول باید در چند بخش تفکیک شود.");
+            bars.push({
+              mark: "F-" + name + "-" + String(index + 1).padStart(3, "0"),
+              description: "یک شاخه شبکه " + name + " در مختصات " + (xRun ? "Z=" + fixed : "X=" + fixed) + " mm؛ پیش‌نویس از آرایش محاسبه‌شده پی",
+              diameterMm: a.dia,
+              quantity: 1,
+              points: xRun
+                ? [{ x: start, y, z: fixed }, { x: end, y, z: fixed }]
+                : [{ x: fixed, y, z: start }, { x: fixed, y, z: end }]
+            });
           });
         };
         let xPositions;
