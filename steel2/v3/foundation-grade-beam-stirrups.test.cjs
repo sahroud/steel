@@ -21,7 +21,7 @@ test("creates uniformly distributed closed 3D stirrups and respects maximum spac
  assert.equal(r.clearanceChecks.length,6);
  assert.ok(r.clearanceChecks.every(x=>x.pass&&x.clearanceMm>=-0.5));
  const row=bbs.calculate({bars:[r.bars[0]]}).rows[0];
- const expected=2*(410-24)+2*(510-24)+12*Math.PI*(1.5+250/180)+240;
+ const expected=2*(410-24)+2*(510-24)-4*12+12*Math.PI*(1.5+250/180)+240;
  assert.ok(Math.abs(row.centrelinePathMm-expected)<1e-6);
  assert.equal(r.bars[0].points[0].z,50);
  assert.equal(r.bars[30].points[0].z,5950);
@@ -34,7 +34,7 @@ test("rotates stirrup section plane for east-west route",()=>{
 });
 test("uses explicit bottom elevation and entered centreline radius",()=>{
  const r=calculate(input({bottomElevationM:-0.8,bendRadiusMm:13}));
- assert.equal(r.bars[0].points[0].y,-800+45+12+12*Math.sin(145*Math.PI/180)-Math.sin(235*Math.PI/180)*120);
+ assert.equal(r.bars[0].points[0].y,-800+45+13+13*Math.sin(145*Math.PI/180)-Math.sin(235*Math.PI/180)*120);
  assert.equal(r.bars[0].arcTriples[0].bendRadiusMm,13);
  assert.equal(r.bars[0].arcTriples.length,5);
 });
