@@ -288,7 +288,7 @@
     const maxSpacing=field("gradeBeamStirrupMaxSpacing","حداکثر فاصله خاموت‌ها (mm) — ورودی صریح","مثلاً مطابق نقشه محاسباتی");
     const endOffset=field("gradeBeamStirrupEndOffset","فاصله محور اولین/آخرین خاموت از انتهای شناژ (mm)","مقدار واقعی از جزئیات");
     const bendRadius=field("gradeBeamStirrupBendRadius","شعاع مشترک محور خم گوشه و قلاب (mm)","شعاع تأییدشده جزئیات");
-    const hookAngle=field("gradeBeamStirrupHookAngle","زاویه چرخش هر قلاب (درجه) — پیش‌فرض ۱۲۵","125");hookAngle.value="125";
+    const hookAngle=field("gradeBeamStirrupHookAngle","زاویه چرخش هر قلاب (درجه) — پیش‌فرض ۱۳۵","125");hookAngle.value="135";
     const hookExtension=field("gradeBeamStirrupHookExtension","طول مستقیم هر قلاب (mm) — پیش‌فرض ۱۲۰","120");hookExtension.value="120";
     const addStirrups=document.createElement("button");
     addStirrups.type="button";addStirrups.id="gradeBeamStirrupsToBbs";
