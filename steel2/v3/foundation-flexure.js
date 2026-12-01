@@ -1,6 +1,6 @@
 /* SAHROUD STEEL V3 - preliminary rectangular-strip flexural strength solver.
- * Based on ABA 120-1 (1400), clauses 8-2-2-6 and 7-4-1/2.
- * Strength-only As; minimum steel, spacing, development, serviceability and footing-specific detailing remain separate checks.
+ * Based on ABA 120-1 (1400), clauses 8-2-2-6, 7-4-1/2, 9-6-1 and 15-3-1-7.
+ * The 0.0018Ag minimum is a baseline only; two-way footing punching threshold and ABA 10-7-2 relation 3-10 remain pending.
  */
 (function(root){
  "use strict";
@@ -37,7 +37,7 @@
   const AsMin=0.0018*B*h;
   const governingAs=Math.max(strength.As,AsMin);
   const governing=section(governingAs,d,fc,fy);
-  return {...strength,AsStrength:strength.As,AsMin,As:governingAs,governingPhiMn:governing.phiMn,governingPhi:governing.phi,governingEpsT:governing.epsT,minimumControls:AsMin>=strength.As,Mu,b:B,h,fc,fy,stressBlock:"ABA 120-1 (1400), 8-2-2-6",phiRule:"ABA 120-1 (1400), Table 7-2 and 7-4-2",status:governing.phiMn+1e-6>=Mu?"strength_pass":"fail",scope:"بزرگترِ فولاد مقاومت خمشی و حداقل 0.0018Ag؛ کنترل ویژه رابطه 3-10 دال دوطرفه و سایر کنترل‌ها هنوز انجام نشده‌اند."};
+  return {...strength,AsStrength:strength.As,AsMin,As:governingAs,governingPhiMn:governing.phiMn,governingPhi:governing.phi,governingEpsT:governing.epsT,minimumControls:AsMin>=strength.As,minimumSteelStatus:"baseline_0018Ag_pending_two_way_punching_check",Mu,b:B,h,fc,fy,stressBlock:"ABA 120-1 (1400), 8-2-2-6",phiRule:"ABA 120-1 (1400), Table 7-2 and 7-4-2",status:governing.phiMn+1e-6>=Mu?"strength_pass":"fail",scope:"بزرگترِ فولاد مقاومت خمشی و حداقل پایه 0.0018Ag؛ برای پی دوطرفه، کنترل آستانه تنش پانچ و در صورت لزوم رابطه 3-10 آبا هنوز انجام نشده است. فاصله، مهاری، وصله و بهره‌برداری نیز کنترل نشده‌اند."};
  }
  root.SahroudSteelFoundationFlexure={design,section,beta1,alpha1};
 })(typeof window!=="undefined"?window:globalThis);
