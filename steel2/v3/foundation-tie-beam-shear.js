@@ -1,7 +1,7 @@
 /* SAHROUD STEEL V3 — preliminary grade-beam one-way shear and stirrup sizing.
  * ABA 120-1 (1400): 8-4-2, 8-4-4, 8-4-5, 11-5-1-2, 11-5-2.
  * Axial force is intentionally set to zero; member classification, seismic detailing,
- * maximum spacing, hooks/anchorage and torsion are not certified by this restricted module.
+ * member classification, seismic detailing, hooks/anchorage and torsion are not certified by this restricted module.
  */
 (function(root){
  "use strict";
@@ -37,7 +37,7 @@
   const maxLongitudinalSpacing=highVsSpacingBranch?Math.min(d/4,300):Math.min(d/2,600);
   const maxTransverseLegSpacing=highVsSpacingBranch?Math.min(d/2,300):Math.min(d,600);
   const transverseCoreWidth=bw-2*cover-stirrupDia;
-  const transverseLegSpacing=legs>1?transverseCoreWidth/(legs-1):Infinity;
+  // Assumes effective vertical legs are uniformly distributed across the stirrup core.\n  const transverseLegSpacing=legs>1?transverseCoreWidth/(legs-1):Infinity;
   const longitudinalSpacingPass=!shearReinforcementRequired||spacing<=maxLongitudinalSpacing+1e-9;
   const transverseSpacingPass=!shearReinforcementRequired||transverseLegSpacing<=maxTransverseLegSpacing+1e-9;
   const spacingLimitPass=longitudinalSpacingPass&&transverseSpacingPass;
@@ -51,7 +51,7 @@
    AvOverSProvided,VsProvided,phiVn,maxVs,maxShearPass,providedStrengthPass,providedPass,
    shearReinforcementRequired,highVsSpacingBranch,maxLongitudinalSpacing,maxTransverseLegSpacing,transverseCoreWidth,transverseLegSpacing,longitudinalSpacingPass,transverseSpacingPass,spacingLimitPass,
    spacingLimitStatus:shearReinforcementRequired?(spacingLimitPass?"pass":"fail"):"not_applicable",
-   scope:"غربال مقدماتی برش یک‌طرفه شناژ با Nu=0، بتن معمولی، خاموت قائم دو یا چندساق و بدون پیچش؛ کنترل طبقه‌بندی عضو، استثناهای جدول حداقل خاموت، قلاب و مهاری، ضوابط لرزه‌ای فصل ۲۰، برش-پیچش، ترک، استثناهای حداقل خاموت و جزئیات اجرایی کامل نشده است. نتیجه مجوز اجرا نیست."
+   scope:"غربال مقدماتی برش یک‌طرفه شناژ با Nu=0، بتن معمولی، خاموت قائم دو یا چندساق و بدون پیچش؛ فاصله‌های طولی و عرضی طبق بند ۱۱-۵-۶-۳ غربال شده‌اند، اما طبقه‌بندی عضو، استثناهای جدول حداقل خاموت، قلاب و مهاری، ضوابط لرزه‌ای فصل ۲۰، برش-پیچش، ترک و جزئیات اجرایی کامل نشده است. نتیجه مجوز اجرا نیست."
   };
  }
  root.SahroudSteelGradeBeamShear={design};
