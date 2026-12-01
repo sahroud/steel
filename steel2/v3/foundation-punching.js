@@ -13,7 +13,7 @@
   if(!(Pu>0&&q>=0&&B>0&&L>0&&cx>0&&cz>0&&d>0&&fc>=17&&fc<=70&&fy>0&&fy<=550))throw Error("مقادیر بار، هندسه یا مصالح خارج از محدوده معتبرند.");
   if(cx>=B||cz>=L)throw Error("ابعاد ستون باید از ابعاد پی کوچک‌تر باشد.");
   if((B-cx)/2<d/2000||(L-cz)/2<d/2000)throw Error("محیط بحرانی پانچ تا لبه پی بریده می‌شود؛ این نسخه فقط محیط داخلی بسته را کنترل می‌کند.");
-  const b0=2*(cx+cz+2*d); // mm
+  const b0=2*(cx*1000+cz*1000+2*d); // mm
   const area=(cx+d/1000)*(cz+d/1000); // m2, critical section offset d/2
   const soilInside=q*area; // kN, uniform pressure only
   const Vu=Math.max(0,Pu-soilInside); // kN
