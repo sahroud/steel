@@ -228,7 +228,7 @@
       "λs="+fmt(punch.lambdaS)+" | β="+fmt(punch.beta)+" | αs="+fmt(punch.alphaS)+" | vc حاکم="+fmt(punch.vc)+" MPa | φ="+fmt(punch.phi)+" | φvc="+fmt(punch.phiVc)+" MPa",
       "آستانه بند 10-7-2: "+fmt(punch.minSteelThreshold)+" MPa؛ "+(punch.relation3_10Applies?"رابطه 3-10 فعال است؛ As,min برای نوار یک‌متری="+fmt(punch.AsMinRelation3_10)+" mm²/m":"رابطه 3-10 فعال نیست؛ حداقل پایه 0.0018Ag ملاک اولیه می‌ماند."),
       punch.scope
-     ].join("\\n");
+     ].join("\n");
     }catch(punchError){punchingReport="کنترل ظرفیت پانچ انجام نشد: "+punchError.message;}
    }
    shearOut.textContent=[
