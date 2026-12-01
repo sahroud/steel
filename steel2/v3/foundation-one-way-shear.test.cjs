@@ -32,7 +32,8 @@ test("footing slab minimum shear reinforcement follows ABA 9-6-2 trigger and 11-
  assert.equal(r.Z.AvOverSMin,0);
 });
 test("footing slab does not apply the beam half-strength trigger",()=>{
- const r=engine.design({...base,VuX:riskThreshold(),VuZ:175});
+ const belowThreshold=engine.design(base).X.phiVc*0.9;
+ const r=engine.design({...base,VuX:belowThreshold,VuZ:175});
  assert.equal(r.X.minShearTrigger,false);
  assert.equal(r.X.AvOverSMin,0);
  assert.equal(r.X.status,"one_way_shear_pass");
