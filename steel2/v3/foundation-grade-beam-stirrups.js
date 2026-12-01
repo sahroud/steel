@@ -30,15 +30,15 @@
   const polar=(cx,cy,angle)=>[cx+r*Math.cos(angle*rad),cy+r*Math.sin(angle*rad)];
   // Open, continuous bar path: first inward hook, three 90-degree corners,
   // second inward hook. Every bend is represented by start/mid/end points.
-  const hook1Center=[-hx+r,yb+r];
+  const hook1Center=[-hx+3*r,yb+r];
   const hook1Start=polar(hook1Center[0],hook1Center[1],270-hookAngleDeg);
   const hook1Mid=polar(hook1Center[0],hook1Center[1],270-hookAngleDeg/2);
   const hook1End=polar(hook1Center[0],hook1Center[1],270);
   const hook1Tangent=[Math.cos((360-hookAngleDeg)*rad),Math.sin((360-hookAngleDeg)*rad)];
   const hook1Tip=[hook1Start[0]-hook1Tangent[0]*hookExtensionMm,
                   hook1Start[1]-hook1Tangent[1]*hookExtensionMm];
-  const hook2Center=[-hx+r,yb+r];
-  const hook2Start=[-hx,yb+r];
+  const hook2Center=[-hx+r,yb+3*r];
+  const hook2Start=[-hx,yb+3*r];
   const hook2Mid=polar(hook2Center[0],hook2Center[1],180+hookAngleDeg/2);
   const hook2End=polar(hook2Center[0],hook2Center[1],180+hookAngleDeg);
   const hook2Tangent=[Math.cos((270+hookAngleDeg)*rad),Math.sin((270+hookAngleDeg)*rad)];
