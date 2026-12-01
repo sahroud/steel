@@ -193,4 +193,86 @@
       }
     });
   }
+
+  // Add only explicitly routed, straight grade-beam longitudinal bars to BBS.
+  const routePanel = document.getElementById("gradeBeamRoutePanel");
+  if (routePanel && !document.getElementById("gradeBeamBarsToBbs")) {
+    const elevationLabel = document.createElement("label");
+    elevationLabel.className = "wide";
+    elevationLabel.textContent = "تراز زیر شناژ در دستگاه مختصات مدل (m) — ورود صریح الزامی";
+    const elevationInput = document.createElement("input");
+    elevationInput.id = "gradeBeamBottomElevationM";
+    elevationInput.type = "number";
+    elevationInput.step = "0.001";
+    elevationInput.placeholder = "تراز واقعی کف شناژ از نقشه/مدل";
+    elevationLabel.appendChild(elevationInput);
+    const addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.id = "gradeBeamBarsToBbs";
+    addButton.className = "secondary";
+    addButton.textContent = "افزودن میلگردهای طولی شناژ به پیش‌نویس BBS";
+    const status = document.createElement("pre");
+    status.id = "gradeBeamBarsToBbsResult";
+    status.className = "readiness";
+    status.style.whiteSpace = "pre-wrap";
+    status.setAttribute("aria-live", "polite");
+    routePanel.appendChild(elevationLabel);
+    routePanel.appendChild(addButton);
+    routePanel.appendChild(status);
+    addButton.addEventListener("click", function () {
+      try {
+        const get = name => {
+          const el = form.elements.namedItem(name);
+          return el && String(el.value).trim() !== "" ? Number(el.value) : NaN;
+        };
+        if (!window.SahroudSteelTieBeams || !window.SahroudSteelGradeBeamSection ||
+            !window.SahroudSteelGradeBeamBars || !window.SahroudSteelFoundationBBS)
+          throw new Error("موتور مسیر، مقطع یا BBS بارگذاری نشده است.");
+        const model = window.SahroudSteelV3Model;
+        if (!model) throw new Error("ابتدا مدل هندسی پروژه را تولید کنید.");
+        const routePayload = JSON.parse(document.getElementById("gradeBeamPathsInput").value);
+        const checkedRoutes = window.SahroudSteelTieBeams.calculate(model, routePayload);
+        const bottomElevationM = Number(elevationInput.value);
+        if (!Number.isFinite(bottomElevationM))
+          throw new Error("تراز زیر شناژ را بر اساس نقشه/مدل وارد کنید؛ مقدار حدسی پذیرفته نیست.");
+        const widthMm = get("gradeBeamWidth") * 1000;
+        const heightMm = get("gradeBeamHeight") * 1000;
+        const sectionInput = {
+          widthMm, heightMm,
+          coverMm: get("gradeBeamCover"),
+          stirrupDiaMm: get("gradeBeamStirrupDia"),
+          clearSpacingMm: get("gradeBeamClearSpacing"),
+          topCount: get("gradeBeamTopBars"),
+          topDiaMm: get("gradeBeamTopBarDia"),
+          bottomCount: get("gradeBeamBottomBars"),
+          bottomDiaMm: get("gradeBeamBottomBarDia")
+        };
+        const built = window.SahroudSteelGradeBeamBars.calculate({
+          paths: checkedRoutes.paths,
+          section: {widthMm,heightMm},
+          sectionInput,
+          bottomElevationM
+        });
+        let existing = {bars:[]};
+        if (input.value.trim()) existing = JSON.parse(input.value);
+        if (!existing || !Array.isArray(existing.bars))
+          throw new Error("پیش‌نویس فعلی BBS باید شامل آرایه bars باشد.");
+        const existingMarks = new Set(existing.bars.map(x => String(x.mark || "")));
+        for (const bar of built.bars) {
+          if (existingMarks.has(bar.mark)) throw new Error("شناسه میلگرد تکراری در BBS: " + bar.mark);
+          existingMarks.add(bar.mark);
+        }
+        const payload = {bars: existing.bars.concat(built.bars)};
+        window.SahroudSteelFoundationBBS.calculate(payload);
+        input.value = JSON.stringify(payload, null, 2);
+        input.dispatchEvent(new Event("input", {bubbles:true}));
+        status.textContent = "افزوده شد: " + built.totalBars + " میلگرد طولی در " +
+          built.routes.length + " مسیر شناژ. مسیر گوشه‌دار یا شیب‌دار پذیرفته نمی‌شود. " + built.warning;
+        result.textContent = "میلگردهای طولی شناژ به پیش‌نویس BBS افزوده شدند؛ برای محاسبه جدول، دکمه محاسبه BBS را بزنید.";
+      } catch (error) {
+        status.textContent = "افزودن به BBS انجام نشد: " + (error && error.message ? error.message : String(error));
+      }
+    });
+  }
+
 })();
