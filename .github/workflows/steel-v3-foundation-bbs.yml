@@ -1,0 +1,22 @@
+name: SAHROUD STEEL V3 foundation BBS tests
+on:
+  push:
+    paths:
+      - "steel2/v3/foundation-bbs.js"
+      - "steel2/v3/foundation-bbs.test.cjs"
+      - ".github/workflows/steel-v3-foundation-bbs.yml"
+  pull_request:
+    paths:
+      - "steel2/v3/foundation-bbs.js"
+      - "steel2/v3/foundation-bbs.test.cjs"
+      - ".github/workflows/steel-v3-foundation-bbs.yml"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node steel2/v3/foundation-bbs.test.cjs
+        working-directory: .
