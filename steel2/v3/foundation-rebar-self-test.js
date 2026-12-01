@@ -75,6 +75,21 @@
    assert(z.providedSteelTotal+1e-8>=z.requiredSteelTotal,"regional provided steel insufficient at beta="+beta);
    assert(z.regions.every(x=>x.provided+1e-8>=x.required),"regional As provision below requirement at beta="+beta);
   });
+  const reverseInput={...validInput(),B:3.6,L:1.8,cover:75,coverB:60,coverL:90};
+  const reverseResult=root.SahroudSteelFoundationRebar.calculate(reverseInput);
+  const reverseLayout=reverseResult.shortDirectionLayout;
+  assert(reverseLayout&&reverseLayout.axis==="Z"&&reverseLayout.distributionAxis==="B","reversed rectangle must transfer three-band layout to Z bars distributed across B");
+  assert(reverseLayout.regions.length===3&&reverseLayout.totalBars>0,"reversed rectangle must create three reinforcement bands");
+  assert(close(reverseLayout.barLength,1800-2*(90+8),1e-10),"reversed short-bar cut length must use L-side cover");
+  assert(close(reverseLayout.regions[0].edgeOffset,68,1e-10),"reversed outer-band cover must use B-side cover");
+  assert(reverseLayout.regions.every(x=>x.provided+1e-8>=x.required),"reversed rectangle band steel must meet its allocated input As");
+  assert(close(reverseLayout.requiredSteelTotal,1000*3.6,1e-7),"reversed rectangle required steel integration mismatch");
+  assert(reverseLayout.providedSteelTotal+1e-8>=reverseLayout.requiredSteelTotal,"reversed rectangle supplied steel is insufficient");
+  assert(reverseResult.axes.find(x=>x.name==="X").count>0&&reverseResult.axes.find(x=>x.name==="Z").count>0,"both reinforcement directions must remain present in reversed rectangle");
+  const reversePositions=reverseLayout.regions.flatMap(x=>x.positions).sort((a,b)=>a-b);
+  assert(reversePositions.every((x,i)=>Number.isFinite(x)&&(i===0||x>reversePositions[i-1])),"reversed layout positions must be finite, unique, and ordered");
+  const reverseObstacle=root.SahroudSteelFoundationRebar.calculate({...reverseInput,planObstacles:[{name:"مانع در مسیر شبکه کوتاه Z",xMin:-1810,xMax:-1800,zMin:-10,zMax:10}]}).planObstacleCheck;
+  assert(reverseObstacle.conflicts.some(x=>x.axis==="Z"),"obstacle collision screening must use the transferred Z short-axis layout");
   const square=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:1.8}).shortDirectionDistribution;
   assert(square===null,"square footing must not create rectangular band distribution");
   const verticalInput={...validInput(),verticalLayers:{bottomAxis:"X",topClearGapMm:25,topCoverMm:50,thicknessMm:300}};
@@ -180,7 +195,7 @@
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:Array.from({length:101},(_,n)=>({xMin:0,xMax:1,zMin:0,zMax:1}))}),"نباید از 100 مورد بیشتر باشد");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:0,zMin:0,zMax:10}]}),"مختصات مستطیل مانع");
   throws(()=>root.SahroudSteelFoundationRebar.calculate({...validInput(),planObstacles:[{xMin:0,xMax:10,zMin:0,zMax:10,clearanceMm:-1}]}),"فاصله آزاد مانع");
-  return {passed:true,checks:118,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
+  return {passed:true,checks:128,reference:{count:a.count,actualSpacingMm:a.actualSpacing,AsProvided:a.provided,cutLengthMm:a.cutLength,totalLengthM:a.totalM,weightKg:a.weight},scope:"فقط هندسه و برآورد فولاد؛ نه طراحی آیین‌نامه‌ای"};
  }
  root.SahroudSteelFoundationRebarTests={run};
  try{root.SahroudSteelFoundationRebarTestResult=run();}
