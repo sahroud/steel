@@ -7,7 +7,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+"/foundation-punching.js","utf8"),c
 const engine=context.window.SahroudSteelFoundationPunching;
 test("ABA punching: enclosed concentric interior footing passes and reports section",()=>{
  const r=engine.design({Pu:500,q:500/4.84,B:2.2,L:2.2,cx:.4,cz:.4,d:650,fc:25,fy:400});
- assert.equal(r.status,"punching_pass");
+ assert.equal(r.status,"punching_shear_component_pass");
  assert.equal(r.b0,4200);
  assert.ok(r.phiVc>=r.vu);
  assert.ok(r.lambdaS<1);
@@ -21,7 +21,7 @@ test("ABA relation 3-10 threshold activates minimum flexural steel",()=>{
 });
 test("punching failure is detected",()=>{
  const r=engine.design({Pu:4000,q:4000/4.84,B:2.2,L:2.2,cx:.4,cz:.4,d:650,fc:25,fy:400});
- assert.equal(r.status,"punching_fail");
+ assert.equal(r.status,"punching_shear_component_fail");
 });
 test("edge/corner or truncated critical perimeter is rejected",()=>{
  assert.throws(()=>engine.design({Pu:500,q:500/4.84,B:1.0,L:1.0,cx:.4,cz:.4,d:650,fc:25,fy:400}),/محیط بحرانی/);
