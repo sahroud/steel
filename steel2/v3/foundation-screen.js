@@ -232,8 +232,8 @@
  flexBtn?.addEventListener("click",()=>{
   try{
    const B=value("footingWidth"),L=value("footingLength"),cx=value("columnWidthX"),cz=value("columnWidthZ"),Pu=value("footingPu");
-   /* Use factored Mux/Muz from the same ultimate combination as Pu. */
-   const Mux=value("footingMux"),Muz=value("footingMuz");
+   const Mux=value("footingMux"),Muz=value("footingMuz"),d=value("footingEffectiveDepth")*1000;
+   const fc=value("footingFc"),fy=value("footingFy");
    const missing=[];
    if(!(B>0))missing.push("عرض پی B");
    if(!(L>0))missing.push("طول پی L");
@@ -242,6 +242,9 @@
    if(!(Pu>0))missing.push("نیروی محوری ضریب‌دار Pu");
    if(!Number.isFinite(Mux))missing.push("لنگر ضریب‌دار Mux");
    if(!Number.isFinite(Muz))missing.push("لنگر ضریب‌دار Muz");
+   if(!(d>0))missing.push("عمق مؤثر d");
+   if(!(fc>0))missing.push("مقاومت فشاری بتن fc'");
+   if(!(fy>0))missing.push("مقاومت تسلیم میلگرد fy");
    if(missing.length)throw Error("ورودی‌های لازم کامل نیست: "+missing.join("، "));
    if(cx>=B||cz>=L)throw Error("ابعاد ستون/پدستال باید از ابعاد پی کوچک‌تر باشد.");
    const edgeX=(B-cx)/2,edgeZ=(L-cz)/2;
@@ -251,31 +254,28 @@
    const qmax=q0+Math.abs(gx)*B/2+Math.abs(gz)*L/2;
    if(qmin<-1e-9)throw Error("فشار گوشه‌ای منفی است؛ تماس جزئی/بلندشدگی در این محاسبه پشتیبانی نمی‌شود.");
    const q=(x,z)=>q0+gx*x+gz*z;
-   /* Simpson integration is exact here because pressure × lever is quadratic. */
    const integrate=(a,b,fn)=>{const m=(a+b)/2;return (b-a)*(fn(a)+4*fn(m)+fn(b))/6;};
-   const mxPerM=(z)=>{
-    const pos=integrate(cx/2,B/2,x=>q(x,z)*(x-cx/2));
-    const neg=integrate(-B/2,-cx/2,x=>q(x,z)*(-cx/2-x));
-    return {pos,neg};
-   };
-   const mzPerM=(x)=>{
-    const pos=integrate(cz/2,L/2,z=>q(x,z)*(z-cz/2));
-    const neg=integrate(-L/2,-cz/2,z=>q(x,z)*(-cz/2-z));
-    return {pos,neg};
-   };
-   const mxEdges=[mxPerM(-L/2),mxPerM(L/2)];
-   const mzEdges=[mzPerM(-B/2),mzPerM(B/2)];
+   const mxPerM=z=>({pos:integrate(cx/2,B/2,x=>q(x,z)*(x-cx/2)),neg:integrate(-B/2,-cx/2,x=>q(x,z)*(-cx/2-x))});
+   const mzPerM=x=>({pos:integrate(cz/2,L/2,z=>q(x,z)*(z-cz/2)),neg:integrate(-L/2,-cz/2,z=>q(x,z)*(-cz/2-z))});
    const maxAbs=arr=>Math.max(...arr.flatMap(v=>[Math.abs(v.pos),Math.abs(v.neg)]));
-   const MuX=maxAbs(mxEdges),MuZ=maxAbs(mzEdges);
+   const MuX=maxAbs([mxPerM(-L/2),mxPerM(L/2)]);
+   const MuZ=maxAbs([mzPerM(-B/2),mzPerM(B/2)]);
+   if(!window.SahroudSteelFoundationFlexure)throw Error("موتور مقاومت خمشی آبا بارگذاری نشده است.");
+   const designX=window.SahroudSteelFoundationFlexure.design({Mu:MuX,d,fc,fy});
+   const designZ=window.SahroudSteelFoundationFlexure.design({Mu:MuZ,d,fc,fy});
+   const asX=Math.ceil(designX.As),asZ=Math.ceil(designZ.As);
+   const fieldX=document.getElementById("footingAsReqX"),fieldZ=document.getElementById("footingAsReqZ");
+   if(!fieldX||!fieldZ)throw Error("فیلدهای سطح فولاد دو راستا در فرم پیدا نشدند.");
+   fieldX.value=String(asX);fieldZ.value=String(asZ);
    flexOut.textContent=[
-    "تقاضای خمشی دومحوره مقدماتی در وجه ستون — بدون کنترل ظرفیت",
+    "تقاضای خمشی و فولاد لازم از مقاومت مقطع نواری — روش طرح مقاومت آبا",
     "فرض: فشار خطی زیر پی و تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
-    "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m",
-    "دامنه فشار گوشه‌ای: qmin="+fmt(qmin)+" تا qmax="+fmt(qmax)+" kPa.",
-    "بیشینه تقاضای خمشی X در وجه ستون: MuX="+fmt(MuX)+" kN.m/m؛ بیشینه دو سمت و دو لبه عرضی کنترل شده است.",
-    "بیشینه تقاضای خمشی Z در وجه ستون: MuZ="+fmt(MuZ)+" kN.m/m؛ بیشینه دو سمت و دو لبه عرضی کنترل شده است.",
-    "این مقادیر، تقاضای هر متر عرض نوار در وجه ستون تحت فشار خطی‌اند؛ وزن پی/خاک، بارهای گسترده، اثر ستون/پدستال خارج از مرکز، تماس جزئی و پی‌های نامنظم منظور نشده‌اند.",
-    "ظرفیت خمشی، As لازم، حداقل/حداکثر آرماتور، فاصله میلگرد، ترک‌خوردگی، طول مهاری، برش پانچ با انتقال لنگر و ضوابط لرزه‌ای هنوز محاسبه نشده‌اند. این خروجی برای نقشه اجرایی یا تأیید پی کافی نیست."
+    "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m | qmin="+fmt(qmin)+" تا qmax="+fmt(qmax)+" kPa.",
+    "تقاضای خمشی X: MuX="+fmt(MuX)+" kN.m/m | As لازم از مقاومت="+fmt(designX.As)+" mm²/m | φMn="+fmt(designX.phiMn)+" kN.m/m | φ="+fmt(designX.phi)+" | εt="+designX.epsT.toExponential(3)+".",
+    "تقاضای خمشی Z: MuZ="+fmt(MuZ)+" kN.m/m | As لازم از مقاومت="+fmt(designZ.As)+" mm²/m | φMn="+fmt(designZ.phiMn)+" kN.m/m | φ="+fmt(designZ.phi)+" | εt="+designZ.epsT.toExponential(3)+".",
+    "As مقاومت به‌صورت خودکار در فیلدهای As موردنیاز X و Z قرار گرفت تا آرایش هندسی و BBS با این مقدار مقایسه شود.",
+    "مبنای مقطع: نوار یک‌متری، بلوک فشاری معادل آبا بند ۸-۲-۲-۶ و ضریب کاهش مقاومت جدول ۷-۲ و بند ۷-۴-۲؛ بتن معمولی 17 تا 55 MPa.",
+    "هشدار مهم: این As فقط از مقاومت خمشی مقطع نواری به دست آمده است؛ حداقل فولاد، کنترل نسبت فولاد، محدودیت فاصله، ترک‌خوردگی، طول مهاری/وصله، اثر وزن پی و خاک، پانچ با انتقال لنگر، برش بتن و سایر ضوابط هنوز کامل نیستند. بنابراین مقدار نمایش‌داده‌شده، فولاد نهایی یا نقشه مجاز اجرا نیست."
    ].join("\n");
   }catch(e){if(flexOut)flexOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
