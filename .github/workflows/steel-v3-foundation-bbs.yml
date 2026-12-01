@@ -6,11 +6,15 @@ on:
       - "steel2/v3/foundation-bbs-ui.js"
       - "steel2/v3/index.html"
       - "steel2/v3/foundation-bbs.test.cjs"
+      - "steel2/v3/foundation-grade-beam-bars.js"
+      - "steel2/v3/foundation-grade-beam-bars.test.cjs"
       - ".github/workflows/steel-v3-foundation-bbs.yml"
   pull_request:
     paths:
       - "steel2/v3/foundation-bbs.js"
       - "steel2/v3/foundation-bbs.test.cjs"
+      - "steel2/v3/foundation-grade-beam-bars.js"
+      - "steel2/v3/foundation-grade-beam-bars.test.cjs"
       - ".github/workflows/steel-v3-foundation-bbs.yml"
 jobs:
   test:
@@ -21,6 +25,6 @@ jobs:
         with:
           node-version: "20"
       - name: Check BBS JavaScript syntax
-        run: node --check steel2/v3/foundation-bbs.js && node --check steel2/v3/foundation-bbs-ui.js
-      - run: node steel2/v3/foundation-bbs.test.cjs
+        run: node --check steel2/v3/foundation-bbs.js && node --check steel2/v3/foundation-bbs-ui.js && node --check steel2/v3/foundation-grade-beam-bars.js
+      - run: node steel2/v3/foundation-bbs.test.cjs && node steel2/v3/foundation-grade-beam-bars.test.cjs
         working-directory: .
