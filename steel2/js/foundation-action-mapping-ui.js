@@ -18,6 +18,17 @@
     const batchPayload=JSON.parse(batchInput.value||"{}");
     const batch=root.SahroudFoundationReactionBatch.collectSlsReactionCases(batchPayload);
     const geometryPayload=JSON.parse(input.value||"{}");
+    // The existing soil-pressure solver uses global X/Z axes. Refuse rotated local
+    // systems here rather than silently feeding local moments as global moments.
+    const axisTolerance=1e-6;
+    const canonical={x:{x:1,y:0,z:0},y:{x:0,y:1,z:0},z:{x:0,y:0,z:1}};
+    (geometryPayload.foundations||[]).forEach(item=>{
+     for(const axis of ["x","y","z"]){
+      const actual=item&&item.localAxes&&item.localAxes[axis],expected=canonical[axis];
+      if(!actual||["x","y","z"].some(k=>!Number.isFinite(Number(actual[k]))||Math.abs(Number(actual[k])-expected[k])>axisTolerance))
+       throw new Error("کنترل فشار فعلی فقط محورهای جهانی هم‌راستا X/Y/Z را می‌پذیرد؛ پایه "+String(item&&item.nodeId||"؟")+" محور "+axis+" چرخیده است. برای جلوگیری از خطای تبدیل، این پایه به ورودی فشار خاک منتقل نشد.");
+     }
+    });
     const mapped=root.SahroudFoundationActionMapping.mapSlsReactionBatchToFootingActions({
      batch,reactionSense:sense.value,foundations:geometryPayload.foundations
     });
@@ -28,6 +39,8 @@
     const cases=footing.cases.map(c=>({
      name:/^SLS(?:[-_ ]|$)/i.test(c.loadCase)?c.loadCase:"SLS-"+c.loadCase,
      nameLabel:c.loadCaseLabel,sourceReference:c.sourceReference,
+     serviceabilityCheck:"foundation-bearing",combinationDefinition:c.loadCaseLabel,
+     columnOffsetXM:0,columnOffsetZM:0,
      NkN:c.NkN,MxkNm:c.MxkNm,MzkNm:c.MzkNm,HxkN:c.FxLocalkN,HzkN:c.FzLocalkN
     }));
     soilCases.value=JSON.stringify(cases,null,2);
