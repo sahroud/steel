@@ -31,3 +31,8 @@ test("invalid dimensions and reinforcement are rejected",()=>{
  assert.throws(()=>shear.design({...base,legs:1}),/خارج از محدوده/);
  assert.throws(()=>shear.design({...base,fyt:500}),/خارج از محدوده/);
 });
+
+test("required stirrup spacing is consistent with Av divided by Av/s",()=>{
+ const r=shear.design(base);
+ if(r.AvOverSReq>0)assert.ok(Math.abs(r.requiredSpacingMm-r.Av/r.AvOverSReq)<1e-9);
+});
