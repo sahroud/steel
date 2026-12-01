@@ -20,14 +20,41 @@
   const hx=w/2,yb=q.sectionInput.coverMm+dia/2,yt=q.sectionInput.heightMm-yb;
   const r=q.bendRadiusMm;
   if(r<=0||r>=Math.min(w/2,(yt-yb)/2))throw new Error("شعاع محور خم خاموت باید مثبت و کوچک‌تر از نصف بعد داخلی مقطع باشد.");
-  const k=Math.SQRT1_2;
+  const hookAngleDeg=q.hookAngleDeg===undefined?125:q.hookAngleDeg;
+  const hookExtensionMm=q.hookExtensionMm===undefined?120:q.hookExtensionMm;
+  if(!finite(hookAngleDeg)||hookAngleDeg<=90||hookAngleDeg>=180)
+   throw new Error("زاویه چرخش قلاب باید بیشتر از ۹۰ و کمتر از ۱۸۰ درجه باشد.");
+  if(!finite(hookExtensionMm)||hookExtensionMm<=0)
+   throw new Error("طول مستقیم قلاب باید مثبت و صریح باشد.");
+  const k=Math.SQRT1_2,rad=Math.PI/180,half=hookAngleDeg/2;
+  const polar=(cx,cy,angle)=>[cx+r*Math.cos(angle*rad),cy+r*Math.sin(angle*rad)];
+  // Open, continuous bar path: first inward hook, three 90-degree corners,
+  // second inward hook. Every bend is represented by start/mid/end points.
+  const hook1Center=[-hx+r,yb+r];
+  const hook1Start=polar(hook1Center[0],hook1Center[1],180-half);
+  const hook1Mid=polar(hook1Center[0],hook1Center[1],180-half/2);
+  const hook1End=polar(hook1Center[0],hook1Center[1],270);
+  const hook1Tangent=[Math.cos((270-half)*rad),Math.sin((270-half)*rad)];
+  const hook1Tip=[hook1Start[0]-hook1Tangent[0]*hookExtensionMm,
+                  hook1Start[1]-hook1Tangent[1]*hookExtensionMm];
+  const hook2Center=[-hx+r,yb+r];
+  const hook2Start=[-hx,yb+r];
+  const hook2Mid=polar(hook2Center[0],hook2Center[1],180+half/2);
+  const hook2End=polar(hook2Center[0],hook2Center[1],180+hookAngleDeg);
+  const hook2Tangent=[Math.cos((270+hookAngleDeg)*rad),Math.sin((270+hookAngleDeg)*rad)];
+  const hook2Tip=[hook2End[0]+hook2Tangent[0]*hookExtensionMm,
+                  hook2End[1]+hook2Tangent[1]*hookExtensionMm];
   const local=[
+   hook1Tip,hook1Start,hook1Mid,hook1End,
    [hx-r,yb],[hx-r+r*k,yb+r-r*k],[hx,yb+r],
    [hx,yt-r],[hx-r+r*k,yt-r+r*k],[hx-r,yt],
    [-hx+r,yt],[-hx+r-r*k,yt-r+r*k],[-hx,yt-r],
-   [-hx,yb+r],[-hx+r-r*k,yb+r-r*k],[-hx+r,yb]
+   hook2Start,hook2Mid,hook2End,hook2Tip
   ];
-  const arcTriples=[0,3,6,9].map(startIndex=>({startIndex,bendRadiusMm:r}));
+  const arcTriples=[1,4,7,10,13].map(startIndex=>({startIndex,bendRadiusMm:r}));
+  const hookTipDistance=Math.hypot(hook1Tip[0]-hook2Tip[0],hook1Tip[1]-hook2Tip[1]);
+  if(hookTipDistance<dia+1)
+   throw new Error("دو انتهای قلاب در هندسه انتخابی به هم نزدیک یا متداخل‌اند؛ ابعاد مقطع، شعاع یا طول قلاب را بازبینی کنید.");
   function circumcircle(A,M,C){
    const ux=M[0]-A[0],uy=M[1]-A[1],vx=C[0]-A[0],vy=C[1]-A[1];
    const d=2*(ux*vy-uy*vx);
@@ -62,7 +89,7 @@
   }
   function clearanceToHoop(point){
    let min=Infinity;
-   for(let i=0;i<local.length-1;){
+   for(let i=1;i<local.length-1;){
     const arc=arcByStart.get(i);
     const d=arc?pointArcDistance(point,local[i],local[i+1],local[i+2]):pointSegmentDistance(point,local[i],local[i+1]);
     min=Math.min(min,d);i+=arc?2:1;
@@ -109,16 +136,16 @@
     const mark="GB-"+p.id+"-ST-"+String(i+1).padStart(3,"0");
     if(marks.has(mark))throw new Error("شناسه تکراری خاموت: "+mark);
     marks.add(mark);
-    const points=local.concat([local[0]]).map(([x,y])=>({
+    const points=local.map(([x,y])=>({
      x:(a.x+tx*station)*1000+nx*x,
      y:q.bottomElevationM*1000+y,
      z:(a.z+tz*station)*1000+nz*x
     }));
-    bars.push({mark,description:"خاموت بسته هندسی شناژ "+p.id+"؛ جایگاه "+(i+1)+" از "+count+"؛ قوس‌های محور با شعاع ورودی",diameterMm:dia,quantity:1,points,arcTriples});
+    bars.push({mark,description:"خاموت باز پیوسته شناژ "+p.id+"؛ سه خم گوشه ۹۰ درجه و دو قلاب داخلی "+hookAngleDeg+" درجه با دنباله مستقیم "+hookExtensionMm+" mm؛ شعاع مشترک",diameterMm:dia,quantity:1,points,arcTriples});
    }
    routes.push({id:p.id,lengthM:actual,stirrupCount:count,maximumSpacingMm:q.maxSpacingMm,actualSpacingMm:actualSpacing,endOffsetMm:q.endOffsetMm});
   });
-  return {status:"geometry_only",bars,routes,totalStirrups:bars.length,clearanceChecks,warning:"این خروجی فقط حلقه بسته هندسی خاموت با شعاع محور خم ورودی و فاصله حداکثر اعلام‌شده است. موقعیت میلگردهای طولی در برابر حلقه خاموت از نظر قرارگیری داخل حلقه و فاصله هندسی کنترل شده است. قلاب‌های انتهایی، طول قلاب، وصله، ضوابط لرزه‌ای/برشی، حداقل و حداکثر فاصله آیین‌نامه‌ای، گوشه‌ها و تغییر تراز مسیر کنترل نشده‌اند. فاصله انتخابی ورودی کاربر است و تأیید آیین‌نامه‌ای محسوب نمی‌شود؛ خروجی نقشه اجرایی یا مجوز اجرا نیست."};
+  return {status:"geometry_only",bars,routes,totalStirrups:bars.length,clearanceChecks,warning:"این خروجی هندسه بازِ یک میلگرد پیوسته با سه خم گوشه ۹۰ درجه، دو قوس قلاب "+hookAngleDeg+" درجه و دو دنباله مستقیم "+hookExtensionMm+" mm را نشان می‌دهد. شعاع محور همه خم‌ها یکسان و برابر ورودی است. طول قوس‌ها و دنباله‌ها در مسیر واقعی BBS محاسبه می‌شود. ضوابط مهاری، لرزه‌ای/برشی، حداقل و حداکثر فاصله آیین‌نامه‌ای و تأیید نقشه اجرایی در این ماژول کنترل نشده‌اند؛ خروجی مجوز اجرا نیست."};
  }
  root.SahroudSteelGradeBeamStirrups={calculate};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.SahroudSteelGradeBeamStirrups;
