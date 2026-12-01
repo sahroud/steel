@@ -20,9 +20,10 @@ test("creates uniformly distributed open 3D stirrups with three corners and two 
  assert.ok(Math.abs(Math.hypot(r.bars[0].points[15].x-r.bars[0].points[16].x,r.bars[0].points[15].y-r.bars[0].points[16].y,r.bars[0].points[15].z-r.bars[0].points[16].z)-120)<1e-6);
  assert.equal(r.bars[0].diameterMm,10);
  assert.equal(r.clearanceChecks.length,6);
+ assert.ok(r.hookClearanceMm>=11,"the two hook centre-lines must remain separated by at least the bar diameter plus 1 mm");
  assert.ok(r.clearanceChecks.every(x=>x.pass&&x.clearanceMm>=-0.5));
  const row=bbs.calculate({bars:[r.bars[0]]}).rows[0];
- const expected=2*(410-24)+2*(510-24)-4*12+12*Math.PI*(1.5+250/180)+240;
+ const expected=2*(410-24)+2*(510-24)-10*12+12*Math.PI*(1.5+250/180)+240;
  assert.ok(Math.abs(row.centrelinePathMm-expected)<1e-6);
  assert.equal(row.bendCount,5);
  assert.equal(row.hookExtensionMm,0);
@@ -55,6 +56,7 @@ test("requires explicit spacing, end offset and elevation",()=>{
  assert.throws(()=>calculate(input({bottomElevationM:undefined})),/تراز زیر شناژ/);
  assert.throws(()=>calculate(input({hookAngleDeg:90})),/زاویه چرخش قلاب/);
  assert.throws(()=>calculate(input({hookExtensionMm:0})),/طول مستقیم قلاب/);
+ assert.throws(()=>calculate(input({hookExtensionMm:500})),/فاصله دو قلاب/);
 });
 test("rejects section that fails project minimums",()=>{
  assert.throws(()=>calculate(input({sectionInput:{...sectionInput,topCount:2}})),/حداقل‌های پروژه/);
