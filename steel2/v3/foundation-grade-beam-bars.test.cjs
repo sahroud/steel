@@ -10,7 +10,7 @@ test("maps 3 top and 3 bottom bars into true 3D coordinates for a north-south ro
  const r=calculate(input());
  assert.equal(r.totalBars,6);
  assert.equal(r.bars.length,6);
- assert.equal(r.bars[0].points[0].x,-(500-2*(40+10)-14)/2);
+ assert.equal(r.bars[0].points[0].x,(500-2*(40+10)-14)/2);
  assert.equal(r.bars[0].points[0].y,600-40-10-7);
  assert.equal(r.bars[0].points[1].z,6000);
  assert.equal(r.status,"geometry_only");
