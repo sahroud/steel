@@ -24,6 +24,15 @@ test("minimum shear reinforcement screening threshold is exposed",()=>{
  const r=engine.design({...base,VuX:600,VuZ:175});
  assert.equal(r.X.minShearTrigger,true);
  assert.equal(r.Z.minShearTrigger,false);
+ assert.equal(r.X.status,"one_way_shear_minimum_reinforcement_review");
+ assert.equal(r.status,"one_way_shear_minimum_reinforcement_review");
+ assert.equal(r.X.VsReq,0);
+ assert.equal(r.X.AvOverSReq,0);
+});
+test("a real concrete-capacity failure takes precedence over minimum-reinforcement review",()=>{
+ const r=engine.design({...base,VuX:900,VuZ:175});
+ assert.equal(r.X.status,"one_way_shear_fail");
+ assert.equal(r.status,"one_way_shear_fail");
 });
 test("invalid reinforcement, effective depth, and steel grade are rejected",()=>{
  assert.throws(()=>engine.design({...base,AsX:0}),/خارج از محدوده/);
