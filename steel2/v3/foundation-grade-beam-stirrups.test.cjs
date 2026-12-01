@@ -83,3 +83,19 @@ test("ABA 21-2-2 transverse standard hook geometry is enforced",()=>{
  assert.throws(()=>calculate(input({hookExtensionMm:74})),/طول مستقیم پس از خم/);
  assert.throws(()=>calculate(input({bendRadiusMm:24})),/حداقل قطر داخلی خم/);
 });
+
+test("legacy grade beam bar layout is unchanged when no corner radius is supplied",()=>{
+ const {calculate:layout}=require("./foundation-tie-beam-section.js");
+ const q={widthMm:500,heightMm:600,coverMm:40,stirrupDiaMm:10,clearSpacingMm:25,topCount:3,topDiaMm:14,bottomCount:3,bottomDiaMm:14};
+ const r=layout(q);
+ assert.equal(r.rows.top.positions[0].x,-193);
+ assert.equal(r.rows.top.positions[2].x,193);
+});
+test("ABA corner bend radius shifts longitudinal bars inward to maintain clear distance",()=>{
+ const {calculate:layout}=require("./foundation-tie-beam-section.js");
+ const q={widthMm:500,heightMm:600,coverMm:40,stirrupDiaMm:10,clearSpacingMm:25,topCount:3,topDiaMm:14,bottomCount:3,bottomDiaMm:14,cornerBendRadiusMm:25};
+ const r=layout(q);
+ assert.ok(Math.abs(r.rows.top.positions[0].x+145.36)<0.1);
+ assert.ok(r.rows.top.clearSpacingMm>=25);
+ assert.ok(r.rows.bottom.clearSpacingMm>=25);
+});
