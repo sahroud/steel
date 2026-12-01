@@ -17,7 +17,7 @@ test("ABA relation 3-10 threshold activates minimum flexural steel",()=>{
  const r=engine.design({Pu:2000,q:2000/4.84,B:2.2,L:2.2,cx:.4,cz:.4,d:650,fc:25,fy:400});
  assert.equal(r.relation3_10Applies,true);
  assert.ok(r.AsMinRelation3_10>0);
- assert.ok(r.minSteelThreshold<=r.vu);
+ assert.ok(r.minSteelThreshold<=r.vuv);
 });
 test("punching failure is detected",()=>{
  const r=engine.design({Pu:4000,q:4000/4.84,B:2.2,L:2.2,cx:.4,cz:.4,d:650,fc:25,fy:400});
@@ -28,4 +28,24 @@ test("edge/corner or truncated critical perimeter is rejected",()=>{
 });
 test("invalid concrete and geometry are rejected",()=>{
  assert.throws(()=>engine.design({Pu:500,q:100,B:2,L:2,cx:.4,cz:.4,d:650,fc:10,fy:400}),/خارج از محدوده/);
+});
+
+test("ABA moment transfer increases maximum punching stress and splits moment 60/40",()=>{
+ const base={Pu:1200,q:1200/4.84,B:2.2,L:2.2,cx:.4,cz:.4,d:650,fc:25,fy:400};
+ const centered=engine.design(base);
+ const eccentric=engine.design({...base,Mux:120,gz:12*120/(2.2*Math.pow(2.2,3))});
+ assert.equal(eccentric.gammaF,0.6);
+ assert.equal(eccentric.gammaV,0.4);
+ assert.ok(eccentric.shearFromMx>0);
+ assert.ok(eccentric.vu>centered.vu);
+ assert.ok(eccentric.Jc>0);
+});
+test("biaxial square-column moment transfer is conservatively combined at the corner",()=>{
+ const r=engine.design({Pu:1200,q:1200/4.84,B:2.2,L:2.2,cx:.4,cz:.4,d:650,fc:25,fy:400,
+  Mux:80,Muz:60,gx:12*60/(2.2*Math.pow(2.2,3)),gz:12*80/(2.2*Math.pow(2.2,3))});
+ assert.ok(r.shearFromMx>0&&r.shearFromMz>0);
+ assert.ok(Math.abs(r.vu-r.vuv-r.shearFromMx-r.shearFromMz)<1e-10);
+});
+test("moment transfer refuses a rectangular column rather than guessing gamma factors",()=>{
+ assert.throws(()=>engine.design({Pu:500,q:100,B:2.2,L:2.2,cx:.4,cz:.5,d:650,fc:25,fy:400}),/فقط برای ستون مربعی/);
 });
