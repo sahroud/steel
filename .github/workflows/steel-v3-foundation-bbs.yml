@@ -20,5 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Check BBS JavaScript syntax
+        run: node --check steel2/v3/foundation-bbs.js && node --check steel2/v3/foundation-bbs-ui.js
       - run: node steel2/v3/foundation-bbs.test.cjs
         working-directory: .
