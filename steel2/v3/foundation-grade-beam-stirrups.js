@@ -57,7 +57,7 @@
     const mark="GB-"+p.id+"-ST-"+String(i+1).padStart(3,"0");
     if(marks.has(mark))throw new Error("شناسه تکراری خاموت: "+mark);
     marks.add(mark);
-    const points=local.map(([x,y])=>({
+    const points=local.concat([local[0]]).map(([x,y])=>({
      x:(a.x+tx*station)*1000+nx*x,
      y:q.bottomElevationM*1000+y,
      z:(a.z+tz*station)*1000+nz*x
