@@ -21,7 +21,7 @@ test("ABA one-way shear: insufficient concrete capacity is detected with require
  assert.equal(r.Z.status,"one_way_shear_pass");
 });
 test("minimum shear reinforcement screening threshold is exposed",()=>{
- const r=engine.design({...base,VuX:600,VuZ:175});
+ const r=engine.design({...base,VuX:600,VuZ:175,AsX:20000});
  assert.equal(r.X.minShearTrigger,true);
  assert.equal(r.Z.minShearTrigger,false);
  assert.equal(r.X.status,"one_way_shear_minimum_reinforcement_review");
