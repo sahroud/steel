@@ -25,15 +25,18 @@
    const AvOverSReq=VsReq*1000/(fyt*d); // mm2/mm
    const shearMinThreshold=0.083*sqrtFc*bwMm*d/1000; // kN
    const minShearTrigger=Vu>shearMinThreshold;
+   const status=Vu>phiVc?"one_way_shear_fail":(minShearTrigger?"one_way_shear_minimum_reinforcement_review":"one_way_shear_pass");
    return {axis,Vu,AsPerM,bwMm,rho,lambdaS,vcStress,vcStressMax,vcStressUsed,Vc,phi,phiVc,
-    status:Vu<=phiVc?"one_way_shear_pass":"one_way_shear_fail",
+    status,
     VsReq,AvOverSReq,shearMinThreshold,minShearTrigger,
     note:Vu>phiVc?"ظرفیت بتن کافی نیست؛ آرماتور برشی لازم یا افزایش عمق پی باید بررسی شود. مقدار Av/s فقط تقاضای مقاومتی است و حداقل آرماتور و جزئیات فصل ۱۱ باید جداگانه کنترل شوند.":(minShearTrigger?"با وجود تأمین φVc، آستانه غربال حداقل آرماتور برشی فصل ۱۱ فعال شده و معافیت‌های جدول ۱۱-۲ باید بررسی شود.":"در این غربال، نیاز مقاومتی به آرماتور برشی از بتن بیشتر نیست.")
    };
   }
   const x=direction(VuX,AsX,L*1000,"X");
   const z=direction(VuZ,AsZ,B*1000,"Z");
-  return {status:x.status==="one_way_shear_pass"&&z.status==="one_way_shear_pass"?"one_way_shear_pass":"one_way_shear_fail",
+  const statuses=[x.status,z.status];
+  const overallStatus=statuses.includes("one_way_shear_fail")?"one_way_shear_fail":(statuses.includes("one_way_shear_minimum_reinforcement_review")?"one_way_shear_minimum_reinforcement_review":"one_way_shear_pass");
+  return {status:overallStatus,
    d,fc,lambda,phi,lambdaS,X:x,Z:z,
    scope:"برش یک‌طرفه در مقطع d از وجه ستون، تماس کامل و فشار خطی، بتن معمولی، بدون فولاد برشی اولیه و با کمترین d دو راستا؛ وزن پی/خاک، تماس جزئی، بار متمرکز بین وجه ستون و مقطع، اثر پله/ماهیچه، مهاری آرماتور طولی و طراحی/حداقل خاموت برشی کامل نیستند."};
  }
