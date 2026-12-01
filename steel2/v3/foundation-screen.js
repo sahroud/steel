@@ -177,7 +177,6 @@
    if(!(L>0))missing.push("طول پی L");
    if(!(h>0))missing.push("ضخامت کل پی h");
    if(!(d>0))missing.push("عمق مؤثر d");
-   if(!(h>0))missing.push("ضخامت کل پی h");
    if(!(cx>0))missing.push("عرض ستون در X");
    if(!(cz>0))missing.push("بعد ستون در Z");
    if(!(Pu>0))missing.push("نیروی محوری ضریب‌دار Pu");
@@ -233,7 +232,7 @@
  flexBtn?.addEventListener("click",()=>{
   try{
    const B=value("footingWidth"),L=value("footingLength"),cx=value("columnWidthX"),cz=value("columnWidthZ"),Pu=value("footingPu");
-   const Mux=value("footingMux"),Muz=value("footingMuz"),d=value("footingEffectiveDepth")*1000;
+   const Mux=value("footingMux"),Muz=value("footingMuz"),d=value("footingEffectiveDepth")*1000,h=value("footingThickness")*1000;
    const fc=value("footingFc"),fy=value("footingFy");
    const missing=[];
    if(!(B>0))missing.push("عرض پی B");
@@ -244,6 +243,7 @@
    if(!Number.isFinite(Mux))missing.push("لنگر ضریب‌دار Mux");
    if(!Number.isFinite(Muz))missing.push("لنگر ضریب‌دار Muz");
    if(!(d>0))missing.push("عمق مؤثر d");
+   if(!(h>0))missing.push("ضخامت کل پی h");
    if(!(fc>0))missing.push("مقاومت فشاری بتن fc'");
    if(!(fy>0))missing.push("مقاومت تسلیم میلگرد fy");
    if(missing.length)throw Error("ورودی‌های لازم کامل نیست: "+missing.join("، "));
