@@ -315,6 +315,7 @@
         const sectionInput={
           widthMm,heightMm,coverMm:read("gradeBeamCover"),
           stirrupDiaMm:read("gradeBeamStirrupDia"),
+          cornerBendRadiusMm:Number(bendRadius.value),
           clearSpacingMm:read("gradeBeamClearSpacing"),
           topCount:read("gradeBeamTopBars"),topDiaMm:read("gradeBeamTopBarDia"),
           bottomCount:read("gradeBeamBottomBars"),bottomDiaMm:read("gradeBeamBottomBarDia")
