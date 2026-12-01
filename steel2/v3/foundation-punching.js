@@ -62,8 +62,9 @@
    status:phiVc>=vu?"punching_shear_component_pass":"punching_shear_component_fail",
    Vu,vuv,vu,b0,area,soilInside,beta,alphaS,lambdaS,lambda:1,
    vcA,vcB,vcP,vc,phi,phiVc,minSteelThreshold,relation3_10Applies,AsMinRelation3_10,
-   MscX,MscZ,soilMomentX,soilMomentZ,gammaF,gammaV,Jc,cEdge,
-   shearFromMx,shearFromMz,
+   MscX,MscZ,soilMomentX,soilMomentZ,gammaF,gammaV,
+   flexuralTransferX:gammaF*MscX,flexuralTransferZ:gammaF*MscZ,
+   Jc,cEdge,shearFromMx,shearFromMz,
    momentTransferStatus:(Math.abs(Mux)>1e-9||Math.abs(Muz)>1e-9)?"square_column_ABA_60_40_conservative_biaxial_corner_envelope":"no_unbalanced_moment",
    scope:"ستون داخلی مربعی، محیط بسته، تماس کامل با فشار خطی، بتن معمولی و بدون آرماتور برشی؛ سهم لنگر با γf=0.60 و γv=0.40 و Jc آبا منظور شده و جمع قدرمطلق مؤلفه‌های دو‌محوره در گوشه به‌صورت محافظه‌کارانه گزارش می‌شود. ستون مستطیلی، لبه‌ای/گوشه‌ای، بازشو، پله/پاشنه، تماس جزئی، بتن سبک و اثر وزن پی/خاک خارج از دامنه‌اند."
   };
