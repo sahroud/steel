@@ -4,6 +4,9 @@
  const form=document.getElementById("projectForm");
  const out=document.getElementById("gradeBeamSectionLayoutResult");
  if(!form||!out||!window.SahroudSteelGradeBeamSection)return;
+ const svgNS="http://www.w3.org/2000/svg";
+ let drawing=document.getElementById("gradeBeamSectionDrawing");
+ if(!drawing){drawing=document.createElementNS(svgNS,"svg");drawing.id="gradeBeamSectionDrawing";drawing.setAttribute("role","img");drawing.setAttribute("aria-label","نمای مقطع شناژ و جانمایی میلگردهای طولی");drawing.setAttribute("viewBox","0 0 640 430");drawing.setAttribute("width","100%");drawing.style.maxWidth="640px";drawing.style.display="block";drawing.style.margin="12px auto";drawing.style.background="#fff";drawing.style.border="1px solid #d5dde3";drawing.style.borderRadius="10px";out.insertAdjacentElement("afterend",drawing);}
  const ids={widthMm:"gradeBeamWidth",heightMm:"gradeBeamHeight",coverMm:"gradeBeamCover",stirrupDiaMm:"gradeBeamStirrupDia",clearSpacingMm:"gradeBeamClearSpacing",topCount:"gradeBeamTopBars",topDiaMm:"gradeBeamTopBarDia",bottomCount:"gradeBeamBottomBars",bottomDiaMm:"gradeBeamBottomBarDia"};
  const fmt=n=>Number(n).toLocaleString("fa-IR",{maximumFractionDigits:2});
  function update(){
