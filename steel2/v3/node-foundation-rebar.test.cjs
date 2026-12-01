@@ -28,3 +28,18 @@ test("SAHROUD STEEL V3 foundation reinforcement geometry self-tests", () => {
     }));
   assert.equal(sandbox.SahroudSteelFoundationRebarTestResult.checks, 118);
 });
+
+test("SAHROUD STEEL V3 foundation support coordinates come from exact frame bases", () => {
+  const root = path.resolve(__dirname);
+  const sandbox = {};
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  for (const file of ["engine-geometry.js", "geometry-self-test.js"]) {
+    const source = fs.readFileSync(path.join(root, file), "utf8");
+    new vm.Script(source, { filename: file });
+    vm.runInContext(source, sandbox, { filename: file, timeout: 5000 });
+  }
+  const result = sandbox.SahroudSteelGeometryTests?.run();
+  assert.equal(result?.passed, true, JSON.stringify(result));
+  for (const item of result.tests) assert.equal(item.supports, 14);
+});
