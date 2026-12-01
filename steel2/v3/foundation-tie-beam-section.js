@@ -17,9 +17,14 @@
   const insideHeight=h-2*(c+s);
   if(insideWidth<=0||insideHeight<=0)throw new Error("ابعاد داخلی خاموت با پوشش و قطر خاموت سازگار نیست.");
   function row(name,count,dia,y){
-   const centreSpan=insideWidth-dia;
-   if(centreSpan<0)throw new Error("قطر میلگرد "+name+" در عرض مفید مقطع جا نمی‌گیرد.");
+   const cornerRadius=finite(q.cornerBendRadiusMm)?q.cornerBendRadiusMm:0;
+   if(cornerRadius<0)throw new Error("شعاع خم گوشه نمی‌تواند منفی باشد.");
+   const requiredClearance=(s+dia)/2;
+   const edgeInset=cornerRadius>0?cornerRadius+2*Math.sqrt(cornerRadius*requiredClearance):c+s+dia/2;
+   const centreSpan=2*(b/2-c-s/2-edgeInset);
+   if(centreSpan<0)throw new Error("با شعاع خم گوشه و قطر میلگرد، فضای کافی برای جانمایی ردیف "+name+" باقی نمی‌ماند.");
    const spacing=count>1?centreSpan/(count-1):null;
+   if(spacing!==null&&spacing-dia+1e-9<clear)throw new Error("فاصله آزاد میلگردهای ردیف "+name+" با رعایت شعاع خم گوشه کمتر از مقدار ورودی می‌شود.");
    const clearActual=spacing===null?null:spacing-dia;
    const positions=Array.from({length:count},(_,i)=>({
     mark:name+"-"+(i+1),x:count===1?0:-centreSpan/2+i*spacing,y
@@ -38,11 +43,11 @@
   const projectMinimumsPass=Object.values(projectMinimums).every(Boolean);
   const geometryPass=top.clearSpacingPass&&bottom.clearSpacingPass&&verticalPass;
   return {status:geometryPass?"geometric_layout_pass":"geometric_layout_fail",
-   units:"mm",section:{widthMm:b,heightMm:h,coverMm:c,stirrupDiaMm:s,insideStirrupWidthMm:insideWidth,insideStirrupHeightMm:insideHeight},
+   units:"mm",section:{widthMm:b,heightMm:h,coverMm:c,stirrupDiaMm:s,cornerBendRadiusMm:q.cornerBendRadiusMm||0,insideStirrupWidthMm:insideWidth,insideStirrupHeightMm:insideHeight},
    stirrup:{outerWidthMm:b-2*c,outerHeightMm:h-2*c,centrelineWidthMm:b-2*c-s,centrelineHeightMm:h-2*c-s},
    rows:{top,bottom},verticalClearSpacingMm:verticalClear,verticalClearSpacingPass:verticalPass,
    projectMinimums,projectMinimumsPass,geometryPass,
-   warning:"این خروجی فقط جانمایی هندسی یک ردیف بالا و یک ردیف پایین را با پوشش تا سطح بیرونی خاموت کنترل می‌کند. کنترل مقاومت، حداقل/حداکثر فولاد آیین‌نامه‌ای، فاصله ضابطه‌ای، خاموت برشی، مهاری، وصله، گوشه‌ها و تداخل با اتصالات انجام نشده است. حداقل‌های پروژه، الزام عمومی آیین‌نامه نیستند."};
+   warning:"این خروجی فقط جانمایی هندسی یک ردیف بالا و یک ردیف پایین را با پوشش تا سطح بیرونی خاموت و در صورت ورود شعاع، فاصله از قوس خم گوشه کنترل می‌کند. کنترل مقاومت، حداقل/حداکثر فولاد آیین‌نامه‌ای، فاصله ضابطه‌ای، خاموت برشی، مهاری، وصله، گوشه‌ها و تداخل با اتصالات انجام نشده است. حداقل‌های پروژه، الزام عمومی آیین‌نامه نیستند."};
  }
  root.SahroudSteelGradeBeamSection={calculate};
 })(typeof window!=="undefined"?window:globalThis);
