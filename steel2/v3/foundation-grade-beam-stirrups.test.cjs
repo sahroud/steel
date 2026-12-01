@@ -14,7 +14,9 @@ test("creates uniformly distributed closed 3D stirrups and respects maximum spac
  assert.ok(r.routes[0].actualSpacingMm<=200);
  assert.equal(r.bars[0].points.length,13);
  assert.equal(r.bars[0].arcTriples.length,4);
- assert.equal(r.bars[0].diameterMm,10);\n assert.equal(r.clearanceChecks.length,6);\n assert.ok(r.clearanceChecks.every(x=>x.pass&&x.clearanceMm>=-0.5));
+ assert.equal(r.bars[0].diameterMm,10);
+ assert.equal(r.clearanceChecks.length,6);
+ assert.ok(r.clearanceChecks.every(x=>x.pass&&x.clearanceMm>=-0.5));
  const row=bbs.calculate({bars:[r.bars[0]]}).rows[0];
  const expected=2*(410-24)+2*(510-24)+2*Math.PI*12;
  assert.ok(Math.abs(row.centrelinePathMm-expected)<1e-6);
@@ -37,7 +39,8 @@ test("rejects corners, slopes and invalid bend radius",()=>{
  assert.throws(()=>calculate(input({paths:[corner]})),/شکست یا گوشه/);
  const slope={id:"S",points:[{x:0,y:0,z:0},{x:0,y:0.1,z:6}]};
  assert.throws(()=>calculate(input({paths:[slope]})),/شیب قائم/);
- assert.throws(()=>calculate(input({bendRadiusMm:300})),/شعاع محور خم/);\n assert.throws(()=>calculate(input({bendRadiusMm:25})),/تداخل هندسی میلگرد طولی/);
+ assert.throws(()=>calculate(input({bendRadiusMm:300})),/شعاع محور خم/);
+ assert.throws(()=>calculate(input({bendRadiusMm:25})),/تداخل هندسی میلگرد طولی/);
 });
 test("requires explicit spacing, end offset and elevation",()=>{
  assert.throws(()=>calculate(input({maxSpacingMm:undefined})),/maxSpacingMm/);
