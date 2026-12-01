@@ -275,4 +275,72 @@
     });
   }
 
+
+  // Generate closed, rounded 3D stirrup loops only from explicit route and spacing inputs.
+  if (routePanel && !document.getElementById("gradeBeamStirrupsToBbs")) {
+    const field = (id, labelText, placeholder) => {
+      const label=document.createElement("label");
+      label.textContent=labelText;
+      const el=document.createElement("input");
+      el.id=id;el.type="number";el.step="1";el.min="1";el.placeholder=placeholder;
+      label.appendChild(el);routePanel.appendChild(label);return el;
+    };
+    const maxSpacing=field("gradeBeamStirrupMaxSpacing","حداکثر فاصله خاموت‌ها (mm) — ورودی صریح","مثلاً مطابق نقشه محاسباتی");
+    const endOffset=field("gradeBeamStirrupEndOffset","فاصله محور اولین/آخرین خاموت از انتهای شناژ (mm)","مقدار واقعی از جزئیات");
+    const bendRadius=field("gradeBeamStirrupBendRadius","شعاع محور خم خاموت (mm)","شعاع تأییدشده جزئیات");
+    const addStirrups=document.createElement("button");
+    addStirrups.type="button";addStirrups.id="gradeBeamStirrupsToBbs";
+    addStirrups.className="secondary";addStirrups.textContent="تولید خاموت‌های سه‌بعدی و افزودن به BBS";
+    const stirrupStatus=document.createElement("pre");
+    stirrupStatus.id="gradeBeamStirrupsToBbsResult";stirrupStatus.className="readiness";
+    stirrupStatus.style.whiteSpace="pre-wrap";stirrupStatus.setAttribute("aria-live","polite");
+    routePanel.appendChild(addStirrups);routePanel.appendChild(stirrupStatus);
+    addStirrups.addEventListener("click",function(){
+      try{
+        if(!window.SahroudSteelTieBeams||!window.SahroudSteelGradeBeamSection||
+           !window.SahroudSteelGradeBeamStirrups||!window.SahroudSteelFoundationBBS)
+          throw new Error("موتور مسیر، مقطع، خاموت یا BBS بارگذاری نشده است.");
+        const model=window.SahroudSteelV3Model;
+        if(!model)throw new Error("ابتدا مدل هندسی پروژه را تولید کنید.");
+        const routePayload=JSON.parse(document.getElementById("gradeBeamPathsInput").value);
+        const checkedRoutes=window.SahroudSteelTieBeams.calculate(model,routePayload);
+        const read=name=>{
+          const el=form.elements.namedItem(name);
+          return el&&String(el.value).trim()!==""?Number(el.value):NaN;
+        };
+        const bottomElevationM=Number(document.getElementById("gradeBeamBottomElevationM").value);
+        const widthMm=read("gradeBeamWidth")*1000,heightMm=read("gradeBeamHeight")*1000;
+        const sectionInput={
+          widthMm,heightMm,coverMm:read("gradeBeamCover"),
+          stirrupDiaMm:read("gradeBeamStirrupDia"),
+          clearSpacingMm:read("gradeBeamClearSpacing"),
+          topCount:read("gradeBeamTopBars"),topDiaMm:read("gradeBeamTopBarDia"),
+          bottomCount:read("gradeBeamBottomBars"),bottomDiaMm:read("gradeBeamBottomBarDia")
+        };
+        const built=window.SahroudSteelGradeBeamStirrups.calculate({
+          paths:checkedRoutes.paths,section:{widthMm,heightMm},sectionInput,bottomElevationM,
+          maxSpacingMm:Number(maxSpacing.value),endOffsetMm:Number(endOffset.value),
+          bendRadiusMm:Number(bendRadius.value)
+        });
+        let existing={bars:[]};
+        if(input.value.trim())existing=JSON.parse(input.value);
+        if(!existing||!Array.isArray(existing.bars))throw new Error("پیش‌نویس BBS فعلی معتبر نیست.");
+        const marks=new Set(existing.bars.map(x=>String(x.mark||"")));
+        for(const bar of built.bars){
+          if(marks.has(bar.mark))throw new Error("شناسه تکراری خاموت در BBS: "+bar.mark);
+          marks.add(bar.mark);
+        }
+        const payload={bars:existing.bars.concat(built.bars)};
+        window.SahroudSteelFoundationBBS.calculate(payload);
+        input.value=JSON.stringify(payload,null,2);
+        input.dispatchEvent(new Event("input",{bubbles:true}));
+        const detail=built.routes.map(x=>x.id+": "+x.stirrupCount+" عدد، فاصله واقعی "+fmt(x.actualSpacingMm)+" mm").join("؛ ");
+        stirrupStatus.textContent="خاموت‌های هندسی افزوده شدند: "+built.totalStirrups+" عدد. "+detail+". "+built.warning;
+        result.textContent="خاموت‌های شناژ به پیش‌نویس BBS افزوده شدند؛ برای ساخت جدول نهایی محاسبه BBS را اجرا کنید.";
+      }catch(error){
+        stirrupStatus.textContent="تولید خاموت انجام نشد: "+(error&&error.message?error.message:String(error));
+      }
+    });
+  }
+
 })();
