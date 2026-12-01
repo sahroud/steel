@@ -242,7 +242,7 @@
       fyt:value("footingShearFy")
      });
      const line=(r)=>r.axis+": Vu="+fmt(r.Vu)+" kN | Vc="+fmt(r.Vc)+" kN | φVc="+fmt(r.phiVc)+" kN | ρ="+r.rho.toExponential(3)+" | λs="+fmt(r.lambdaS)+" | "+(r.status==="one_way_shear_pass"?"مقاومت بتن کافی است":"مقاومت بتن کافی نیست؛ Av/s لازم="+fmt(r.AvOverSReq)+" mm²/mm")+" | آستانه غربال حداقل برش="+fmt(r.shearMinThreshold)+" kN"+(r.minShearTrigger?" (فعال)":" (غیرفعال)")+". "+r.note;
-     oneWayReport=["کنترل محدود ظرفیت برش یک‌طرفه آبا — رابطه ۸-۱۳ و ضریب φ="+fmt(oneWay.phi),line(oneWay.X),line(oneWay.Z),oneWay.scope].join("\\n");
+     oneWayReport=["کنترل محدود ظرفیت برش یک‌طرفه آبا — رابطه ۸-۱۳ و ضریب φ="+fmt(oneWay.phi),line(oneWay.X),line(oneWay.Z),oneWay.scope].join("\n");
     }catch(oneWayError){oneWayReport="کنترل ظرفیت برش یک‌طرفه انجام نشد: "+oneWayError.message+"؛ عمق مؤثر واردشده باید کمترین عمق مؤثر دو راستا باشد.";}
    }
    shearOut.textContent=[
