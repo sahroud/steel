@@ -7,10 +7,10 @@
  "use strict";
  const area=d=>Math.PI*d*d/4;
  function design(q){
-  const {Vu,bw,h,d,fc,fyt,AsTension,stirrupDia,legs=2,spacing,lambda=1,phi=0.75}=q||{};
-  const vals={Vu,bw,h,d,fc,fyt,AsTension,stirrupDia,legs,spacing,lambda,phi};
+  const {Vu,bw,h,d,fc,fyt,AsTension,stirrupDia,legs=2,spacing,cover=40,lambda=1,phi=0.75}=q||{};
+  const vals={Vu,bw,h,d,fc,fyt,AsTension,stirrupDia,legs,spacing,cover,lambda,phi};
   for(const [k,v] of Object.entries(vals))if(!Number.isFinite(v))throw Error("ورودی "+k+" نامعتبر است.");
-  if(!(Vu>=0&&bw>0&&h>0&&d>0&&d<h&&fc>=17&&fc<=55&&fyt>0&&fyt<=420&&AsTension>0&&stirrupDia>=6&&stirrupDia<=25&&Number.isInteger(legs)&&legs>=2&&legs<=8&&spacing>0&&lambda>0&&lambda<=1&&phi>0&&phi<=1))
+  if(!(Vu>=0&&bw>0&&h>0&&d>0&&d<h&&fc>=17&&fc<=55&&fyt>0&&fyt<=420&&AsTension>0&&stirrupDia>=6&&stirrupDia<=25&&Number.isInteger(legs)&&legs>=2&&legs<=8&&spacing>0&&cover>=0&&bw>2*cover+stirrupDia&&lambda>0&&lambda<=1&&phi>0&&phi<=1))
    throw Error("ابعاد، مصالح، فولاد طولی یا مشخصات خاموت خارج از محدوده معتبرند.");
   const sqrtFc=Math.sqrt(fc),rho=AsTension/(bw*d);
   if(!(rho>0&&rho<0.08))throw Error("نسبت فولاد طولی کششی خارج از محدوده غربال است.");
@@ -30,16 +30,28 @@
   const phiVn=phi*(Vc+VsProvided);
   const maxVs=0.66*sqrtFc*bw*d/1000;
   const maxShearPass=Vu<=phi*(Vc+maxVs)+1e-9;
-  const providedPass=phiVn+1e-9>=Vu && (!minTrigger||AvOverSProvided+1e-12>=avMinPerS);
+  const providedStrengthPass=phiVn+1e-9>=Vu && (!minTrigger||AvOverSProvided+1e-12>=avMinPerS);
+  // ABA 120-1 (1400), 11-5-6-3: shear-reinforcement spacing limits.
+  const shearReinforcementRequired=minTrigger||VsReq>0;
+  const highVsSpacingBranch=VsReq>0.33*sqrtFc*bw*d/1000;
+  const maxLongitudinalSpacing=highVsSpacingBranch?Math.min(d/4,300):Math.min(d/2,600);
+  const maxTransverseLegSpacing=highVsSpacingBranch?Math.min(d/2,300):Math.min(d,600);
+  const transverseCoreWidth=bw-2*cover-stirrupDia;
+  const transverseLegSpacing=legs>1?transverseCoreWidth/(legs-1):Infinity;
+  const longitudinalSpacingPass=!shearReinforcementRequired||spacing<=maxLongitudinalSpacing+1e-9;
+  const transverseSpacingPass=!shearReinforcementRequired||transverseLegSpacing<=maxTransverseLegSpacing+1e-9;
+  const spacingLimitPass=longitudinalSpacingPass&&transverseSpacingPass;
+  const providedPass=providedStrengthPass&&spacingLimitPass;
   return {
    status:!maxShearPass?"section_capacity_fail":providedPass?"provided_stirrups_strength_pass":"provided_stirrups_insufficient",
-   Vu,bw,h,d,fc,fyt,AsTension,rho,stirrupDia,legs,Av:av,spacing,
+   Vu,bw,h,d,fc,fyt,AsTension,rho,stirrupDia,legs,Av:av,spacing,cover,
    minTrigger,minShearThreshold:0.083*sqrtFc*bw*d/1000,avMinPerS,
    lambdaS,Vc,vcWithoutMin,vcWithMin,VsReq,AvOverSStrength,AvOverSReq,
    requiredSpacingMm:Number.isFinite(requiredSpacing)?requiredSpacing:null,
-   AvOverSProvided,VsProvided,phiVn,maxVs,maxShearPass,providedPass,
-   spacingLimitStatus:"not_verified",
-   scope:"غربال مقدماتی برش یک‌طرفه شناژ با Nu=0، بتن معمولی، خاموت قائم دو یا چندساق و بدون پیچش؛ کنترل طبقه‌بندی عضو، استثناهای جدول حداقل خاموت، حداکثر فاصله طولی/عرضی، قلاب و مهاری، ضوابط لرزه‌ای فصل ۲۰، برش-پیچش، ترک و جزئیات اجرایی کامل نشده است. نتیجه مجوز اجرا نیست."
+   AvOverSProvided,VsProvided,phiVn,maxVs,maxShearPass,providedStrengthPass,providedPass,
+   shearReinforcementRequired,highVsSpacingBranch,maxLongitudinalSpacing,maxTransverseLegSpacing,transverseCoreWidth,transverseLegSpacing,longitudinalSpacingPass,transverseSpacingPass,spacingLimitPass,
+   spacingLimitStatus:shearReinforcementRequired?(spacingLimitPass?"pass":"fail"):"not_applicable",
+   scope:"غربال مقدماتی برش یک‌طرفه شناژ با Nu=0، بتن معمولی، خاموت قائم دو یا چندساق و بدون پیچش؛ کنترل طبقه‌بندی عضو، استثناهای جدول حداقل خاموت، قلاب و مهاری، ضوابط لرزه‌ای فصل ۲۰، برش-پیچش، ترک، استثناهای حداقل خاموت و جزئیات اجرایی کامل نشده است. نتیجه مجوز اجرا نیست."
   };
  }
  root.SahroudSteelGradeBeamShear={design};
