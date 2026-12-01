@@ -55,24 +55,10 @@
     return Math.abs(Math.hypot(p[0]-def.x,p[1]-def.y)-def.radius);
    return Math.min(Math.hypot(p[0]-a[0],p[1]-a[1]),Math.hypot(p[0]-c[0],p[1]-c[1]));
   }
-  const boundary=[];
-  for(let i=0;i<local.length-1;){
-   const arc=arcByStart.get(i);
-   if(arc){
-    const A=local[i],M=local[i+1],C=local[i+2],def=arc.center;
-    const start=angleAt(A,[def.x,def.y]),end=angleAt(C,[def.x,def.y]);
-    const mod=x=>(x+2*Math.PI)%(2*Math.PI),sweep=mod(end-start);
-    for(let k=0;k<=12;k++){const a=start+sweep*k/12;boundary.push([def.x+def.radius*Math.cos(a),def.y+def.radius*Math.sin(a)]);}
-    i+=2;
-   }else{boundary.push(local[i]);i++;}
-  }
   function inside(point){
-   let hit=false;
-   for(let i=0,j=boundary.length-1;i<boundary.length;j=i++){
-    const a=boundary[i],b=boundary[j];
-    if(((a[1]>point[1])!==(b[1]>point[1]))&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])hit=!hit;
-   }
-   return hit;
+   const cx=Math.max(-hx+r,Math.min(hx-r,point[0]));
+   const cy=Math.max(yb+r,Math.min(yt-r,point[1]));
+   return Math.hypot(point[0]-cx,point[1]-cy)<=r+0.5;
   }
   function clearanceToHoop(point){
    let min=Infinity;
