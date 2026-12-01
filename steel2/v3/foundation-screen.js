@@ -217,18 +217,18 @@
    const punchingEngine=window.SahroudSteelFoundationPunching;
    if(form.elements.namedItem("footingBehavior")?.value!=="two-way"){
     punchingReport="پانچ: نوع عملکرد یک‌طرفه انتخاب شده است؛ این موتور محدود فقط برای پی منفرد دوطرفه تعریف شده و کنترل ظرفیت انجام نشد.";
-   }else if(Math.abs(Mux)>1e-8||Math.abs(Muz)>1e-8){
-    punchingReport="پانچ: به علت وجود لنگر ضریب‌دار، انتقال لنگر به محیط بحرانی باید محاسبه شود؛ این نسخه از صدور نتیجه ظرفیت خودداری می‌کند.";
    }else if(!punchingEngine){
     punchingReport="پانچ: موتور کنترل ظرفیت بارگذاری نشده است.";
    }else{
     try{
-     const punch=punchingEngine.design({Pu,q:q0,B,L,cx,cz,d:d*1000,fc:value("footingFc"),fy:value("footingFy")});
+     const punch=punchingEngine.design({Pu,q:q0,B,L,cx,cz,d:d*1000,fc:value("footingFc"),fy:value("footingFy"),Mux,Muz,gx,gz});
      punchingReport=[
       "کنترل محدود ظرفیت پانچ آبا — "+(punch.status==="punching_pass"?"ظرفیت تأمین است":"ظرفیت پانچ کافی نیست"),
       "مقطع بحرانی در فاصله d/2 از وجه ستون: b0="+fmt(punch.b0)+" mm | A داخل="+fmt(punch.area)+" m² | Vu="+fmt(punch.Vu)+" kN | vu="+fmt(punch.vu)+" MPa",
+      "vuv مستقیم="+fmt(punch.vuv)+" MPa | سهم برش لنگر X="+fmt(punch.shearFromMx)+" MPa | سهم برش لنگر Z="+fmt(punch.shearFromMz)+" MPa | vu,max="+fmt(punch.vu)+" MPa",
+      "γf="+fmt(punch.gammaF)+" | γv="+fmt(punch.gammaV)+" | MscX="+fmt(punch.MscX)+" kN.m | MscZ="+fmt(punch.MscZ)+" kN.m | Jc="+fmt(punch.Jc)+" mm⁴",
       "λs="+fmt(punch.lambdaS)+" | β="+fmt(punch.beta)+" | αs="+fmt(punch.alphaS)+" | vc حاکم="+fmt(punch.vc)+" MPa | φ="+fmt(punch.phi)+" | φvc="+fmt(punch.phiVc)+" MPa",
-      "آستانه بند 10-7-2: "+fmt(punch.minSteelThreshold)+" MPa؛ "+(punch.relation3_10Applies?"رابطه 3-10 فعال است؛ As,min برای نوار یک‌متری="+fmt(punch.AsMinRelation3_10)+" mm²/m":"رابطه 3-10 فعال نیست؛ حداقل پایه 0.0018Ag ملاک اولیه می‌ماند."),
+      "آستانه بند 10-7-2 با vuv مستقیم: "+fmt(punch.minSteelThreshold)+" MPa؛ "+(punch.relation3_10Applies?"رابطه 3-10 فعال است؛ As,min برای نوار یک‌متری="+fmt(punch.AsMinRelation3_10)+" mm²/m":"رابطه 3-10 فعال نیست؛ حداقل پایه 0.0018Ag ملاک اولیه می‌ماند."),
       punch.scope
      ].join("\n");
     }catch(punchError){punchingReport="کنترل ظرفیت پانچ انجام نشد: "+punchError.message;}
@@ -284,9 +284,9 @@
    const MuZ=maxAbs([mzPerM(-B/2),mzPerM(B/2)]);
    if(!window.SahroudSteelFoundationFlexure)throw Error("موتور مقاومت خمشی آبا بارگذاری نشده است.");
    let punchingForMinimum=null,AsMinOverride=0;
-   if(form.elements.namedItem("footingBehavior")?.value==="two-way"&&Math.abs(Mux)<=1e-8&&Math.abs(Muz)<=1e-8&&window.SahroudSteelFoundationPunching){
+   if(form.elements.namedItem("footingBehavior")?.value==="two-way"&&window.SahroudSteelFoundationPunching){
     try{
-     punchingForMinimum=window.SahroudSteelFoundationPunching.design({Pu,q:q0,B,L,cx,cz,d,fc,fy});
+     punchingForMinimum=window.SahroudSteelFoundationPunching.design({Pu,q:q0,B,L,cx,cz,d,fc,fy,Mux,Muz,gx,gz});
      if(punchingForMinimum.relation3_10Applies)AsMinOverride=punchingForMinimum.AsMinRelation3_10;
     }catch(punchingMinimumError){punchingForMinimum={error:punchingMinimumError.message};}
    }
@@ -305,7 +305,7 @@
     "As حاکم به‌صورت خودکار در فیلدهای As موردنیاز X و Z قرار گرفت تا آرایش هندسی و BBS با این مقدار مقایسه شود.",
     (punchingForMinimum&&!punchingForMinimum.error?(punchingForMinimum.relation3_10Applies?"رابطه ۳-۱۰ آبا فعال شد و As حداقل ویژه پانچ="+fmt(punchingForMinimum.AsMinRelation3_10)+" mm²/m در هر دو راستا در محاسبه فولاد حاکم منظور شد.":"کنترل محدود پانچ انجام شد؛ آستانه رابطه ۳-۱۰ فعال نیست و حداقل پایه 0.0018Ag در موتور خمش باقی ماند."):(punchingForMinimum?.error?"کنترل ویژه حداقل فولاد انجام نشد: "+punchingForMinimum.error:"رابطه ۳-۱۰ به علت لنگر غیرصفر، رفتار یک‌طرفه یا نبود موتور پانچ در حداقل فولاد منظور نشد.")),
     "مبنای مقطع: نوار یک‌متری، بلوک فشاری معادل آبا بند ۸-۲-۲-۶ و ضریب کاهش مقاومت جدول ۷-۲ و بند ۷-۴-۲؛ بتن معمولی 17 تا 55 MPa.",
-    "طبق بند ۱۵-۳-۱-۷، حداقل فولاد باید بر اساس رفتار یک‌طرفه یا دوطرفه انتخاب شود. در حالت دوطرفه، فقط در محدوده بار محوری مرکزی و فشار یکنواخت، شرط آستانه و رابطه ۳-۱۰ به‌صورت محدود بررسی شده‌اند. در حالت یک‌طرفه، لنگر غیرصفر، پانچ لبه‌ای/گوشه‌ای یا هر حالت خارج از دامنه، حداقل آیین‌نامه‌ای نهایی تعیین نشده است. کنترل انتقال لنگر پانچ، فاصله، ترک‌خوردگی، مهاری/وصله، وزن پی و خاک و برش یک‌طرفه کامل نیست؛ خروجی مجاز اجرا نیست."
+    "طبق بند ۱۵-۳-۱-۷، حداقل فولاد بر اساس رفتار یک‌طرفه یا دوطرفه انتخاب می‌شود. در حالت دوطرفه، کنترل پانچ و انتقال لنگر فقط برای ستون مربعی داخلی با محیط بسته و تماس کامل خطی انجام شده است؛ برای ستون مستطیلی، لبه‌ای/گوشه‌ای، تماس جزئی و سایر حالت‌ها حداقل آیین‌نامه‌ای نهایی تعیین نشده است. کنترل مقاومت خمشی با آرماتور نهایی، عرض مؤثر انتقال خمشی γfMsc، فاصله، ترک‌خوردگی، مهاری/وصله، وزن پی و خاک و برش یک‌طرفه کامل نیست؛ خروجی مجاز اجرا نیست."
    ].join("\n");
   }catch(e){if(flexOut)flexOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
