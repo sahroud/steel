@@ -93,8 +93,8 @@
   const inset=n.c+n.ds/2,ix=x+inset*scale,iy=y+inset*scale,iw=w-2*inset*scale,ih=h-2*inset*scale;
   if(iw<=0||ih<=0){svg.replaceChildren();return;}
   const readOptional=(id,fallback)=>{const v=read(id);return Number.isFinite(v)&&v>0?v:fallback;};
-  const bendRadiusMm=readOptional("gradeBeamStirrupBendRadius",20);
-  const hookAngleDeg=readOptional("gradeBeamStirrupHookAngle",125);
+  const bendRadiusMm=readOptional("gradeBeamStirrupBendRadius",25);
+  const hookAngleDeg=readOptional("gradeBeamStirrupHookAngle",135);
   const hookExtensionMm=readOptional("gradeBeamStirrupHookExtension",120);
   const radius=bendRadiusMm*scale;
   // Keep the stirrup centreline geometry in millimetres; only map to SVG pixels at the final step.
