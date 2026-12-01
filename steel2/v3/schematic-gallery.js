@@ -75,5 +75,46 @@
  ["footingThickness","footingRebarCover","footingLayerClearGap","footingTopCover","footingBarDiaX","footingBarDiaZ","footingBottomLayerAxis"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawFootingSection));
  ["footingBottomLayerAxis"].forEach(id=>document.getElementById(id)?.addEventListener("change",drawFootingSection));
  document.getElementById("schematicNext")?.addEventListener("click",drawFootingSection);document.getElementById("schematicPrev")?.addEventListener("click",drawFootingSection);dots.forEach(d=>d.addEventListener("click",drawFootingSection));drawFootingSection();
+
+ function drawGradeBeamSection(){
+  const svg=document.getElementById("galleryGradeBeamPreview");
+  if(!svg)return;
+  const form=document.getElementById("projectForm");
+  const read=name=>{const el=form?.elements.namedItem(name);return el&&String(el.value).trim()!==""?Number(el.value):NaN;};
+  const n={b:read("gradeBeamWidth")*1000,h:read("gradeBeamHeight")*1000,c:read("gradeBeamCover"),ds:read("gradeBeamStirrupDia"),nt:read("gradeBeamTopBars"),dt:read("gradeBeamTopBarDia"),nb:read("gradeBeamBottomBars"),db:read("gradeBeamBottomBarDia")};
+  if(![n.b,n.h,n.c,n.ds,n.nt,n.dt,n.nb,n.db].every(Number.isFinite)||n.b<=0||n.h<=0||n.c<0||n.ds<=0||n.nt<1||n.nb<1||n.dt<=0||n.db<=0){
+   svg.replaceChildren();return;
+  }
+  const ns="http://www.w3.org/2000/svg";svg.replaceChildren();
+  const el=(tag,attrs,parent=svg)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));parent.appendChild(e);return e;};
+  const text=(x,y,value,anchor="start",fill="#405d6c",size=15)=>{const t=el("text",{x,y,"text-anchor":anchor,fill,"font-size":size});t.textContent=value;return t;};
+  const scale=Math.min(300/n.b,300/n.h),w=n.b*scale,h=n.h*scale,x=170,y=55;
+  el("rect",{x,y,width:w,height:h,rx:2,fill:"#e8edf0",stroke:"#405d6c","stroke-width":3});
+  const inset=n.c+n.ds/2,ix=x+inset*scale,iy=y+inset*scale,iw=w-2*inset*scale,ih=h-2*inset*scale;
+  if(iw<=0||ih<=0){svg.replaceChildren();return;}
+  const radius=Math.min(10,iw/8,ih/8);
+  // Open stirrup: three 90-degree corners; two inward hooks overlap near the top.
+  const p=[
+   [ix+radius,iy],[ix+iw-radius,iy],[ix+iw,iy+radius],
+   [ix+iw,iy+ih-radius],[ix+iw-radius,iy+ih],
+   [ix+radius,iy+ih],[ix,iy+ih-radius],[ix,iy+radius],
+   [ix+radius,iy]
+  ];
+  const d="M "+p.map(q=>q.join(" ")).join(" L ")+" M "+(ix+radius)+" "+iy+" L "+(ix+iw*0.43)+" "+(iy+radius*2.2)+" M "+(ix+iw-radius)+" "+iy+" L "+(ix+iw*0.57)+" "+(iy+radius*2.2);
+  el("path",{d,fill:"none",stroke:"#147a55","stroke-width":Math.max(3,n.ds*scale),"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":"none"});
+  const usableW=iw-2*radius, topY=iy+radius+Math.max(3,n.dt*scale/2),bottomY=iy+ih-radius-Math.max(3,n.db*scale/2);
+  const drawBars=(count,yy,diam,color)=>{
+   const r=Math.max(3,diam*scale/2),start=ix+radius+r+2,end=ix+iw-radius-r-2;
+   for(let i=0;i<count;i++){const xx=count===1?(start+end)/2:start+(end-start)*i/(count-1);el("circle",{cx:xx,cy:yy,r,fill:color,stroke:color==="#c34b3f"?"#8d3029":"#174d79","stroke-width":1});}
+  };
+  drawBars(n.nt,topY,n.dt,"#c34b3f");drawBars(n.nb,bottomY,n.db,"#236eaa");
+  text(320,25,"مقطع شماتیک شناژ و آرایش میلگردها","middle","#294b5c",17);
+  text(x+w+22,topY+5,"بالا: "+n.nt+"Ø"+n.dt,"start","#c34b3f",14);
+  text(x+w+22,bottomY+5,"پایین: "+n.nb+"Ø"+n.db,"start","#236eaa",14);
+  text(320,y+h+35,"عرض "+(n.b/1000).toFixed(2)+" m  ×  ارتفاع "+(n.h/1000).toFixed(2)+" m","middle","#526b77",14);
+  text(320,415,"خاموت بازِ شماتیک: سه گوشه ۹۰° و دو قلاب رو به داخل؛ شکل اجرایی تابع جزئیات تأییدشده است","middle","#718590",11);
+ }
+ ["gradeBeamWidth","gradeBeamHeight","gradeBeamCover","gradeBeamStirrupDia","gradeBeamTopBars","gradeBeamTopBarDia","gradeBeamBottomBars","gradeBeamBottomBarDia"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawGradeBeamSection));
+ drawGradeBeamSection();
  show(0);
 })();
