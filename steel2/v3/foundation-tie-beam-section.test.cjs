@@ -22,3 +22,11 @@ test("rejects invalid counts and impossible inside width",()=>{
  assert.throws(()=>calc({...base,topCount:0}),/تعداد میلگرد/);
  assert.throws(()=>calc({...base,widthMm:90}),/ابعاد داخلی خاموت/);
 });
+
+test("corner bend radius shifts bars inward without violating requested clear spacing",()=>{
+ const r=calc({...base,cornerBendRadiusMm:25});
+ assert.equal(r.geometryPass,true);
+ assert.ok(r.rows.top.positions[0].x>-193);
+ assert.ok(r.rows.top.clearSpacingMm>=25);
+ assert.ok(r.rows.bottom.clearSpacingMm>=25);
+});
