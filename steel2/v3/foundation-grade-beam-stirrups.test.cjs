@@ -6,7 +6,7 @@ const bbs=require("./foundation-bbs.js");
 const {calculate}=require("./foundation-grade-beam-stirrups.js");
 const sectionInput={widthMm:500,heightMm:600,coverMm:40,stirrupDiaMm:10,clearSpacingMm:25,topCount:3,topDiaMm:14,bottomCount:3,bottomDiaMm:14};
 const path={id:"GB01",points:[{x:0,y:0,z:0},{x:0,y:0,z:6}]};
-function input(overrides={}){return {paths:[path],section:{widthMm:500,heightMm:600},sectionInput,bottomElevationM:0,maxSpacingMm:200,endOffsetMm:50,bendRadiusMm:12,...overrides};}
+function input(overrides={}){return {paths:[path],section:{widthMm:500,heightMm:600},sectionInput,bottomElevationM:0,maxSpacingMm:200,endOffsetMm:50,bendRadiusMm:25,...overrides};}
 test("creates uniformly distributed open 3D stirrups with three corners and two inward hooks",()=>{
  const r=calculate(input());
  assert.equal(r.totalStirrups,31);
@@ -15,7 +15,7 @@ test("creates uniformly distributed open 3D stirrups with three corners and two 
  assert.equal(r.bars[0].points.length,17);
  assert.equal(r.bars[0].arcTriples.length,5);
  assert.equal(r.bars[0].arcTriples.filter(a=>a.startIndex===1||a.startIndex===13).length,2);
- assert.equal(r.bars[0].description.includes("125 درجه"),true);
+ assert.equal(r.bars[0].description.includes("135 درجه"),true);
  assert.ok(Math.abs(Math.hypot(r.bars[0].points[0].x-r.bars[0].points[1].x,r.bars[0].points[0].y-r.bars[0].points[1].y,r.bars[0].points[0].z-r.bars[0].points[1].z)-120)<1e-6);
  assert.ok(Math.abs(Math.hypot(r.bars[0].points[15].x-r.bars[0].points[16].x,r.bars[0].points[15].y-r.bars[0].points[16].y,r.bars[0].points[15].z-r.bars[0].points[16].z)-120)<1e-6);
  assert.equal(r.bars[0].diameterMm,10);
@@ -23,7 +23,7 @@ test("creates uniformly distributed open 3D stirrups with three corners and two 
  assert.ok(r.hookClearanceMm>=11,"the two hook centre-lines must remain separated by at least the bar diameter plus 1 mm");
  assert.ok(r.clearanceChecks.every(x=>x.pass&&x.clearanceMm>=-0.5));
  const row=bbs.calculate({bars:[r.bars[0]]}).rows[0];
- const expected=2*(410-24)+2*(510-24)-10*12+12*Math.PI*(1.5+250/180)+240;
+ const expected=2*(410-24)+2*(510-24)-10*25+25*Math.PI*(1.5+270/180)+240;
  assert.ok(Math.abs(row.centrelinePathMm-expected)<1e-6);
  assert.equal(row.bendCount,5);
  assert.equal(row.hookExtensionMm,0);
@@ -37,9 +37,9 @@ test("rotates stirrup section plane for east-west route",()=>{
  assert.equal(r.bars[0].points[0].x,1050);
 });
 test("uses explicit bottom elevation and entered centreline radius",()=>{
- const r=calculate(input({bottomElevationM:-0.8,bendRadiusMm:13}));
- assert.equal(r.bars[0].points[0].y,-800+45+13+13*Math.sin(145*Math.PI/180)-Math.sin(235*Math.PI/180)*120);
- assert.equal(r.bars[0].arcTriples[0].bendRadiusMm,13);
+ const r=calculate(input({bottomElevationM:-0.8,bendRadiusMm:26}));
+ assert.equal(r.bars[0].points[0].y,-800+45+26+26*Math.sin(135*Math.PI/180)-Math.sin(225*Math.PI/180)*120);
+ assert.equal(r.bars[0].arcTriples[0].bendRadiusMm,26);
  assert.equal(r.bars[0].arcTriples.length,5);
 });
 test("rejects corners, slopes and invalid bend radius",()=>{
@@ -71,4 +71,15 @@ test("all generated stirrups are accepted by BBS and retain five measured arcs",
  assert.ok(schedule.rows.every(row=>row.bendCount===5));
  assert.ok(schedule.rows.every(row=>row.centrelinePathMm>0&&row.cutLengthMm===row.centrelinePathMm));
  assert.ok(schedule.totalWeightKg>0);
+});
+
+test("ABA 21-2-2 transverse standard hook geometry is enforced",()=>{
+ const r=calculate(input());
+ assert.equal(r.hookDetailing.selectedAngleDeg,135);
+ assert.equal(r.hookDetailing.minInnerBendDiameterMm,40);
+ assert.equal(r.hookDetailing.minCentrelineBendRadiusMm,25);
+ assert.equal(r.hookDetailing.minHookExtensionMm,75);
+ assert.throws(()=>calculate(input({hookAngleDeg:125})),/دقیقاً ۹۰، ۱۳۵ یا ۱۸۰/);
+ assert.throws(()=>calculate(input({hookExtensionMm:74})),/طول مستقیم پس از خم/);
+ assert.throws(()=>calculate(input({bendRadiusMm:24})),/حداقل قطر داخلی خم/);
 });
