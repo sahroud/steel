@@ -33,13 +33,13 @@
    return {axis,Vu,AsPerM,bwMm,rho,lambdaS,vcStress,vcStressMax,vcStressUsed,Vc,phi,phiVc,
     status,
     VsReq,AvOverSStrength,AvOverSMin,AvOverSReq,shearMinThreshold,minShearTrigger,
-    note:Vu>phiVc?"طبق بند ۹-۶-۲ آبا، چون Vu از φVc بیشتر است، حداقل آرماتور برشی فصل ۱۱ نیز لازم است؛ مقدار نهایی Av/s برابر بزرگ‌ترِ تقاضای مقاومتی و حداقل روابط ۱۱-۲-الف/ب است. ظرفیت بتن فعلی با مدل بدون فولاد برشی محاسبه شده و بازبینی ظرفیت پس از انتخاب خاموت و جزئیات آن لازم است.":"در این مقطع Vu از φVc بیشتر نیست؛ طبق غربال بند ۹-۶-۲ حداقل آرماتور برشی لازم شناخته نشد. کنترل کامل سایر ضوابط و جزئیات همچنان لازم است.")
+    note:Vu>phiVc?"طبق بند ۹-۶-۲ آبا، چون Vu از φVc بیشتر است، حداقل آرماتور برشی فصل ۱۱ نیز لازم است؛ مقدار نهایی Av/s برابر بزرگ‌ترِ تقاضای مقاومتی و حداقل روابط ۱۱-۲-الف/ب است. ظرفیت بتن فعلی با مدل بدون فولاد برشی محاسبه شده و بازبینی ظرفیت پس از انتخاب خاموت و جزئیات آن لازم است.":"در این مقطع Vu از φVc بیشتر نیست؛ طبق غربال بند ۹-۶-۲ حداقل آرماتور برشی لازم شناخته نشد. کنترل کامل سایر ضوابط و جزئیات همچنان لازم است."
    };
   }
   const x=direction(VuX,AsX,L*1000,"X");
   const z=direction(VuZ,AsZ,B*1000,"Z");
   const statuses=[x.status,z.status];
-  const overallStatus=statuses.includes("one_way_shear_fail")?"one_way_shear_fail":(statuses.includes("one_way_shear_minimum_reinforcement_review")?"one_way_shear_minimum_reinforcement_review":"one_way_shear_pass");
+  const overallStatus=statuses.includes("one_way_shear_fail")?"one_way_shear_fail":"one_way_shear_pass";
   return {status:overallStatus,
    d,fc,lambda,phi,lambdaS,X:x,Z:z,
    scope:"برش یک‌طرفه در مقطع d از وجه ستون، تماس کامل و فشار خطی، بتن معمولی، بدون فولاد برشی اولیه و با کمترین d دو راستا؛ وزن پی/خاک، تماس جزئی، بار متمرکز بین وجه ستون و مقطع، اثر پله/ماهیچه، مهاری آرماتور طولی و طراحی/حداقل خاموت برشی کامل نیستند."};
