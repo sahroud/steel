@@ -12,6 +12,9 @@ on:
       - "steel2/v3/foundation-tie-beams.js"
       - "steel2/v3/foundation-tie-beams-ui.js"
       - "steel2/v3/foundation-tie-beams.test.cjs"
+      - "steel2/v3/foundation-tie-beam-section.js"
+      - "steel2/v3/foundation-tie-beam-section-ui.js"
+      - "steel2/v3/foundation-tie-beam-section.test.cjs"
       - "steel2/v3/foundation-rebar.js"
       - "steel2/v3/foundation-rebar-self-test.js"
       - "steel2/v3/foundation-screen.js"
@@ -48,6 +51,8 @@ jobs:
           node --check steel2/v3/geometry-self-test.js
           node --check steel2/v3/foundation-tie-beams.js
           node --check steel2/v3/foundation-tie-beams-ui.js
+          node --check steel2/v3/foundation-tie-beam-section.js
+          node --check steel2/v3/foundation-tie-beam-section-ui.js
           node --check steel2/v3/foundation-rebar.js
           node --check steel2/v3/foundation-rebar-self-test.js
           node --check steel2/v3/foundation-screen.js
@@ -88,4 +93,4 @@ jobs:
           print(f"Syntax checked {len(parser.items)} inline script block(s)")
           PY
       - name: Run 118 deterministic geometry checks
-        run: node --test steel2/v3/node-foundation-rebar.test.cjs
+        run: node --test steel2/v3/node-foundation-rebar.test.cjs steel2/v3/foundation-tie-beams.test.cjs steel2/v3/foundation-tie-beam-section.test.cjs
