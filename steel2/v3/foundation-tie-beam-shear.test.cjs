@@ -1,0 +1,33 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const shear=require("./foundation-tie-beam-shear.js");
+const base={Vu:120,bw:500,h:600,d:520,fc:25,fyt:400,AsTension:462,stirrupDia:10,legs:2,spacing:150};
+test("ABA grade-beam shear: minimum stirrup threshold and Av/s are calculated",()=>{
+ const r=shear.design(base);
+ assert.equal(r.minTrigger,true);
+ assert.ok(r.avMinPerS>0);
+ assert.ok(r.requiredSpacingMm>0);
+ assert.ok(r.AvOverSProvided>=r.avMinPerS);
+ assert.equal(r.providedPass,true);
+});
+test("ABA grade-beam shear: below minimum threshold uses size-effect concrete model",()=>{
+ const r=shear.design({...base,Vu:80});
+ assert.equal(r.minTrigger,false);
+ assert.equal(r.Vc,r.vcWithoutMin);
+ assert.equal(r.AvOverSReq,r.AvOverSStrength);
+});
+test("selected stirrup spacing is checked against shear strength",()=>{
+ const r=shear.design({...base,spacing:500});
+ assert.equal(r.providedPass,false);
+ assert.equal(r.status,"provided_stirrups_insufficient");
+});
+test("section shear ceiling is reported as failure",()=>{
+ const r=shear.design({...base,Vu:1000});
+ assert.equal(r.maxShearPass,false);
+ assert.equal(r.status,"section_capacity_fail");
+});
+test("invalid dimensions and reinforcement are rejected",()=>{
+ assert.throws(()=>shear.design({...base,d:600}),/خارج از محدوده/);
+ assert.throws(()=>shear.design({...base,legs:1}),/خارج از محدوده/);
+ assert.throws(()=>shear.design({...base,fyt:500}),/خارج از محدوده/);
+});
