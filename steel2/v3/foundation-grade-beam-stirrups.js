@@ -123,6 +123,8 @@
    const cy=Math.max(yb+r,Math.min(yt-r,point[1]));
    return Math.hypot(point[0]-cx,point[1]-cy)<=r+0.5;
   }
+  if(!inside(local[0])||!inside(local[16]))
+   throw new Error("طول مستقیم قلاب از فضای داخلی خاموت خارج می‌شود؛ طول دنباله یا هندسه قلاب را اصلاح کنید.");
   function clearanceToHoop(point){
    let min=Infinity;
    for(let i=0;i<local.length-1;){
