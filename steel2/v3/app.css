@@ -18,3 +18,5 @@
 @media(max-width:650px){.schematic-gallery{padding:10px}.gallery-slide{min-height:160px}.gallery-slide svg{max-height:230px}.gallery-controls button{padding:9px 10px}}
 
 #galleryFootingPlanPreview{max-height:330px}.gallery-note{line-height:1.8}
+
+#galleryFootingSectionPreview{max-height:330px}
