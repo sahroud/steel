@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - "steel2/v3/foundation-bbs.js"
+      - "steel2/v3/foundation-bbs-ui.js"
+      - "steel2/v3/index.html"
       - "steel2/v3/foundation-bbs.test.cjs"
       - ".github/workflows/steel-v3-foundation-bbs.yml"
   pull_request:
