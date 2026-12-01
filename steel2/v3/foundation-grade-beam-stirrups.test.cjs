@@ -34,7 +34,7 @@ test("rotates stirrup section plane for east-west route",()=>{
 });
 test("uses explicit bottom elevation and entered centreline radius",()=>{
  const r=calculate(input({bottomElevationM:-0.8,bendRadiusMm:13}));
- assert.equal(r.bars[0].points[0].y,-800+45+12+12*Math.sin(145*Math.PI/180)-Math.cos(235*Math.PI/180)*120);
+ assert.equal(r.bars[0].points[0].y,-800+45+12+12*Math.sin(145*Math.PI/180)-Math.sin(235*Math.PI/180)*120);
  assert.equal(r.bars[0].arcTriples[0].bendRadiusMm,13);
  assert.equal(r.bars[0].arcTriples.length,5);
 });
