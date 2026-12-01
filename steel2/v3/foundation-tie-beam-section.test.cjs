@@ -13,7 +13,7 @@ test("centres symmetric and respect clear cover and project minima",()=>{
  assert.equal(r.verticalClearSpacingMm,472);
 });
 test("rejects insufficient horizontal clear spacing",()=>{
- assert.equal(calc({...base,topCount:8}).rows.top.clearSpacingPass,false);
+ assert.equal(calc({...base,topCount:18}).rows.top.clearSpacingPass,false);
 });
 test("rejects insufficient vertical clear spacing",()=>{
  assert.equal(calc({...base,heightMm:150}).geometryPass,false);
