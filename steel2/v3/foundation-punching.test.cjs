@@ -34,8 +34,8 @@ test("ABA moment transfer increases maximum punching stress and splits moment 60
  const base={Pu:1200,q:1200/4.84,B:2.2,L:2.2,cx:.4,cz:.4,d:650,fc:25,fy:400};
  const centered=engine.design(base);
  const eccentric=engine.design({...base,Mux:120,gz:12*120/(2.2*Math.pow(2.2,3))});
- assert.equal(eccentric.gammaF,0.6);
- assert.equal(eccentric.gammaV,0.4);
+ assert.ok(Math.abs(eccentric.gammaF-0.6)<1e-12);
+ assert.ok(Math.abs(eccentric.gammaV-0.4)<1e-12);
  assert.ok(eccentric.shearFromMx>0);
  assert.ok(eccentric.vu>centered.vu);
  assert.ok(eccentric.Jc>0);
