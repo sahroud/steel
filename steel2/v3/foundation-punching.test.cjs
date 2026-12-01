@@ -24,7 +24,7 @@ test("punching failure is detected",()=>{
  assert.equal(r.status,"punching_fail");
 });
 test("edge/corner or truncated critical perimeter is rejected",()=>{
- assert.throws(()=>engine.design({Pu:500,q:500/4.84,B:1.2,L:1.2,cx:.4,cz:.4,d:650,fc:25,fy:400}),/محیط بحرانی/);
+ assert.throws(()=>engine.design({Pu:500,q:500/4.84,B:1.0,L:1.0,cx:.4,cz:.4,d:650,fc:25,fy:400}),/محیط بحرانی/);
 });
 test("invalid concrete and geometry are rejected",()=>{
  assert.throws(()=>engine.design({Pu:500,q:100,B:2,L:2,cx:.4,cz:.4,d:650,fc:10,fy:400}),/خارج از محدوده/);
