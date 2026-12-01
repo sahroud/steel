@@ -97,7 +97,9 @@
   const hookAngleDeg=readOptional("gradeBeamStirrupHookAngle",125);
   const hookExtensionMm=readOptional("gradeBeamStirrupHookExtension",120);
   const radius=bendRadiusMm*scale;
-  // Keep the stirrup centreline geometry in millimetres; only map to SVG pixels at the final step.\n  const innerWidthMm=n.b-2*n.c-n.ds;\n  const hx=innerWidthMm/2,yb=n.c+n.ds/2,yt=n.h-yb;
+  // Keep the stirrup centreline geometry in millimetres; only map to SVG pixels at the final step.
+  const innerWidthMm=n.b-2*n.c-n.ds;
+  const hx=innerWidthMm/2,yb=n.c+n.ds/2,yt=n.h-yb;
   if(!(hookAngleDeg>90&&hookAngleDeg<180&&hookExtensionMm>0&&bendRadiusMm>0&&bendRadiusMm<Math.min((n.b-2*n.c-n.ds)/2,(yt-yb)/2))){
    svg.replaceChildren();text(320,210,"شعاع یا زاویه قلاب برای ترسیم معتبر نیست","middle","#b23b32",15);return;
   }
