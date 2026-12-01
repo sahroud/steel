@@ -1,0 +1,47 @@
+/* SAHROUD STEEL V3 — preliminary grade-beam one-way shear and stirrup sizing.
+ * ABA 120-1 (1400): 8-4-2, 8-4-4, 8-4-5, 11-5-1-2, 11-5-2.
+ * Axial force is intentionally set to zero; member classification, seismic detailing,
+ * maximum spacing, hooks/anchorage and torsion are not certified by this restricted module.
+ */
+(function(root){
+ "use strict";
+ const area=d=>Math.PI*d*d/4;
+ function design(q){
+  const {Vu,bw,h,d,fc,fyt,AsTension,stirrupDia,legs=2,spacing,lambda=1,phi=0.75}=q||{};
+  const vals={Vu,bw,h,d,fc,fyt,AsTension,stirrupDia,legs,spacing,lambda,phi};
+  for(const [k,v] of Object.entries(vals))if(!Number.isFinite(v))throw Error("ورودی "+k+" نامعتبر است.");
+  if(!(Vu>=0&&bw>0&&h>0&&d>0&&d<h&&fc>=17&&fc<=55&&fyt>0&&fyt<=420&&AsTension>0&&stirrupDia>=6&&stirrupDia<=25&&Number.isInteger(legs)&&legs>=2&&legs<=8&&spacing>0&&lambda>0&&lambda<=1&&phi>0&&phi<=1))
+   throw Error("ابعاد، مصالح، فولاد طولی یا مشخصات خاموت خارج از محدوده معتبرند.");
+  const sqrtFc=Math.sqrt(fc),rho=AsTension/(bw*d);
+  if(!(rho>0&&rho<0.08))throw Error("نسبت فولاد طولی کششی خارج از محدوده غربال است.");
+  const av=legs*area(stirrupDia);
+  const avMinPerS=Math.max(0.062*sqrtFc*bw/fyt,0.35*bw/fyt);
+  const minTrigger=Vu>0.083*sqrtFc*bw*d/1000;
+  const lambdaS=Math.min(1,Math.sqrt(2/(1+d/250)));
+  const vcWithoutMin=Math.min(0.66*lambdaS*lambda*Math.cbrt(rho)*sqrtFc,0.42*lambda*sqrtFc)*bw*d/1000;
+  const vcWithMin=Math.min(0.17*lambda*sqrtFc,0.42*lambda*sqrtFc)*bw*d/1000;
+  const Vc=minTrigger?vcWithMin:vcWithoutMin;
+  const VsReq=Math.max(0,Vu/phi-Vc);
+  const AvOverSStrength=VsReq*1000/(fyt*d);
+  const AvOverSReq=Math.max(AvOverSStrength,minTrigger?avMinPerS:0);
+  const requiredSpacing=AvOverSReq>0?av/AvOverSReq:Infinity;
+  const AvOverSProvided=av/spacing;
+  const VsProvided=AvOverSProvided*fyt*d/1000;
+  const phiVn=phi*(Vc+VsProvided);
+  const maxVs=0.66*sqrtFc*bw*d/1000;
+  const maxShearPass=Vu<=phi*(Vc+maxVs)+1e-9;
+  const providedPass=phiVn+1e-9>=Vu && (!minTrigger||AvOverSProvided+1e-12>=avMinPerS);
+  return {
+   status:!maxShearPass?"section_capacity_fail":providedPass?"provided_stirrups_strength_pass":"provided_stirrups_insufficient",
+   Vu,bw,h,d,fc,fyt,AsTension,rho,stirrupDia,legs,Av:av,spacing,
+   minTrigger,minShearThreshold:0.083*sqrtFc*bw*d/1000,avMinPerS,
+   lambdaS,Vc,vcWithoutMin,vcWithMin,VsReq,AvOverSStrength,AvOverSReq,
+   requiredSpacingMm:Number.isFinite(requiredSpacing)?requiredSpacing:null,
+   AvOverSProvided,VsProvided,phiVn,maxVs,maxShearPass,providedPass,
+   spacingLimitStatus:"not_verified",
+   scope:"غربال مقدماتی برش یک‌طرفه شناژ با Nu=0، بتن معمولی، خاموت قائم دو یا چندساق و بدون پیچش؛ کنترل طبقه‌بندی عضو، استثناهای جدول حداقل خاموت، حداکثر فاصله طولی/عرضی، قلاب و مهاری، ضوابط لرزه‌ای فصل ۲۰، برش-پیچش، ترک و جزئیات اجرایی کامل نشده است. نتیجه مجوز اجرا نیست."
+  };
+ }
+ root.SahroudSteelGradeBeamShear={design};
+ if(typeof module!=="undefined"&&module.exports)module.exports=root.SahroudSteelGradeBeamShear;
+})(typeof window!=="undefined"?window:globalThis);
