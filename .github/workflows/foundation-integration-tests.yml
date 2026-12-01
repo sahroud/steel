@@ -1,0 +1,37 @@
+name: SAHROUD foundation integration tests
+
+on:
+  pull_request:
+    paths:
+      - "steel2/index.html"
+      - "steel2/js/foundation-*.js"
+      - "steel2/tests/foundation-*.test.js"
+      - ".github/workflows/foundation-integration-tests.yml"
+  push:
+    branches:
+      - "integration/foundation-reaction-chain-20261201"
+    paths:
+      - "steel2/index.html"
+      - "steel2/js/foundation-*.js"
+      - "steel2/tests/foundation-*.test.js"
+      - ".github/workflows/foundation-integration-tests.yml"
+
+jobs:
+  foundation-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run foundation reaction and design tests
+        run: |
+          node --test \
+            steel2/tests/foundation-reaction-export.test.js \
+            steel2/tests/foundation-reaction-batch.test.js \
+            steel2/tests/foundation-action-mapping.test.js \
+            steel2/tests/foundation-sizing.test.js \
+            steel2/tests/foundation-uls-reaction-batch.test.js \
+            steel2/tests/foundation-uls-action-mapping.test.js \
+            steel2/tests/foundation-design-input.test.js \
+            steel2/tests/foundation-uls-to-design.integration.test.js
