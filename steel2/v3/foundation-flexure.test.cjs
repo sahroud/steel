@@ -1,0 +1,28 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+test("ABA footing strip flexural solver: strength equilibrium and material factors",()=>{
+ const sandbox={};sandbox.window=sandbox;vm.createContext(sandbox);
+ const source=fs.readFileSync(path.join(__dirname,"foundation-flexure.js"),"utf8");
+ new vm.Script(source,{filename:"foundation-flexure.js"});
+ vm.runInContext(source,sandbox,{timeout:5000});
+ const engine=sandbox.SahroudSteelFoundationFlexure;
+ assert.ok(engine);
+ assert.equal(engine.beta1(25),0.85);
+ assert.ok(Math.abs(engine.beta1(35)-(0.85-(0.05/7)*7))<1e-12);
+ assert.equal(engine.alpha1(55),0.85);
+ const a=engine.design({Mu:85,d:650,fc:25,fy:400});
+ assert.equal(a.status,"strength_pass");
+ assert.ok(a.As>0&&a.As<2000);
+ assert.ok(a.phiMn+1e-8>=85);
+ assert.ok(a.epsT>=a.epsY+0.003);
+ const b=engine.design({Mu:160,d:650,fc:30,fy:400});
+ assert.ok(b.phiMn+1e-8>=160);
+ assert.ok(b.As>a.As);
+ assert.throws(()=>engine.design({Mu:0,d:650,fc:25,fy:400}),/لنگر خمشی/);
+ assert.throws(()=>engine.design({Mu:85,d:650,fc:60,fy:400}),/17 تا 55/);
+ assert.throws(()=>engine.design({Mu:85,d:0,fc:25,fy:400}),/عمق مؤثر/);
+});
