@@ -226,7 +226,7 @@
       "کنترل محدود ظرفیت پانچ آبا — "+(punch.status==="punching_shear_component_pass"?"مؤلفه برشی انتقال پانچ تأمین است":"مؤلفه برشی انتقال پانچ کافی نیست"),
       "مقطع بحرانی در فاصله d/2 از وجه ستون: b0="+fmt(punch.b0)+" mm | A داخل="+fmt(punch.area)+" m² | Vu="+fmt(punch.Vu)+" kN | vu="+fmt(punch.vu)+" MPa",
       "vuv مستقیم="+fmt(punch.vuv)+" MPa | سهم برش لنگر X="+fmt(punch.shearFromMx)+" MPa | سهم برش لنگر Z="+fmt(punch.shearFromMz)+" MPa | vu,max="+fmt(punch.vu)+" MPa",
-      "γf="+fmt(punch.gammaF)+" | γv="+fmt(punch.gammaV)+" | MscX="+fmt(punch.MscX)+" kN.m | MscZ="+fmt(punch.MscZ)+" kN.m | Jc="+fmt(punch.Jc)+" mm⁴",
+      "γf="+fmt(punch.gammaF)+" | γv="+fmt(punch.gammaV)+" | MscX="+fmt(punch.MscX)+" kN.m | MscZ="+fmt(punch.MscZ)+" kN.m | γfMscX="+fmt(punch.flexuralTransferX)+" kN.m | γfMscZ="+fmt(punch.flexuralTransferZ)+" kN.m | Jc="+fmt(punch.Jc)+" mm⁴",
       "λs="+fmt(punch.lambdaS)+" | β="+fmt(punch.beta)+" | αs="+fmt(punch.alphaS)+" | vc حاکم="+fmt(punch.vc)+" MPa | φ="+fmt(punch.phi)+" | φvc="+fmt(punch.phiVc)+" MPa",
       "آستانه بند 10-7-2 با vuv مستقیم: "+fmt(punch.minSteelThreshold)+" MPa؛ "+(punch.relation3_10Applies?"رابطه 3-10 فعال است؛ As,min برای نوار یک‌متری="+fmt(punch.AsMinRelation3_10)+" mm²/m":"رابطه 3-10 فعال نیست؛ حداقل پایه 0.0018Ag ملاک اولیه می‌ماند."),
       punch.scope
