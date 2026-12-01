@@ -28,9 +28,9 @@ test("rotates stirrup section plane for east-west route",()=>{
  assert.equal(r.bars[0].points[0].x,1050);
 });
 test("uses explicit bottom elevation and entered centreline radius",()=>{
- const r=calculate(input({bottomElevationM:-0.8,bendRadiusMm:15}));
+ const r=calculate(input({bottomElevationM:-0.8,bendRadiusMm:13}));
  assert.equal(r.bars[0].points[0].y,-800+45);
- assert.equal(r.bars[0].arcTriples[0].bendRadiusMm,15);
+ assert.equal(r.bars[0].arcTriples[0].bendRadiusMm,13);
 });
 test("rejects corners, slopes and invalid bend radius",()=>{
  const corner={id:"C",points:[{x:0,y:0,z:0},{x:0,y:0,z:3},{x:3,y:0,z:3}]};
