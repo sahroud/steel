@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict");
+const {calculate}=require("./foundation-bbs.js");
+const straight=calculate({bars:[{mark:"F1-B1",diameterMm:16,quantity:4,points:[{x:0,y:0,z:0},{x:1000,y:0,z:0}]}]});
+assert.equal(straight.rows[0].cutLengthMm,1000);
+assert.equal(straight.totalBars,4);
+assert.ok(Math.abs(straight.totalWeightKg-(4*1*16*16/162))<1e-9);
+const quarter=calculate({bars:[{mark:"BEND-1",diameterMm:16,quantity:2,points:[{x:100,y:0,z:0},{x:0,y:100,z:0},{x:-100,y:0,z:0}],arcTriples:[{startIndex:0,bendRadiusMm:100}]}]});
+assert.ok(Math.abs(quarter.rows[0].cutLengthMm-Math.PI*100)<1e-6);
+assert.equal(quarter.rows[0].bendCount,1);
+assert.equal(quarter.rows[0].quantity,2);
+assert.throws(()=>calculate({bars:[{mark:"x",diameterMm:16,quantity:1,points:[{x:0,y:0,z:0},{x:1,y:0,z:0},{x:0,y:1,z:0}],arcTriples:[{startIndex:0,bendRadiusMm:50}]}]}),/شعاع/);
+console.log("foundation-bbs: 4 checks passed");
