@@ -69,4 +69,101 @@
     if (print) print.disabled = true;
     result.textContent = "ورودی تغییر کرده است؛ جدول قبلی معتبر نیست. محاسبه را دوباره اجرا کنید.";
   });
+
+  // Build a draft BBS from the actual footing mesh inputs and the same
+  // validated geometry engine used by the reinforcement screening panel.
+  const panel = document.getElementById("foundationBbsPanel");
+  if (panel && !document.getElementById("foundationBbsFromFooting")) {
+    const draftButton = document.createElement("button");
+    draftButton.type = "button";
+    draftButton.id = "foundationBbsFromFooting";
+    draftButton.className = "secondary";
+    draftButton.textContent = "ساخت پیش‌نویس BBS از شبکه پی";
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = "پیش‌نویس فقط شبکه دو‌جهته پی منفرد را از ورودی‌های کنترل‌شده می‌سازد؛ برای شناژ، طول و تعداد واقعی مسیرها باید جداگانه از نقشه/مدل تعیین شود.";
+    const runButton = document.getElementById("foundationBbsRun");
+    if (runButton) panel.insertBefore(draftButton, runButton);
+    if (runButton) panel.insertBefore(hint, draftButton);
+    draftButton.addEventListener("click", function () {
+      try {
+        const form = document.getElementById("projectForm");
+        const read = id => {
+          const el = document.getElementById(id) || form?.elements.namedItem(id);
+          return el && String(el.value).trim() !== "" ? Number(el.value) : NaN;
+        };
+        if (!window.SahroudSteelFoundationRebar || !window.SahroudSteelFoundationBBS)
+          throw new Error("موتور کنترل آرماتور یا BBS بارگذاری نشده است.");
+        const obstaclesText = document.getElementById("footingPlanObstacles")?.value || "";
+        let planObstacles = [];
+        if (obstaclesText.trim()) {
+          planObstacles = JSON.parse(obstaclesText);
+          if (!Array.isArray(planObstacles)) throw new Error("فهرست موانع پی باید آرایه JSON باشد.");
+        }
+        const B = read("footingWidth"), L = read("footingLength");
+        const thickness = read("footingThickness") * 1000;
+        const cover = read("footingRebarCover");
+        const coverB = read("footingSideCoverB"), coverL = read("footingSideCoverL");
+        const bottomAxis = document.getElementById("footingBottomLayerAxis")?.value || "";
+        const clearGap = read("footingLayerClearGap"), topCover = read("footingTopCover");
+        const result = window.SahroudSteelFoundationRebar.calculate({
+          B, L, cover, coverB, coverL, planObstacles,
+          verticalLayers: { bottomAxis, topClearGapMm: clearGap, topCoverMm: topCover, thicknessMm: thickness },
+          axes: [
+            { name: "X", req: read("footingAsReqX"), dia: read("footingBarDiaX"), spacing: read("footingBarSpacingX"), barLengthAxis: "B" },
+            { name: "Z", req: read("footingAsReqZ"), dia: read("footingBarDiaZ"), spacing: read("footingBarSpacingZ"), barLengthAxis: "L" }
+          ]
+        });
+        if (result.verticalLayerCheck.status !== "geometric_fit")
+          throw new Error("تراز دو شبکه هنوز با کنترل قائم تأیید هندسی نشده است؛ ابتدا راستای لایه زیرین، فاصله قائم، پوشش رویی و ضخامت پی را تکمیل و کنترل کنید.");
+        if (result.planObstacleCheck.status !== "clear")
+          throw new Error("کنترل موانع پی وضعیت «" + result.planObstacleCheck.status + "» دارد؛ ابتدا برخوردها یا کنترل سه‌بعدی ناقص را برطرف کنید.");
+        const byName = Object.fromEntries(result.axes.map(a => [a.name, a]));
+        const yFor = name => result.verticalLayerCheck.bottomAxis === name
+          ? result.verticalLayerCheck.bottomCenterFromBottomMm
+          : result.verticalLayerCheck.topCenterFromBottomMm;
+        const bars = [];
+        const addRow = (name, positions, axis) => {
+          if (!positions.length) return;
+          const a = byName[name];
+          if (bars.length >= 2) throw new Error("ساخت ردیف‌های شبکه پی ناموفق بود.");
+          const halfB = B * 500, halfL = L * 500;
+          const xRun = axis === "B";
+          const start = xRun ? -halfB + a.lengthOffset : -halfL + a.lengthOffset;
+          const end = xRun ? halfB - a.lengthOffset : halfL - a.lengthOffset;
+          const y = yFor(name);
+          bars.push({
+            mark: "F-" + name + "-MESH",
+            description: "شبکه " + (name === "X" ? "X زیرین/بالایی" : "Z زیرین/بالایی") + "؛ پیش‌نویس از آرایش محاسبه‌شده پی",
+            diameterMm: a.dia,
+            quantity: positions.length,
+            points: xRun
+              ? [{ x: start, y, z: positions[0] }, { x: end, y, z: positions[0] }]
+              : [{ x: positions[0], y, z: start }, { x: positions[0], y, z: end }]
+          });
+        };
+        let xPositions;
+        if (result.shortDirectionLayout) {
+          xPositions = result.shortDirectionLayout.regions.flatMap(region => region.positions);
+        } else {
+          const a = byName.X, span = L * 1000 - 2 * a.distributionOffset;
+          xPositions = Array.from({ length: a.count }, (_, i) => -L * 500 + a.distributionOffset + span * i / (a.count - 1));
+        }
+        const z = byName.Z, zSpan = B * 1000 - 2 * z.distributionOffset;
+        const zPositions = Array.from({ length: z.count }, (_, i) => -B * 500 + z.distributionOffset + zSpan * i / (z.count - 1));
+        addRow("X", xPositions, "B");
+        addRow("Z", zPositions, "L");
+        const payload = { bars };
+        // Validate the generated draft before placing it in the editable input.
+        window.SahroudSteelFoundationBBS.calculate(payload);
+        input.value = JSON.stringify(payload, null, 2);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        result.textContent = "پیش‌نویس شبکه پی ساخته شد: " + bars.reduce((n, b) => n + b.quantity, 0) +
+          " شاخه در دو ردیف BBS. طول‌ها و وزن پس از فشردن «محاسبه و ساخت جدول BBS» محاسبه می‌شوند. شناژ و وصله/قلاب در این پیش‌نویس نیستند.";
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (error) {
+        result.textContent = "ساخت پیش‌نویس انجام نشد: " + (error?.message || String(error));
+      }
+    });
+  }
 })();
