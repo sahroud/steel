@@ -29,7 +29,7 @@
     "کنترل مقاومت خاموت انتخابی: "+(r.providedStrengthPass?"قبول":"رد"),
     "شاخه فاصله‌گذاری آبا ۱۱-۵-۶-۳: "+(r.highVsSpacingBranch?"Vs > 0.33√fc bw d (محدودتر)":"Vs ≤ 0.33√fc bw d"),
     "حداکثر فاصله طولی مجاز="+fmt(r.maxLongitudinalSpacing)+" mm؛ فاصله انتخابی="+fmt(r.spacing)+" mm؛ "+(r.longitudinalSpacingPass?"قبول":"رد"),
-    "فاصله محور ساق‌های مؤثر در عرض="+fmt(r.transverseLegSpacing)+" mm؛ حداکثر مجاز="+fmt(r.maxTransverseLegSpacing)+" mm؛ "+(r.transverseSpacingPass?"قبول":"رد"),
+    "فاصله تقریبی محور ساق‌ها در عرض (با فرض توزیع یکنواخت)="+fmt(r.transverseLegSpacing)+" mm؛ حداکثر مجاز="+fmt(r.maxTransverseLegSpacing)+" mm؛ "+(r.transverseSpacingPass?"قبول":"رد"),
     "کنترل فاصله خاموت‌ها: "+(r.spacingLimitStatus==="not_applicable"?"برای این برآورد، آرماتور برشی لازم تشخیص داده نشد":r.spacingLimitPass?"قبول":"رد"),
     "قلاب و مهاری، ضوابط لرزه‌ای فصل ۲۰، پیچش و جزئیات اجرایی هنوز کنترل نشده‌اند؛ نتیجه برای طراحی نهایی کافی نیست.",
     r.scope
