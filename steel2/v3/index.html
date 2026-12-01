@@ -98,7 +98,7 @@
 <label>پوشش بتن تا سطح بیرونی خاموت شناژ (mm)<input name="gradeBeamCover" type="number" min="0" step="5" value="40" required></label>
 <label>قطر خاموت شناژ (mm)<input name="gradeBeamStirrupDia" type="number" min="1" step="1" value="10" required></label>
 <label>فاصله آزاد هدف بین میلگردها (mm)<input name="gradeBeamClearSpacing" type="number" min="0" step="5" value="25" required><small>مقدار ورودی کاربر برای غربال هندسی؛ حداقل آیین‌نامه‌ای را جداگانه از ضابطه معتبر تعیین کنید.</small></label>
-<div class="wide callout" id="gradeBeamRebarSummary" aria-live="polite"><b>برآورد هندسی آرماتور طولی شناژ</b><p>پس از تغییر تعداد یا قطر میلگردها، سطح فولاد و وزن واحد طول به‌صورت خودکار نمایش داده می‌شود. این گزارش کنترل ظرفیت خمشی/برشی یا حداقل فولاد آیین‌نامه‌ای نیست.</p><div id="gradeBeamRebarSummaryText">۳Ø۱۴ بالا و ۳Ø۱۴ پایین — محاسبه هندسی در حال آماده‌سازی</div></div>
+<div class="wide callout" id="gradeBeamRebarSummary" aria-live="polite"><b>برآورد هندسی آرماتور طولی شناژ</b><p>پس از تغییر تعداد یا قطر میلگردها، سطح فولاد و وزن واحد طول به‌صورت خودکار نمایش داده می‌شود. این گزارش کنترل ظرفیت خمشی/برشی یا حداقل فولاد آیین‌نامه‌ای نیست.</p><div id="gradeBeamRebarSummaryText">۳Ø۱۴ بالا و ۳Ø۱۴ پایین — محاسبه هندسی در حال آماده‌سازی</div><pre id="gradeBeamSectionLayoutResult" class="readiness" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">جانمایی مختصات میلگردها پس از بارگذاری موتور هندسی نمایش داده می‌شود.</pre></div>
 <label>عمق مؤثر d (m)<input name="footingEffectiveDepth" type="number" min=".1" step=".01" placeholder="از جزئیات آرماتور"></label>
 <label>عرض ستون در راستای X (m)<input name="columnWidthX" type="number" min=".1" step=".01" placeholder="بعد واقعی ستون/پدستال"></label>
 <label>بعد ستون در راستای Z (m)<input name="columnWidthZ" type="number" min=".1" step=".01" placeholder="بعد واقعی ستون/پدستال"></label>
@@ -203,7 +203,7 @@
 <script src="load-generator-self-test.js?v=1" defer></script>
 <script src="engine-adapter.js?v=2" defer></script>
 <script src="section-profile-generator.js?v=1" defer></script>
-<script src="section-geometry.js?v=2"></script><script src="app.js?v=27" defer></script><script src="climate-profile.js?v=2" defer></script><script src="project-audit.js?v=1" defer></script><script src="foundation-bbs.js?v=1" defer></script><script src="foundation-tie-beams.js?v=1" defer></script><script src="foundation-tie-beams-ui.js?v=1" defer></script><script src="foundation-bbs-ui.js?v=1" defer></script><script src="foundation-rebar.js?v=28" defer></script><script src="foundation-rebar-self-test.js?v=32" defer></script><script src="foundation-screen.js?v=58" defer></script>
+<script src="section-geometry.js?v=2"></script><script src="app.js?v=27" defer></script><script src="climate-profile.js?v=2" defer></script><script src="project-audit.js?v=1" defer></script><script src="foundation-bbs.js?v=1" defer></script><script src="foundation-tie-beams.js?v=1" defer></script><script src="foundation-tie-beam-section.js?v=1" defer></script><script src="foundation-tie-beam-section-ui.js?v=1" defer></script><script src="foundation-tie-beams-ui.js?v=1" defer></script><script src="foundation-bbs-ui.js?v=1" defer></script><script src="foundation-rebar.js?v=28" defer></script><script src="foundation-rebar-self-test.js?v=32" defer></script><script src="foundation-screen.js?v=58" defer></script>
 
 <script>
 /* SAHROUD STEEL project foundation minimums: user-defined design floors, not code minima. */
