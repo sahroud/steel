@@ -99,6 +99,7 @@
 <label>ابعاد اولیه پی (m)<input name="footingSize" value="1.8 × 1.8" readonly></label>
 <label>عرض پی منفرد B (m) — حداقل پروژه ۱٫۵ متر<input name="footingWidth" type="number" min="1.5" step=".05" value="1.8" required></label>
 <label>طول پی منفرد L (m) — حداقل پروژه ۱٫۵ متر<input name="footingLength" type="number" min="1.5" step=".05" value="1.8" required></label>
+<label>رفتار سازه‌ای پی برای حداقل آرماتور<select name="footingBehavior"><option value="two-way" selected>پی منفرد دوطرفه</option><option value="one-way">پی یک‌طرفه / نواری</option></select></label>
 <label>ضخامت کل پی h (m) — حداقل پروژه ۰٫۸ متر<input name="footingThickness" type="number" min=".8" step=".05" value=".8" required></label>
 <label>عرض شناژ (m) — حداقل پروژه ۰٫۵ متر<input name="gradeBeamWidth" type="number" min=".5" step=".05" value=".5" required></label>
 <label>ارتفاع شناژ (m) — حداقل پروژه ۰٫۶ متر<input name="gradeBeamHeight" type="number" min=".6" step=".05" value=".6" required></label>
@@ -216,7 +217,7 @@
 <script src="load-generator-self-test.js?v=20261201-2" defer></script>
 <script src="engine-adapter.js?v=20261201-2" defer></script>
 <script src="section-profile-generator.js?v=20261201-2" defer></script>
-<script src="section-geometry.js?v=20261201-2"></script><script src="app.js?v=20261201-2" defer></script><script src="climate-profile.js?v=20261201-2" defer></script><script src="project-audit.js?v=20261201-2" defer></script><script src="foundation-bbs.js?v=20261201-2" defer></script><script src="foundation-tie-beams.js?v=20261201-2" defer></script><script src="foundation-tie-beam-section.js?v=20261201-2" defer></script><script src="foundation-tie-beam-section-ui.js?v=20261201-2" defer></script><script src="schematic-gallery.js?v=20261201-2" defer></script><script src="foundation-tie-beams-ui.js?v=20261201-2" defer></script><script src="foundation-bbs-ui.js?v=20261201-2" defer></script><script src="foundation-rebar.js?v=20261201-2" defer></script><script src="foundation-flexure.js?v=20261201-5" defer></script><script src="foundation-punching.js?v=20261201-1" defer></script><script src="foundation-rebar-self-test.js?v=20261201-2" defer></script><script src="foundation-screen.js?v=20261201-5" defer></script>
+<script src="section-geometry.js?v=20261201-2"></script><script src="app.js?v=20261201-2" defer></script><script src="climate-profile.js?v=20261201-2" defer></script><script src="project-audit.js?v=20261201-2" defer></script><script src="foundation-bbs.js?v=20261201-2" defer></script><script src="foundation-tie-beams.js?v=20261201-2" defer></script><script src="foundation-tie-beam-section.js?v=20261201-2" defer></script><script src="foundation-tie-beam-section-ui.js?v=20261201-2" defer></script><script src="schematic-gallery.js?v=20261201-2" defer></script><script src="foundation-tie-beams-ui.js?v=20261201-2" defer></script><script src="foundation-bbs-ui.js?v=20261201-2" defer></script><script src="foundation-rebar.js?v=20261201-2" defer></script><script src="foundation-flexure.js?v=20261201-6" defer></script><script src="foundation-punching.js?v=20261201-1" defer></script><script src="foundation-rebar-self-test.js?v=20261201-2" defer></script><script src="foundation-screen.js?v=20261201-5" defer></script>
 
 <script>
 /* SAHROUD STEEL project foundation minimums: user-defined design floors, not code minima. */
