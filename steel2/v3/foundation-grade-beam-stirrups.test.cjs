@@ -4,9 +4,9 @@ const assert=require("node:assert/strict");
 require("./foundation-tie-beam-section.js");
 const bbs=require("./foundation-bbs.js");
 const {calculate}=require("./foundation-grade-beam-stirrups.js");
-const sectionInput={widthMm:500,heightMm:600,coverMm:40,stirrupDiaMm:10,clearSpacingMm:25,topCount:3,topDiaMm:14,bottomCount:3,bottomDiaMm:14};
+const sectionInput={widthMm:500,heightMm:600,coverMm:40,stirrupDiaMm:10,clearSpacingMm:25,topCount:3,topDiaMm:14,bottomCount:3,bottomDiaMm:14,cornerBendRadiusMm:25};
 const path={id:"GB01",points:[{x:0,y:0,z:0},{x:0,y:0,z:6}]};
-function input(overrides={}){return {paths:[path],section:{widthMm:500,heightMm:600},sectionInput,bottomElevationM:0,maxSpacingMm:200,endOffsetMm:50,bendRadiusMm:25,...overrides};}
+function input(overrides={}){return {paths:[path],section:{widthMm:500,heightMm:600},sectionInput:{...sectionInput,cornerBendRadiusMm:overrides.bendRadiusMm??25},bottomElevationM:0,maxSpacingMm:200,endOffsetMm:50,bendRadiusMm:25,...overrides};}
 test("creates uniformly distributed open 3D stirrups with three corners and two inward hooks",()=>{
  const r=calculate(input());
  assert.equal(r.totalStirrups,31);
@@ -48,13 +48,13 @@ test("rejects corners, slopes and invalid bend radius",()=>{
  const slope={id:"S",points:[{x:0,y:0,z:0},{x:0,y:0.1,z:6}]};
  assert.throws(()=>calculate(input({paths:[slope]})),/شیب قائم/);
  assert.throws(()=>calculate(input({bendRadiusMm:300})),/شعاع محور خم/);
- assert.throws(()=>calculate(input({bendRadiusMm:25})),/شعاع محور خم|تداخل هندسی میلگرد طولی|انتهای قلاب/);
+ assert.throws(()=>calculate(input({bendRadiusMm:24.9})),/حداقل قطر داخلی خم/);
 });
 test("requires explicit spacing, end offset and elevation",()=>{
  assert.throws(()=>calculate(input({maxSpacingMm:undefined})),/maxSpacingMm/);
  assert.throws(()=>calculate(input({endOffsetMm:undefined})),/endOffsetMm/);
  assert.throws(()=>calculate(input({bottomElevationM:undefined})),/تراز زیر شناژ/);
- assert.throws(()=>calculate(input({hookAngleDeg:90})),/زاویه چرخش قلاب/);
+ assert.throws(()=>calculate(input({hookAngleDeg:125})),/دقیقاً ۹۰، ۱۳۵ یا ۱۸۰/);
  assert.throws(()=>calculate(input({hookExtensionMm:0})),/طول مستقیم قلاب/);
  assert.throws(()=>calculate(input({hookExtensionMm:500})),/فاصله دو قلاب/);
 });
