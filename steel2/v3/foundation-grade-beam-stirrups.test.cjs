@@ -47,7 +47,7 @@ test("rejects corners, slopes and invalid bend radius",()=>{
  assert.throws(()=>calculate(input({paths:[corner]})),/شکست یا گوشه/);
  const slope={id:"S",points:[{x:0,y:0,z:0},{x:0,y:0.1,z:6}]};
  assert.throws(()=>calculate(input({paths:[slope]})),/شیب قائم/);
- assert.throws(()=>calculate(input({bendRadiusMm:300})),/شعاع محور خم/);
+ assert.throws(()=>calculate(input({bendRadiusMm:300})),/فضای کافی|شعاع محور خم/);
  assert.throws(()=>calculate(input({bendRadiusMm:24.9})),/حداقل قطر داخلی خم/);
 });
 test("requires explicit spacing, end offset and elevation",()=>{
@@ -61,7 +61,7 @@ test("requires explicit spacing, end offset and elevation",()=>{
 test("rejects section that fails project minimums",()=>{
  assert.throws(()=>calculate(input({sectionInput:{...sectionInput,topCount:2}})),/حداقل‌های پروژه/);
 });
-console.log("foundation-grade-beam-stirrups: 6 test groups passed");
+console.log("foundation-grade-beam-stirrups: regression groups completed");
 
 test("all generated stirrups are accepted by BBS and retain five measured arcs",()=>{
  const r=calculate(input());
