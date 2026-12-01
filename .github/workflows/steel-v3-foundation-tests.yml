@@ -17,6 +17,7 @@ on:
       - "steel2/v3/foundation-tie-beam-section-ui.js"
       - "steel2/v3/foundation-tie-beam-section.test.cjs"
       - "steel2/v3/foundation-rebar.js"
+      - "steel2/v3/foundation-bbs-ui.js"
       - "steel2/v3/foundation-rebar-self-test.js"
       - "steel2/v3/foundation-screen.js"
       - "steel2/v3/node-foundation-rebar.test.cjs"
@@ -56,6 +57,7 @@ jobs:
           node --check steel2/v3/foundation-tie-beam-section.js
           node --check steel2/v3/foundation-tie-beam-section-ui.js
           node --check steel2/v3/foundation-rebar.js
+          node --check steel2/v3/foundation-bbs-ui.js
           node --check steel2/v3/foundation-rebar-self-test.js
           node --check steel2/v3/foundation-screen.js
       - name: Check inline JavaScript in v3 page
@@ -94,5 +96,5 @@ jobs:
                   subprocess.run(["node", "--check", str(target)], check=True)
           print(f"Syntax checked {len(parser.items)} inline script block(s)")
           PY
-      - name: Run 118 deterministic geometry checks
+      - name: Run 128 deterministic geometry checks
         run: node --test steel2/v3/node-foundation-rebar.test.cjs steel2/v3/foundation-tie-beams.test.cjs steel2/v3/foundation-tie-beam-section.test.cjs
