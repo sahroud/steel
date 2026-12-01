@@ -233,9 +233,22 @@
      ].join("\n");
     }catch(punchError){punchingReport="کنترل ظرفیت پانچ انجام نشد: "+punchError.message;}
    }
+   let oneWayReport="ظرفیت برش یک‌طرفه محاسبه نشد؛ ابتدا محاسبه خمش را اجرا کنید تا As دو راستا در فرم ثبت شود.";
+   if(vx!==null&&vz!==null&&window.SahroudSteelFoundationOneWayShear){
+    try{
+     const oneWay=window.SahroudSteelFoundationOneWayShear.design({
+      VuX:vx,VuZ:vz,d:d*1000,fc:value("footingFc"),
+      AsX:value("footingAsReqX"),AsZ:value("footingAsReqZ"),B,L,
+      fyt:value("footingShearFy")
+     });
+     const line=(r)=>r.axis+": Vu="+fmt(r.Vu)+" kN | Vc="+fmt(r.Vc)+" kN | φVc="+fmt(r.phiVc)+" kN | ρ="+r.rho.toExponential(3)+" | λs="+fmt(r.lambdaS)+" | "+(r.status==="one_way_shear_pass"?"مقاومت بتن کافی است":"مقاومت بتن کافی نیست؛ Av/s لازم="+fmt(r.AvOverSReq)+" mm²/mm")+" | آستانه غربال حداقل برش="+fmt(r.shearMinThreshold)+" kN"+(r.minShearTrigger?" (فعال)":" (غیرفعال)")+". "+r.note;
+     oneWayReport=["کنترل محدود ظرفیت برش یک‌طرفه آبا — رابطه ۸-۱۳ و ضریب φ="+fmt(oneWay.phi),line(oneWay.X),line(oneWay.Z),oneWay.scope].join("\\n");
+    }catch(oneWayError){oneWayReport="کنترل ظرفیت برش یک‌طرفه انجام نشد: "+oneWayError.message+"؛ عمق مؤثر واردشده باید کمترین عمق مؤثر دو راستا باشد.";}
+   }
    shearOut.textContent=[
     "غربال تقاضای برش یک‌طرفه و پانچ",
     punchingReport,
+    oneWayReport,
     "فرض: توزیع خطی فشار زیر پی با تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
     "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m",
     "فشار گوشه‌ای خطی: qmin="+fmt(qmin)+" و qmax="+fmt(qmax)+" kPa؛ فشار منفی/بلندشدگی مجاز نیست.",
