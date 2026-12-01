@@ -9,6 +9,9 @@ function one(type){
  assert(r.validation.valid,"اعتبارسنجی پایه هندسه ناموفق است.");
  assert(g.frameCount===7,"تعداد قاب‌ها برای طول ۳۶ و فاصله ۶ متر باید ۷ باشد.");
  assert(m.supportNodes.length===14,"باید برای ۷ قاب، ۱۴ گره پایه وجود داشته باشد.");
+ assert(m.foundation?.supports?.length===14,"مختصات ۱۴ تکیه‌گاه پی استخراج نشده است.");
+ assert(m.foundation.tieBeamPathsDefined===false&&m.foundation.tieBeamPaths.length===0,"مسیر شناژ نباید بدون تعریف صریح ساخته شود.");
+ assert(m.foundation.supports.every(s=>s.y===0&&(Math.abs(s.x)<1e-7||Math.abs(s.x-12)<1e-7)&&g.frames.some(z=>Math.abs(z-s.z)<1e-7)),"مختصات پی با پایه ستون‌ها و قاب‌ها تطابق ندارد.");
  assert(dangling.length===0,"عضو دارای گره ناموجود است.");
  assert(new Set(m.nodes.map(n=>[n.x,n.y,n.z].map(v=>v.toFixed(7)).join("|"))).size===m.nodes.length,"گره تکراری مختصاتی وجود دارد.");
  const expectedRise=type==="mono"?2.4:1.2;
