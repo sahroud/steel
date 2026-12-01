@@ -241,7 +241,7 @@
       AsX:value("footingAsReqX"),AsZ:value("footingAsReqZ"),B,L,
       fyt:value("footingShearFy")
      });
-     const line=(r)=>r.axis+": Vu="+fmt(r.Vu)+" kN | Vc="+fmt(r.Vc)+" kN | φVc="+fmt(r.phiVc)+" kN | ρ="+r.rho.toExponential(3)+" | λs="+fmt(r.lambdaS)+" | "+(r.status==="one_way_shear_pass"?"مقاومت بتن کافی است":"مقاومت بتن کافی نیست؛ Av/s لازم="+fmt(r.AvOverSReq)+" mm²/mm")+" | آستانه غربال حداقل برش="+fmt(r.shearMinThreshold)+" kN"+(r.minShearTrigger?" (فعال)":" (غیرفعال)")+". "+r.note;
+     const line=(r)=>{const state=r.status==="one_way_shear_fail"?"مقاومت بتن کافی نیست؛ Av/s مقاومتی لازم="+fmt(r.AvOverSReq)+" mm²/mm":(r.status==="one_way_shear_minimum_reinforcement_review"?"φVc کافی است؛ بررسی الزام/معافیت حداقل آرماتور برشی لازم است":"مقاومت بتن کافی است");return r.axis+": Vu="+fmt(r.Vu)+" kN | Vc="+fmt(r.Vc)+" kN | φVc="+fmt(r.phiVc)+" kN | ρ="+r.rho.toExponential(3)+" | λs="+fmt(r.lambdaS)+" | "+state+" | آستانه غربال حداقل برش="+fmt(r.shearMinThreshold)+" kN"+(r.minShearTrigger?" (فعال)":" (غیرفعال)")+". "+r.note;};
      oneWayReport=["کنترل محدود ظرفیت برش یک‌طرفه آبا — رابطه ۸-۱۳ و ضریب φ="+fmt(oneWay.phi),line(oneWay.X),line(oneWay.Z),oneWay.scope].join("\n");
     }catch(oneWayError){oneWayReport="کنترل ظرفیت برش یک‌طرفه انجام نشد: "+oneWayError.message+"؛ عمق مؤثر واردشده باید کمترین عمق مؤثر دو راستا باشد.";}
    }
