@@ -25,8 +25,8 @@ function invalidateAnalysisResults(){
   if(node){node.innerHTML="";node.add(new Option("ابتدا تحلیل بار را دوباره اجرا کنید",""));}
  }
 }
-form.addEventListener("input",()=>{invalidateAnalysisResults();updateGeometry();schedule();});
-form.addEventListener("change",()=>{invalidateAnalysisResults();updateGeometry();schedule();});
+form.addEventListener("input",()=>{window.SahroudSteelV3Model=null;invalidateAnalysisResults();updateGeometry();schedule();});
+form.addEventListener("change",()=>{window.SahroudSteelV3Model=null;invalidateAnalysisResults();updateGeometry();schedule();});
 // مدیریت پروفایل اقلیمی شهر فقط در climate-profile.js انجام می‌شود تا دو منبع متعارض فعال نباشند.
 nav.forEach((b,i)=>b.addEventListener("click",()=>go(i)));
 document.getElementById("prevBtn").addEventListener("click",()=>go(index-1));
