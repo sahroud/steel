@@ -88,7 +88,7 @@
   assert(reverseResult.axes.find(x=>x.name==="X").count>0&&reverseResult.axes.find(x=>x.name==="Z").count>0,"both reinforcement directions must remain present in reversed rectangle");
   const reversePositions=reverseLayout.regions.flatMap(x=>x.positions).sort((a,b)=>a-b);
   assert(reversePositions.every((x,i)=>Number.isFinite(x)&&(i===0||x>reversePositions[i-1])),"reversed layout positions must be finite, unique, and ordered");
-  const reverseObstacle=root.SahroudSteelFoundationRebar.calculate({...reverseInput,planObstacles:[{name:"مانع در مسیر شبکه کوتاه Z",xMin:-10,xMax:10,zMin:-10,zMax:10}]}).planObstacleCheck;
+  const reverseObstacle=root.SahroudSteelFoundationRebar.calculate({...reverseInput,planObstacles:[{name:"مانع در مسیر شبکه کوتاه Z",xMin:-90,xMax:-60,zMin:-10,zMax:10}]}).planObstacleCheck;
   assert(reverseObstacle.conflicts.some(x=>x.axis==="Z"),"obstacle collision screening must use the transferred Z short-axis layout");
   const square=root.SahroudSteelFoundationRebar.calculate({...validInput(),B:1.8,L:1.8}).shortDirectionDistribution;
   assert(square===null,"square footing must not create rectangular band distribution");
