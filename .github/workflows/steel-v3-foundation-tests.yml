@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "steel2/v3/index.html"
+      - "steel2/v3/app.js"
       - "steel2/v3/engine-geometry.js"
       - "steel2/v3/geometry-self-test.js"
       - "steel2/v3/foundation-tie-beams.js"
@@ -19,6 +20,11 @@ on:
   pull_request:
     paths:
       - "steel2/v3/index.html"
+      - "steel2/v3/app.js"
+      - "steel2/v3/engine-geometry.js"
+      - "steel2/v3/foundation-tie-beams.js"
+      - "steel2/v3/foundation-tie-beams-ui.js"
+      - "steel2/v3/foundation-tie-beams.test.cjs"
       - "steel2/v3/foundation-rebar.js"
       - "steel2/v3/foundation-rebar-self-test.js"
       - "steel2/v3/foundation-screen.js"
@@ -37,6 +43,7 @@ jobs:
           node-version: "20"
       - name: Check JavaScript syntax
         run: |
+          node --check steel2/v3/app.js
           node --check steel2/v3/engine-geometry.js
           node --check steel2/v3/geometry-self-test.js
           node --check steel2/v3/foundation-tie-beams.js
