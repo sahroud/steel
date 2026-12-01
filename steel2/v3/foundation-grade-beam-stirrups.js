@@ -75,19 +75,18 @@
    return Math.min(pointSegmentDistance(a,c,d),pointSegmentDistance(b,c,d),
                    pointSegmentDistance(c,a,b),pointSegmentDistance(d,a,b));
   }
-  function sampledHook(startIndex,tailStart,tailEnd){
-   const def=arcByStart.get(startIndex),A=local[startIndex],M=local[startIndex+1],C=local[startIndex+2];
+  function sampledArc(startIndex){
+   const def=arcByStart.get(startIndex),A=local[startIndex],C=local[startIndex+2];
    const start=angleAt(A,def.center),end=angleAt(C,def.center);
-   const sweep=(end-start+2*Math.PI)%(2*Math.PI),samples=[tailStart];
+   const sweep=(end-start+2*Math.PI)%(2*Math.PI),samples=[];
    for(let j=0;j<=32;j++){
-    const a=start+sweep*j/32;
-    samples.push([def.center.x+def.center.radius*Math.cos(a),def.center.y+def.center.radius*Math.sin(a)]);
+    const angle=start+sweep*j/32;
+    samples.push([def.center.x+def.center.radius*Math.cos(angle),def.center.y+def.center.radius*Math.sin(angle)]);
    }
-   samples.push(tailEnd);
    return samples;
   }
-  const hookOne=sampledHook(1,local[0],local[0]);
-  const hookTwo=sampledHook(13,local[16],local[16]).reverse();
+  const hookOne=[local[0],...sampledArc(1)];
+  const hookTwo=[...sampledArc(13),local[16]];
   let hookClearanceMm=Infinity;
   for(let i=0;i<hookOne.length-1;i++)for(let j=0;j<hookTwo.length-1;j++)
    hookClearanceMm=Math.min(hookClearanceMm,segmentDistance(hookOne[i],hookOne[i+1],hookTwo[j],hookTwo[j+1]));
