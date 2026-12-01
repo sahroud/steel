@@ -62,3 +62,13 @@ test("rejects section that fails project minimums",()=>{
  assert.throws(()=>calculate(input({sectionInput:{...sectionInput,topCount:2}})),/حداقل‌های پروژه/);
 });
 console.log("foundation-grade-beam-stirrups: 6 test groups passed");
+
+test("all generated stirrups are accepted by BBS and retain five measured arcs",()=>{
+ const r=calculate(input());
+ const schedule=bbs.calculate({bars:r.bars});
+ assert.equal(schedule.totalBars,r.totalStirrups);
+ assert.equal(schedule.rows.length,r.totalStirrups);
+ assert.ok(schedule.rows.every(row=>row.bendCount===5));
+ assert.ok(schedule.rows.every(row=>row.centrelinePathMm>0&&row.cutLengthMm===row.centrelinePathMm));
+ assert.ok(schedule.totalWeightKg>0);
+});
