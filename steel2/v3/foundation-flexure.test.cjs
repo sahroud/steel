@@ -19,6 +19,7 @@ test("ABA footing strip flexural solver: strength equilibrium and material facto
  assert.ok(a.As>0&&a.As<2000);
  assert.equal(a.AsMin,1440);
  assert.equal(a.As,a.AsMin);
+ assert.equal(a.minimumSteelStatus,"baseline_0018Ag_pending_two_way_punching_check");
  assert.ok(a.governingPhiMn>=85);
  assert.ok(a.phiMn+1e-8>=85);
  assert.ok(a.epsT>=a.epsY+0.003);
