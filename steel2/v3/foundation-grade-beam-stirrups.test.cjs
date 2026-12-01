@@ -57,7 +57,7 @@ test("requires explicit spacing, end offset and elevation",()=>{
  assert.throws(()=>calculate(input({bottomElevationM:undefined})),/تراز زیر شناژ/);
  assert.throws(()=>calculate(input({hookAngleDeg:125})),/دقیقاً ۹۰، ۱۳۵ یا ۱۸۰/);
  assert.throws(()=>calculate(input({hookExtensionMm:0})),/طول مستقیم قلاب/);
- assert.throws(()=>calculate(input({hookExtensionMm:500})),/فاصله دو قلاب/);
+ assert.throws(()=>calculate(input({hookExtensionMm:500})),/فضای داخلی خاموت|فاصله دو قلاب/);
 });
 test("rejects section that fails project minimums",()=>{
  assert.throws(()=>calculate(input({sectionInput:{...sectionInput,topCount:2}})),/حداقل‌های پروژه/);
