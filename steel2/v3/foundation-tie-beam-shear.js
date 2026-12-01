@@ -37,7 +37,8 @@
   const maxLongitudinalSpacing=highVsSpacingBranch?Math.min(d/4,300):Math.min(d/2,600);
   const maxTransverseLegSpacing=highVsSpacingBranch?Math.min(d/2,300):Math.min(d,600);
   const transverseCoreWidth=bw-2*cover-stirrupDia;
-  // Assumes effective vertical legs are uniformly distributed across the stirrup core.\n  const transverseLegSpacing=legs>1?transverseCoreWidth/(legs-1):Infinity;
+  // Assumes effective vertical legs are uniformly distributed across the stirrup core.
+  const transverseLegSpacing=legs>1?transverseCoreWidth/(legs-1):Infinity;
   const longitudinalSpacingPass=!shearReinforcementRequired||spacing<=maxLongitudinalSpacing+1e-9;
   const transverseSpacingPass=!shearReinforcementRequired||transverseLegSpacing<=maxTransverseLegSpacing+1e-9;
   const spacingLimitPass=longitudinalSpacingPass&&transverseSpacingPass;
