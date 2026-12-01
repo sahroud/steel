@@ -36,3 +36,33 @@ test("required stirrup spacing is consistent with Av divided by Av/s",()=>{
  const r=shear.design(base);
  if(r.AvOverSReq>0)assert.ok(Math.abs(r.requiredSpacingMm-r.Av/r.AvOverSReq)<1e-9);
 });
+
+test("ABA 11-5-6-3 spacing limits are checked in both directions for the lower Vs branch",()=>{
+ const r=shear.design({...base,cover:40});
+ assert.equal(r.highVsSpacingBranch,false);
+ assert.equal(r.maxLongitudinalSpacing,260);
+ assert.equal(r.maxTransverseLegSpacing,520);
+ assert.equal(r.transverseLegSpacing,400);
+ assert.equal(r.spacingLimitPass,true);
+ assert.equal(r.providedPass,true);
+});
+test("ABA 11-5-6-3 tighter spacing branch is selected when Vs exceeds 0.33 sqrt(fc) bw d",()=>{
+ const r=shear.design({...base,Vu:600,spacing:50,cover:40});
+ assert.equal(r.highVsSpacingBranch,true);
+ assert.equal(r.maxLongitudinalSpacing,130);
+ assert.equal(r.maxTransverseLegSpacing,260);
+ assert.equal(r.longitudinalSpacingPass,true);
+ assert.equal(r.transverseSpacingPass,false);
+ assert.equal(r.providedStrengthPass,true);
+ assert.equal(r.providedPass,false);
+});
+test("three or more evenly distributed effective legs can satisfy the high-shear transverse spacing limit",()=>{
+ const r=shear.design({...base,Vu:600,spacing:50,cover:40,legs:6});
+ assert.equal(r.highVsSpacingBranch,true);
+ assert.equal(r.transverseLegSpacing,80);
+ assert.equal(r.spacingLimitPass,true);
+});
+test("invalid stirrup cover or impossible core width is rejected",()=>{
+ assert.throws(()=>shear.design({...base,cover:300}),/خارج از محدوده/);
+ assert.throws(()=>shear.design({...base,cover:-1}),/خارج از محدوده/);
+});
