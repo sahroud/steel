@@ -319,6 +319,22 @@
           topCount:read("gradeBeamTopBars"),topDiaMm:read("gradeBeamTopBarDia"),
           bottomCount:read("gradeBeamBottomBars"),bottomDiaMm:read("gradeBeamBottomBarDia")
         };
+        if(!window.SahroudSteelGradeBeamShear)
+          throw new Error("موتور کنترل برش شناژ بارگذاری نشده است؛ تولید خاموت بدون کنترل برش مجاز نیست.");
+        if(read("gradeBeamStirrupLegs")!==2)
+          throw new Error("این هندسه خاموت فقط دو ساق مؤثر دارد؛ برای خاموت چندساق باید هندسه و قلاب‌های کمکی جداگانه مدل شوند.");
+        const shear=window.SahroudSteelGradeBeamShear.design({
+          Vu:read("gradeBeamShearVu"),bw:widthMm,h:heightMm,
+          d:read("gradeBeamEffectiveDepthMm"),fc:read("footingFc"),
+          fyt:read("footingShearFy"),AsTension:read("gradeBeamShearAsTension"),
+          stirrupDia:sectionInput.stirrupDiaMm,cover:sectionInput.coverMm,
+          legs:2,spacing:Number(maxSpacing.value)
+        });
+        if(!shear.providedPass)
+          throw new Error("فاصله انتخابی خاموت با کنترل مقاومت/فاصله آبا سازگار نیست. فاصله طولی مجاز حداکثر "+
+            fmt(shear.maxLongitudinalSpacing)+" mm و فاصله تقریبی دو ساق در عرض "+
+            fmt(shear.transverseLegSpacing)+" mm (حداکثر مجاز "+
+            fmt(shear.maxTransverseLegSpacing)+" mm) است. ابتدا طراحی برش و جزئیات خاموت را اصلاح کنید.");
         const built=window.SahroudSteelGradeBeamStirrups.calculate({
           paths:checkedRoutes.paths,section:{widthMm,heightMm},sectionInput,bottomElevationM,
           maxSpacingMm:Number(maxSpacing.value),endOffsetMm:Number(endOffset.value),
