@@ -20,14 +20,22 @@ test("ABA one-way shear: insufficient concrete capacity is detected with require
  assert.ok(r.X.AvOverSReq>0);
  assert.equal(r.Z.status,"one_way_shear_pass");
 });
-test("minimum shear reinforcement screening threshold is exposed",()=>{
- const r=engine.design({...base,VuX:600,VuZ:175,AsX:20000});
+test("footing slab minimum shear reinforcement follows ABA 9-6-2 trigger and 11-2 minimum",()=>{
+ const r=engine.design({...base,VuX:900,VuZ:175});
  assert.equal(r.X.minShearTrigger,true);
  assert.equal(r.Z.minShearTrigger,false);
- assert.equal(r.X.status,"one_way_shear_minimum_reinforcement_review");
- assert.equal(r.status,"one_way_shear_minimum_reinforcement_review");
- assert.equal(r.X.VsReq,0);
- assert.equal(r.X.AvOverSReq,0);
+ assert.equal(r.X.shearMinThreshold,r.X.phiVc);
+ assert.equal(r.X.status,"one_way_shear_fail");
+ const expected=Math.max(0.062*Math.sqrt(25)*2200/400,0.35*2200/400);
+ assert.ok(Math.abs(r.X.AvOverSMin-expected)<1e-10);
+ assert.ok(r.X.AvOverSReq>=r.X.AvOverSMin);
+ assert.equal(r.Z.AvOverSMin,0);
+});
+test("footing slab does not apply the beam half-strength trigger",()=>{
+ const r=engine.design({...base,VuX:riskThreshold(),VuZ:175});
+ assert.equal(r.X.minShearTrigger,false);
+ assert.equal(r.X.AvOverSMin,0);
+ assert.equal(r.X.status,"one_way_shear_pass");
 });
 test("a real concrete-capacity failure takes precedence over minimum-reinforcement review",()=>{
  const r=engine.design({...base,VuX:900,VuZ:175});
