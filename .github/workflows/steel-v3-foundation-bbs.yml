@@ -8,6 +8,7 @@ on:
       - "steel2/v3/foundation-bbs.test.cjs"
       - "steel2/v3/foundation-grade-beam-bars.js"
       - "steel2/v3/foundation-grade-beam-bars.test.cjs"
+      - "steel2/v3/foundation-tie-beam-section.js"
       - "steel2/v3/foundation-grade-beam-stirrups.js"
       - "steel2/v3/foundation-grade-beam-stirrups.test.cjs"
       - ".github/workflows/steel-v3-foundation-bbs.yml"
