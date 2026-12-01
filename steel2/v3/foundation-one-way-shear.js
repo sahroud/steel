@@ -22,14 +22,18 @@
    const Vc=vcStressUsed*bwMm*d/1000; // kN
    const phiVc=phi*Vc;
    const VsReq=Math.max(0,Vu/phi-Vc); // kN
-   const AvOverSReq=VsReq*1000/(fyt*d); // mm2/mm
-   const shearMinThreshold=0.083*sqrtFc*bwMm*d/1000; // kN
+   const AvOverSStrength=VsReq*1000/(fyt*d); // mm2/mm
+   /* Footing one-way action follows ABA Chapter 9 (9-6-2), not the beam trigger in 11-5-1-2.
+      If Vu > phi Vc, provide Av,min per Chapter 11 relations 11-2-a/b. */
+   const shearMinThreshold=phiVc; // kN; ABA 9-6-2
    const minShearTrigger=Vu>shearMinThreshold;
-   const status=Vu>phiVc?"one_way_shear_fail":(minShearTrigger?"one_way_shear_minimum_reinforcement_review":"one_way_shear_pass");
+   const AvOverSMin=minShearTrigger?Math.max(0.062*sqrtFc*bwMm/fyt,0.35*bwMm/fyt):0;
+   const AvOverSReq=Math.max(AvOverSStrength,AvOverSMin);
+   const status=Vu>phiVc?"one_way_shear_fail":"one_way_shear_pass";
    return {axis,Vu,AsPerM,bwMm,rho,lambdaS,vcStress,vcStressMax,vcStressUsed,Vc,phi,phiVc,
     status,
-    VsReq,AvOverSReq,shearMinThreshold,minShearTrigger,
-    note:Vu>phiVc?"ظرفیت بتن کافی نیست؛ آرماتور برشی لازم یا افزایش عمق پی باید بررسی شود. مقدار Av/s فقط تقاضای مقاومتی است و حداقل آرماتور و جزئیات فصل ۱۱ باید جداگانه کنترل شوند.":(minShearTrigger?"با وجود تأمین φVc، آستانه غربال حداقل آرماتور برشی فصل ۱۱ فعال شده و معافیت‌های جدول ۱۱-۲ باید بررسی شود.":"در این غربال، نیاز مقاومتی به آرماتور برشی از بتن بیشتر نیست.")
+    VsReq,AvOverSStrength,AvOverSMin,AvOverSReq,shearMinThreshold,minShearTrigger,
+    note:Vu>phiVc?"طبق بند ۹-۶-۲ آبا، چون Vu از φVc بیشتر است، حداقل آرماتور برشی فصل ۱۱ نیز لازم است؛ مقدار نهایی Av/s برابر بزرگ‌ترِ تقاضای مقاومتی و حداقل روابط ۱۱-۲-الف/ب است. ظرفیت بتن فعلی با مدل بدون فولاد برشی محاسبه شده و بازبینی ظرفیت پس از انتخاب خاموت و جزئیات آن لازم است.":"در این مقطع Vu از φVc بیشتر نیست؛ طبق غربال بند ۹-۶-۲ حداقل آرماتور برشی لازم شناخته نشد. کنترل کامل سایر ضوابط و جزئیات همچنان لازم است.")
    };
   }
   const x=direction(VuX,AsX,L*1000,"X");
