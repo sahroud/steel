@@ -39,7 +39,7 @@
                   hook1Start[1]-hook1Tangent[1]*hookExtensionMm];
   const hook2Center=[-hx+r,yb+r];
   const hook2Start=[-hx,yb+r];
-  const hook2Mid=polar(hook2Center[0],hook2Center[1],180+half/2);
+  const hook2Mid=polar(hook2Center[0],hook2Center[1],180+hookAngleDeg/2);
   const hook2End=polar(hook2Center[0],hook2Center[1],180+hookAngleDeg);
   const hook2Tangent=[Math.cos((270+hookAngleDeg)*rad),Math.sin((270+hookAngleDeg)*rad)];
   const hook2Tip=[hook2End[0]+hook2Tangent[0]*hookExtensionMm,
