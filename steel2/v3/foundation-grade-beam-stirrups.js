@@ -31,10 +31,10 @@
   // Open, continuous bar path: first inward hook, three 90-degree corners,
   // second inward hook. Every bend is represented by start/mid/end points.
   const hook1Center=[-hx+r,yb+r];
-  const hook1Start=polar(hook1Center[0],hook1Center[1],180-half);
-  const hook1Mid=polar(hook1Center[0],hook1Center[1],180-half/2);
+  const hook1Start=polar(hook1Center[0],hook1Center[1],270-hookAngleDeg);
+  const hook1Mid=polar(hook1Center[0],hook1Center[1],270-hookAngleDeg/2);
   const hook1End=polar(hook1Center[0],hook1Center[1],270);
-  const hook1Tangent=[Math.cos((270-half)*rad),Math.sin((270-half)*rad)];
+  const hook1Tangent=[Math.cos((360-hookAngleDeg)*rad),Math.sin((360-hookAngleDeg)*rad)];
   const hook1Tip=[hook1Start[0]-hook1Tangent[0]*hookExtensionMm,
                   hook1Start[1]-hook1Tangent[1]*hookExtensionMm];
   const hook2Center=[-hx+r,yb+r];
@@ -89,7 +89,7 @@
   }
   function clearanceToHoop(point){
    let min=Infinity;
-   for(let i=1;i<local.length-1;){
+   for(let i=0;i<local.length-1;){
     const arc=arcByStart.get(i);
     const d=arc?pointArcDistance(point,local[i],local[i+1],local[i+2]):pointSegmentDistance(point,local[i],local[i+1]);
     min=Math.min(min,d);i+=arc?2:1;
