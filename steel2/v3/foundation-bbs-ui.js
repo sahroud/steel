@@ -106,7 +106,7 @@
         const coverB = read("footingSideCoverB"), coverL = read("footingSideCoverL");
         const bottomAxis = document.getElementById("footingBottomLayerAxis")?.value || "";
         const clearGap = read("footingLayerClearGap"), topCover = read("footingTopCover");
-        const result = window.SahroudSteelFoundationRebar.calculate({
+        const meshResult = window.SahroudSteelFoundationRebar.calculate({
           B, L, cover, coverB, coverL, planObstacles,
           verticalLayers: { bottomAxis, topClearGapMm: clearGap, topCoverMm: topCover, thicknessMm: thickness },
           axes: [
@@ -114,14 +114,14 @@
             { name: "Z", req: read("footingAsReqZ"), dia: read("footingBarDiaZ"), spacing: read("footingBarSpacingZ"), barLengthAxis: "L" }
           ]
         });
-        if (result.verticalLayerCheck.status !== "geometric_fit")
+        if (meshResult.verticalLayerCheck.status !== "geometric_fit")
           throw new Error("تراز دو شبکه هنوز با کنترل قائم تأیید هندسی نشده است؛ ابتدا راستای لایه زیرین، فاصله قائم، پوشش رویی و ضخامت پی را تکمیل و کنترل کنید.");
-        if (result.planObstacleCheck.status !== "clear")
+        if (meshResult.planObstacleCheck.status !== "clear")
           throw new Error("کنترل موانع پی وضعیت «" + result.planObstacleCheck.status + "» دارد؛ ابتدا برخوردها یا کنترل سه‌بعدی ناقص را برطرف کنید.");
-        const byName = Object.fromEntries(result.axes.map(a => [a.name, a]));
-        const yFor = name => result.verticalLayerCheck.bottomAxis === name
-          ? result.verticalLayerCheck.bottomCenterFromBottomMm
-          : result.verticalLayerCheck.topCenterFromBottomMm;
+        const byName = Object.fromEntries(meshResult.axes.map(a => [a.name, a]));
+        const yFor = name => meshResult.verticalLayerCheck.bottomAxis === name
+          ? meshResult.verticalLayerCheck.bottomCenterFromBottomMm
+          : meshResult.verticalLayerCheck.topCenterFromBottomMm;
         const bars = [];
         const addRow = (name, positions, axis) => {
           if (!positions.length) return;
@@ -143,8 +143,8 @@
           });
         };
         let xPositions;
-        if (result.shortDirectionLayout) {
-          xPositions = result.shortDirectionLayout.regions.flatMap(region => region.positions);
+        if (meshResult.shortDirectionLayout) {
+          xPositions = meshResult.shortDirectionLayout.regions.flatMap(region => region.positions);
         } else {
           const a = byName.X, span = L * 1000 - 2 * a.distributionOffset;
           xPositions = Array.from({ length: a.count }, (_, i) => -L * 500 + a.distributionOffset + span * i / (a.count - 1));
