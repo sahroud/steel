@@ -213,8 +213,27 @@
    const soilInside=stripForce(-(cx+d)/2,(cx+d)/2,-(cz+d)/2,(cz+d)/2);
    const VuPunch=Pu-soilInside;
    if(!(VuPunch>=-1e-8))throw Error("تقاضای پانچ نامعتبر به دست آمد؛ ورودی‌ها و علامت لنگرها را بررسی کنید.");
+   let punchingReport="پانچ: کنترل ظرفیت در این مرحله انجام نشد.";
+   const punchingEngine=window.SahroudSteelFoundationPunching;
+   if(Math.abs(Mux)>1e-8||Math.abs(Muz)>1e-8){
+    punchingReport="پانچ: به علت وجود لنگر ضریب‌دار، انتقال لنگر به محیط بحرانی باید محاسبه شود؛ این نسخه از صدور نتیجه ظرفیت خودداری می‌کند.";
+   }else if(!punchingEngine){
+    punchingReport="پانچ: موتور کنترل ظرفیت بارگذاری نشده است.";
+   }else{
+    try{
+     const punch=punchingEngine.design({Pu,q:q0,B,L,cx,cz,d:d*1000,fc:value("footingFc"),fy:value("footingFy")});
+     punchingReport=[
+      "کنترل محدود ظرفیت پانچ آبا — "+(punch.status==="punching_pass"?"ظرفیت تأمین است":"ظرفیت پانچ کافی نیست"),
+      "مقطع بحرانی در فاصله d/2 از وجه ستون: b0="+fmt(punch.b0)+" mm | A داخل="+fmt(punch.area)+" m² | Vu="+fmt(punch.Vu)+" kN | vu="+fmt(punch.vu)+" MPa",
+      "λs="+fmt(punch.lambdaS)+" | β="+fmt(punch.beta)+" | αs="+fmt(punch.alphaS)+" | vc حاکم="+fmt(punch.vc)+" MPa | φ="+fmt(punch.phi)+" | φvc="+fmt(punch.phiVc)+" MPa",
+      "آستانه بند 10-7-2: "+fmt(punch.minSteelThreshold)+" MPa؛ "+(punch.relation3_10Applies?"رابطه 3-10 فعال است؛ As,min برای نوار یک‌متری="+fmt(punch.AsMinRelation3_10)+" mm²/m":"رابطه 3-10 فعال نیست؛ حداقل پایه 0.0018Ag ملاک اولیه می‌ماند."),
+      punch.scope
+     ].join("\\n");
+    }catch(punchError){punchingReport="کنترل ظرفیت پانچ انجام نشد: "+punchError.message;}
+   }
    shearOut.textContent=[
-    "غربال تقاضای برش یک‌طرفه و پانچ — بدون کنترل ظرفیت بتن",
+    "غربال تقاضای برش یک‌طرفه و پانچ",
+    punchingReport,
     "فرض: توزیع خطی فشار زیر پی با تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
     "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m",
     "فشار گوشه‌ای خطی: qmin="+fmt(qmin)+" و qmax="+fmt(qmax)+" kPa؛ فشار منفی/بلندشدگی مجاز نیست.",
