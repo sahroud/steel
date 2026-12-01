@@ -59,7 +59,7 @@
   const AsMinRelation3_10=relation3_10Applies?
    5*vuv*1000*b0/(phi*alphaS*fy):0; // 1 m strip, mm2/m
   return {
-   status:phiVc>=vu?"punching_pass":"punching_fail",
+   status:phiVc>=vu?"punching_shear_component_pass":"punching_shear_component_fail",
    Vu,vuv,vu,b0,area,soilInside,beta,alphaS,lambdaS,lambda:1,
    vcA,vcB,vcP,vc,phi,phiVc,minSteelThreshold,relation3_10Applies,AsMinRelation3_10,
    MscX,MscZ,soilMomentX,soilMomentZ,gammaF,gammaV,Jc,cEdge,
