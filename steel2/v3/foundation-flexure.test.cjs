@@ -24,7 +24,7 @@ test("ABA footing strip flexural solver: strength equilibrium and material facto
  assert.ok(a.epsT>=a.epsY+0.003);
  const b=engine.design({Mu:160,d:650,h:800,fc:30,fy:400});
  assert.ok(b.governingPhiMn+1e-8>=160);
- assert.ok(b.As>a.As);
+ assert.ok(b.AsStrength>a.AsStrength);
  assert.throws(()=>engine.design({Mu:0,d:650,h:800,fc:25,fy:400}),/لنگر خمشی/);
  assert.throws(()=>engine.design({Mu:85,d:650,h:800,fc:60,fy:400}),/17 تا 55/);
  assert.throws(()=>engine.design({Mu:85,d:0,h:800,fc:25,fy:400}),/عمق مؤثر/);
