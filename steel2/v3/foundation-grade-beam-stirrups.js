@@ -30,15 +30,15 @@
   const polar=(cx,cy,angle)=>[cx+r*Math.cos(angle*rad),cy+r*Math.sin(angle*rad)];
   // Open, continuous bar path: first inward hook, three 90-degree corners,
   // second inward hook. Every bend is represented by start/mid/end points.
-  const hook1Center=[-hx+3*r,yb+r];
+  const hook1Center=[-hx+6*r,yb+r];
   const hook1Start=polar(hook1Center[0],hook1Center[1],270-hookAngleDeg);
   const hook1Mid=polar(hook1Center[0],hook1Center[1],270-hookAngleDeg/2);
   const hook1End=polar(hook1Center[0],hook1Center[1],270);
   const hook1Tangent=[Math.cos((360-hookAngleDeg)*rad),Math.sin((360-hookAngleDeg)*rad)];
   const hook1Tip=[hook1Start[0]-hook1Tangent[0]*hookExtensionMm,
                   hook1Start[1]-hook1Tangent[1]*hookExtensionMm];
-  const hook2Center=[-hx+r,yb+3*r];
-  const hook2Start=[-hx,yb+3*r];
+  const hook2Center=[-hx+r,yb+6*r];
+  const hook2Start=[-hx,yb+6*r];
   const hook2Mid=polar(hook2Center[0],hook2Center[1],180+hookAngleDeg/2);
   const hook2End=polar(hook2Center[0],hook2Center[1],180+hookAngleDeg);
   const hook2Tangent=[Math.cos((270+hookAngleDeg)*rad),Math.sin((270+hookAngleDeg)*rad)];
@@ -68,6 +68,31 @@
    return {...a,center:c};
   });
   const arcByStart=new Map(arcDefs.map(a=>[a.startIndex,a]));
+  function segmentDistance(a,b,c,d){
+   const orient=(p,q,t)=>(q[0]-p[0])*(t[1]-p[1])-(q[1]-p[1])*(t[0]-p[0]);
+   const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);
+   if(o1*o2<=0&&o3*o4<=0)return 0;
+   return Math.min(pointSegmentDistance(a,c,d),pointSegmentDistance(b,c,d),
+                   pointSegmentDistance(c,a,b),pointSegmentDistance(d,a,b));
+  }
+  function sampledHook(startIndex,tailStart,tailEnd){
+   const def=arcByStart.get(startIndex),A=local[startIndex],M=local[startIndex+1],C=local[startIndex+2];
+   const start=angleAt(A,def.center),end=angleAt(C,def.center);
+   const sweep=(end-start+2*Math.PI)%(2*Math.PI),samples=[tailStart];
+   for(let j=0;j<=32;j++){
+    const a=start+sweep*j/32;
+    samples.push([def.center.x+def.center.radius*Math.cos(a),def.center.y+def.center.radius*Math.sin(a)]);
+   }
+   samples.push(tailEnd);
+   return samples;
+  }
+  const hookOne=sampledHook(1,local[0],local[0]);
+  const hookTwo=sampledHook(13,local[16],local[16]).reverse();
+  let hookClearanceMm=Infinity;
+  for(let i=0;i<hookOne.length-1;i++)for(let j=0;j<hookTwo.length-1;j++)
+   hookClearanceMm=Math.min(hookClearanceMm,segmentDistance(hookOne[i],hookOne[i+1],hookTwo[j],hookTwo[j+1]));
+  if(hookClearanceMm<dia+1)
+   throw new Error("فاصله دو قلاب کمتر از قطر خاموت به‌علاوه حاشیه کنترل است؛ محل خم‌ها، شعاع یا طول قلاب را بازبینی کنید.");
   function angleAt(p,c){let a=Math.atan2(p[1]-c.y,p[0]-c.x);return a<0?a+2*Math.PI:a;}
   function pointSegmentDistance(p,a,b){
    const dx=b[0]-a[0],dy=b[1]-a[1],den=dx*dx+dy*dy;
@@ -145,7 +170,7 @@
    }
    routes.push({id:p.id,lengthM:actual,stirrupCount:count,maximumSpacingMm:q.maxSpacingMm,actualSpacingMm:actualSpacing,endOffsetMm:q.endOffsetMm});
   });
-  return {status:"geometry_only",bars,routes,totalStirrups:bars.length,clearanceChecks,warning:"این خروجی هندسه بازِ یک میلگرد پیوسته با سه خم گوشه ۹۰ درجه، دو قوس قلاب "+hookAngleDeg+" درجه و دو دنباله مستقیم "+hookExtensionMm+" mm را نشان می‌دهد. شعاع محور همه خم‌ها یکسان و برابر ورودی است. طول قوس‌ها و دنباله‌ها در مسیر واقعی BBS محاسبه می‌شود. ضوابط مهاری، لرزه‌ای/برشی، حداقل و حداکثر فاصله آیین‌نامه‌ای و تأیید نقشه اجرایی در این ماژول کنترل نشده‌اند؛ خروجی مجوز اجرا نیست."};
+  return {status:"geometry_only",bars,routes,totalStirrups:bars.length,clearanceChecks,hookClearanceMm,warning:"این خروجی هندسه بازِ یک میلگرد پیوسته با سه خم گوشه ۹۰ درجه، دو قوس قلاب "+hookAngleDeg+" درجه و دو دنباله مستقیم "+hookExtensionMm+" mm را نشان می‌دهد. شعاع محور همه خم‌ها یکسان و برابر ورودی است. طول قوس‌ها و دنباله‌ها در مسیر واقعی BBS محاسبه می‌شود. ضوابط مهاری، لرزه‌ای/برشی، حداقل و حداکثر فاصله آیین‌نامه‌ای و تأیید نقشه اجرایی در این ماژول کنترل نشده‌اند؛ خروجی مجوز اجرا نیست."};
  }
  root.SahroudSteelGradeBeamStirrups={calculate};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.SahroudSteelGradeBeamStirrups;
