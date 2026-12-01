@@ -6,8 +6,8 @@ const sizing=require("../js/foundation-sizing.js");
 const base={
  soil:{soilType:"II",allowableBearingKPa:300,allowableBearingBasis:"gross",sourceReference:"Geotechnical report G-01 p.12"},
  footingLoads:{thicknessM:0.5,soilCoverAboveFootingM:0.5,concreteUnitWeightKNm3:24,soilUnitWeightKNm3:18},
- cases:[{name:"SLS-1",sourceReference:"Approved reactions R-1 p.4",NkN:900,MxkNm:10,MzkNm:10},
- {name:"SLS-2",sourceReference:"Approved reactions R-1 p.5",NkN:1100,MxkNm:15,MzkNm:12}]
+ cases:[{name:"SLS-1",sourceReference:"Approved reactions R-1 p.4",serviceabilityCheck:"foundation-bearing",combinationDefinition:"SLS combination 1",columnOffsetXM:0,columnOffsetZM:0,NkN:900,MxkNm:10,MzkNm:10},
+ {name:"SLS-2",sourceReference:"Approved reactions R-1 p.5",serviceabilityCheck:"foundation-bearing",combinationDefinition:"SLS combination 2",columnOffsetXM:0,columnOffsetZM:0,NkN:1100,MxkNm:15,MzkNm:12}]
 };
 function run(search,overrides={}){return sizing.searchFootingDimensions({...base,...overrides,search});}
 test("selects the smallest feasible area and returns all separate SLS checks",()=>{
@@ -39,7 +39,7 @@ test("rectangular mode retains non-square candidates",()=>{
 });
 test("every SLS combination is checked independently and a single failed case rejects the candidate",()=>{
  const r=run({minB:1,maxB:1,stepB:1,minL:1,maxL:1,stepL:1,shape:"rectangular"},
- {cases:[base.cases[0],{name:"SLS-3",sourceReference:"R-3 p.2",NkN:100,MxkNm:0,MzkNm:80}]});
+ {cases:[base.cases[0],{name:"SLS-3",sourceReference:"R-3 p.2",serviceabilityCheck:"foundation-bearing",combinationDefinition:"SLS combination 3",columnOffsetXM:0,columnOffsetZM:0,NkN:100,MxkNm:0,MzkNm:80}]});
  assert.equal(r.success,false);
  assert.equal(r.candidates[0].cases.length,2);
  assert.ok(r.candidates[0].failedCases.some(x=>x.name==="SLS-3"));
@@ -47,7 +47,7 @@ test("every SLS combination is checked independently and a single failed case re
 test("candidates with negative minimum gross pressure are rejected for no-tension contact",()=>{
  const r=run({minB:1,maxB:1,stepB:1,minL:1,maxL:1,stepL:1,shape:"rectangular"},
  {soil:{...base.soil,allowableBearingKPa:10000},
- cases:[{name:"SLS-eccentric",sourceReference:"R-4 p.2",NkN:100,MxkNm:0,MzkNm:80}]});
+ cases:[{name:"SLS-eccentric",sourceReference:"R-4 p.2",serviceabilityCheck:"foundation-bearing",combinationDefinition:"SLS eccentric",columnOffsetXM:0,columnOffsetZM:0,NkN:100,MxkNm:0,MzkNm:80}]});
  assert.equal(r.success,false);
  assert.equal(r.candidates[0].failedCases[0].status,"blocked-no-tension-contact");
 });
