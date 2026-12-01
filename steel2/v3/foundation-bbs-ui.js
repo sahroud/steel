@@ -338,7 +338,7 @@
         input.value=JSON.stringify(payload,null,2);
         input.dispatchEvent(new Event("input",{bubbles:true}));
         const detail=built.routes.map(x=>x.id+": "+x.stirrupCount+" عدد، فاصله واقعی "+fmt(x.actualSpacingMm)+" mm").join("؛ ");
-        stirrupStatus.textContent=خاموت‌های هندسی افزوده شدند: "+built.totalStirrups+" عدد. "+detail+". "+built.warning;
+        stirrupStatus.textContent="خاموت‌های هندسی افزوده شدند: "+built.totalStirrups+" عدد. "+detail+". "+built.warning;
         result.textContent="خاموت‌های شناژ به پیش‌نویس BBS افزوده شدند؛ برای ساخت جدول نهایی محاسبه BBS را اجرا کنید.";
       }catch(error){
         stirrupStatus.textContent="تولید خاموت انجام نشد: "+(error&&error.message?error.message:String(error));
