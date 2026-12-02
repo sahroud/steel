@@ -24,7 +24,8 @@ test("ABA footing strip flexural solver: strength equilibrium and material facto
  const special=engine.design({Mu:85,d:650,h:800,fc:25,fy:400,AsMinOverride:1800});
  assert.equal(special.AsMin,1800);
  assert.equal(special.As,1800);
- assert.equal(special.minimumSteelStatus,"external_minimum_override_applied");\n assert.match(special.scope,/این موتور به‌تنهایی آستانه پانچ یا رابطه 3-10 آبا را محاسبه\/تأیید نمی‌کند/);
+ assert.equal(special.minimumSteelStatus,"external_minimum_override_applied");
+ assert.match(special.scope,/این موتور به‌تنهایی آستانه پانچ یا رابطه 3-10 آبا را محاسبه\/تأیید نمی‌کند/);
  assert.ok(a.phiMn+1e-8>=85);
  assert.ok(a.epsT>=a.epsY+0.003);
  const b=engine.design({Mu:160,d:650,h:800,fc:30,fy:400});
