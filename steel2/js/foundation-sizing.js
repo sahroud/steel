@@ -1,6 +1,6 @@
 (function(root){
  "use strict";
- const finite=(v,label)=>{const n=Number(v);if(!Number.isFinite(n))throw new Error(label+" باید عدد محدود باشد.");return n;};
+ const finite=(v,label)=>{if(v===null||v===undefined||typeof v==="boolean"||(typeof v==="string"&&!v.trim()))throw new Error(label+" نباید خالی باشد.");const n=Number(v);if(!Number.isFinite(n))throw new Error(label+" باید عدد محدود باشد.");return n;};
  function values(min,max,step,label){
   min=finite(min,label+" حداقل");max=finite(max,label+" حداکثر");step=finite(step,label+" گام");
   if(!(min>0&&max>=min&&step>0))throw new RangeError("حدود و گام "+label+" معتبر نیستند.");
