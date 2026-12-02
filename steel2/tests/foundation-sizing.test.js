@@ -73,3 +73,9 @@ test("square search rejects oversized candidate grids before nested iteration",(
 test("rectangular search rejects oversized grid from its computed product",()=>{
  assert.throws(()=>run({minB:0.1,maxB:100,stepB:0.1,minL:0.1,maxL:100,stepL:0.1,shape:"rectangular",maxCandidates:10}),/سقف/);
 });
+
+
+test("rejects blank and null search grid values instead of coercing them to zero",()=>{
+ assert.throws(()=>run({minB:"",maxB:2,stepB:0.5,minL:1,maxL:2,stepL:0.5}),/نباید خالی باشد/);
+ assert.throws(()=>run({minB:1,maxB:2,stepB:null,minL:1,maxL:2,stepL:0.5}),/نباید خالی باشد/);
+});
