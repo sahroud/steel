@@ -15,7 +15,9 @@ on:
     paths:
       - "steel2/index.html"
       - "steel2/js/foundation-*.js"
+      - "steel2/v3/foundation-*.js"
       - "steel2/tests/foundation-*.test.js"
+      - "steel2/tests/foundation-*.test.cjs"
       - ".github/workflows/foundation-integration-tests.yml"
 
 jobs:
@@ -42,5 +44,5 @@ jobs:
             steel2/tests/foundation-design-input-ui.test.js \
             steel2/tests/foundation-uls-action-mapping-ui.test.js \
             steel2/tests/foundation-reaction-batch-ui.test.js \
-            steel2/tests/foundation-live-reaction-adapter.test.js \\
+            steel2/tests/foundation-live-reaction-adapter.test.js \
             steel2/tests/foundation-screen-sls-transfer.test.cjs
