@@ -20,12 +20,13 @@
   const hx=w/2,yb=q.sectionInput.coverMm+dia/2,yt=q.sectionInput.heightMm-yb;
   const r=q.bendRadiusMm;
   if(r<=0||r>=Math.min(w/2,(yt-yb)/2))throw new Error("شعاع محور خم خاموت باید مثبت و کوچک‌تر از نصف بعد داخلی مقطع باشد.");
-  const hookAngleDeg=q.hookAngleDeg===undefined?135:q.hookAngleDeg;
-  const hookExtensionMm=q.hookExtensionMm===undefined?120:q.hookExtensionMm;
-  if(!finite(hookAngleDeg)||![90,135,180].includes(hookAngleDeg))
-   throw new Error("برای قلاب استاندارد آرماتور عرضی، زاویه باید دقیقاً ۹۰، ۱۳۵ یا ۱۸۰ درجه باشد؛ زاویه ۱۳۵ درجه برای جزئیات لرزه‌ای مناسب‌تر است.");
+  const hookAngleDeg=q.hookAngleDeg;
+  const hookExtensionMm=q.hookExtensionMm;
+  if(!finite(hookAngleDeg)||![135,180].includes(hookAngleDeg))
+   throw new Error("برای این جزئیات خاموت، زاویه هر دو قلاب باید بیش از ۹۰ درجه و مطابق گزینه استاندارد ۱۳۵ یا ۱۸۰ درجه، با تأیید طراح باشد.");
   if(!finite(hookExtensionMm)||hookExtensionMm<=0)
-   throw new Error("طول مستقیم قلاب باید مثبت و صریح باشد.");
+   throw new Error("طول مستقیم قلاب باید صریح و مثبت وارد شود؛ مقدار پیش‌فرض وجود ندارد.");
+
   if(dia<10||dia>25)
    throw new Error("جدول ۲۱-۲ آبا برای این کنترل هندسی، قطر خاموت ۱۰ تا ۲۵ میلی‌متر را پوشش می‌دهد؛ قطر خارج از این بازه نیازمند بررسی جداگانه است.");
   const minInnerBendDiameter=dia<=16?4*dia:6*dia;
