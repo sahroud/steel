@@ -32,6 +32,6 @@ test("UI adapter prints a readable multiline result and records status",()=>{
  api.attach(doc);
  click();
  assert.equal(output.dataset.status,"within_user_supplied_limits");
- assert.match(output.textContent, /\\n/);
- assert.equal(output.textContent.includes("\\\\n"),false);
+ assert.equal(output.textContent.split(String.fromCharCode(10)).length,6);
+ assert.equal(output.textContent.includes(String.fromCharCode(92)+"n"),false);
 });
