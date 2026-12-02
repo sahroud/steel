@@ -114,3 +114,15 @@ test("returns explicit geometry-only warning", () => {
 });
 
 console.log("foundation-bbs: 13 test groups passed");
+
+test("checks measured arc sweep when expected angle metadata is supplied",()=>{
+  const valid=calculate({bars:[straightBar({
+    points:[{x:100,y:0,z:0},{x:0,y:100,z:0},{x:-100,y:0,z:0}],
+    arcTriples:[{startIndex:0,bendRadiusMm:100,expectedSweepDeg:180}]
+  })]});
+  assert.ok(Math.abs(valid.rows[0].cutLengthMm-Math.PI*100)<1e-6);
+  assert.throws(()=>calculate({bars:[straightBar({
+    points:[{x:100,y:0,z:0},{x:0,y:100,z:0},{x:-100,y:0,z:0}],
+    arcTriples:[{startIndex:0,bendRadiusMm:100,expectedSweepDeg:90}]
+  })]}),/زاویه قوس اندازه‌گیری‌شده/);
+});
