@@ -55,7 +55,8 @@ test("requires explicit spacing, end offset and elevation",()=>{
  assert.throws(()=>calculate(input({maxSpacingMm:undefined})),/maxSpacingMm/);
  assert.throws(()=>calculate(input({endOffsetMm:undefined})),/endOffsetMm/);
  assert.throws(()=>calculate(input({bottomElevationM:undefined})),/تراز زیر شناژ/);
- assert.throws(()=>calculate(input({hookAngleDeg:90})),/بیش از ۹۰ درجه/);\n assert.throws(()=>calculate(input({hookAngleDeg:125})),/۱۳۵ یا ۱۸۰/);
+ assert.throws(()=>calculate(input({hookAngleDeg:90})),/بیش از ۹۰ درجه/);
+ assert.throws(()=>calculate(input({hookAngleDeg:125})),/۱۳۵ یا ۱۸۰/);
  assert.throws(()=>calculate(input({hookExtensionMm:0})),/طول مستقیم پس از خم/);
  assert.throws(()=>calculate(input({hookExtensionMm:500})),/فضای داخلی خاموت|فاصله دو قلاب/);
 });
