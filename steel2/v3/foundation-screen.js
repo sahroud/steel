@@ -51,6 +51,9 @@
  document.getElementById("foundationReactionImport")?.addEventListener("click",()=>{
   const r=window.SahroudSteelV3AnalysisResults?.[caseSelect?.value]?.supportReactionsAll?.find(x=>String(x.nodeId)===nodeSelect?.value);
   if(!r){reactionOutput.textContent="ابتدا تحلیل بار را اجرا و گره تکیه‌گاهی را انتخاب کنید.";return;}
+  /* A single load case is not a verified SLS combination; show it, but never transfer it into service-bearing inputs. */
+  try{assertVerifiedSlsTransfer({classification:"single-load-case",status:"unverified"});}
+  catch(guardError){reactionOutput.textContent="واکنش گره انتخابی قابل مشاهده است، اما انتقال آن به کنترل فشار خاک خدمت مجاز نیست: "+guardError.message;return;}
   const vertical=Number(r.values[1])/1000;
   if(!Number.isFinite(vertical)||vertical<=1e-9){
    reactionOutput.textContent="واکنش قائم این گره فشاریِ مثبت نیست (احتمال کشش/بلندشدگی یا مقدار صفر). برای جلوگیری از تبدیل بلندشدگی به فشار، انتقال انجام نشد.";
