@@ -12,11 +12,14 @@
   if(!uls)reasons.push("بسته تقاضای ULS هم‌زمان و تأییدشده با مرجع معتبر ارائه نشده است؛ کنترل مهاری/وصله قابل تأیید نیست.");
   const marks=new Set();
   items.forEach((item,index)=>{
-   if(!item||!["starter_bar","rebar"].includes(item.type))return;
-   const a=item.anchorageReview;
-   const mark=String(item.barMark||item.name||("میلگرد "+(index+1)));
+   const mark=String(item&& (item.barMark||item.name)||("ردیف "+(index+1)));
    const row={mark,status:"incomplete",checks:[]};
    if(marks.has(mark)){row.checks.push("شناسه تکراری است.");} marks.add(mark);
+   if(!item||typeof item!=="object"||!["starter_bar","rebar"].includes(item.type)){
+    row.checks.push("نوع ردیف معتبر نیست؛ فقط starter_bar یا rebar مجاز است.");
+    rows.push(row);return;
+   }
+   const a=item.anchorageReview;
    if(!a||typeof a!=="object"){row.checks.push("داده کنترل مهاری ثبت نشده است.");rows.push(row);return;}
    if(typeof a.sourceReference!=="string"||!a.sourceReference.trim())row.checks.push("مرجع محاسبه/نقشه مصوب مهاری ثبت نشده است.");
    if(typeof a.codeEdition!=="string"||!a.codeEdition.trim())row.checks.push("ویرایش آیین‌نامه/استاندارد ثبت نشده است.");
