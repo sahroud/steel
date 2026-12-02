@@ -1,6 +1,8 @@
 /* SAHROUD STEEL V3 - preliminary rectangular-strip flexural strength solver.
  * Based on ABA 120-1 (1400), clauses 8-2-2-6, 7-4-1/2, 9-6-1 and 15-3-1-7.
- * The 0.0018Ag minimum is a baseline only; two-way footing punching threshold and ABA 10-7-2 relation 3-10 remain pending.
+ * This module calculates strip flexural strength and a baseline 0.0018Ag minimum.
+ * A separately validated caller may supply AsMinOverride; this module does not derive
+ * the punching threshold or ABA 10-7-2 relation 3-10 by itself.
  */
 (function(root){
  "use strict";
@@ -37,7 +39,7 @@
   const AsMin=Math.max(0.0018*B*h,positive(AsMinOverride)?AsMinOverride:0);
   const governingAs=Math.max(strength.As,AsMin);
   const governing=section(governingAs,d,fc,fy);
-  return {...strength,AsStrength:strength.As,AsMin,As:governingAs,governingPhiMn:governing.phiMn,governingPhi:governing.phi,governingEpsT:governing.epsT,minimumControls:AsMin>=strength.As,minimumSteelStatus:positive(AsMinOverride)&&AsMinOverride>0.0018*B*h?"relation_3_10_included":"baseline_0018Ag_pending_behavior_specific_minimum",Mu,b:B,h,fc,fy,stressBlock:"ABA 120-1 (1400), 8-2-2-6",phiRule:"ABA 120-1 (1400), Table 7-2 and 7-4-2",status:governing.phiMn+1e-6>=Mu?"strength_pass":"fail",scope:"بزرگترِ فولاد مقاومت خمشی و حداقل پایه 0.0018Ag؛ برای پی دوطرفه، کنترل آستانه تنش پانچ و در صورت لزوم رابطه 3-10 آبا هنوز انجام نشده است. فاصله، مهاری، وصله و بهره‌برداری نیز کنترل نشده‌اند."};
+  return {...strength,AsStrength:strength.As,AsMin,As:governingAs,governingPhiMn:governing.phiMn,governingPhi:governing.phi,governingEpsT:governing.epsT,minimumControls:AsMin>=strength.As,minimumSteelStatus:positive(AsMinOverride)&&AsMinOverride>0.0018*B*h?"external_minimum_override_applied":"baseline_0018Ag_only",Mu,b:B,h,fc,fy,stressBlock:"ABA 120-1 (1400), 8-2-2-6",phiRule:"ABA 120-1 (1400), Table 7-2 and 7-4-2",status:governing.phiMn+1e-6>=Mu?"strength_pass":"fail",scope:"بزرگترِ فولاد مقاومت خمشی و حداقل پایه 0.0018Ag؛ اگر فراخواننده AsMinOverride ارائه کند، فقط همان حداقل خارجی اعمال می‌شود و این موتور به‌تنهایی آستانه پانچ یا رابطه 3-10 آبا را محاسبه/تأیید نمی‌کند. فاصله، مهاری، وصله و بهره‌برداری نیز کنترل نشده‌اند."};
  }
  root.SahroudSteelFoundationFlexure={design,section,beta1,alpha1};
 })(typeof window!=="undefined"?window:globalThis);
