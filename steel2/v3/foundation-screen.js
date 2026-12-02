@@ -347,6 +347,12 @@
     try{planObstacles=JSON.parse(obstacleText);}catch(e){throw new Error("JSON موانع صفحه‌ای معتبر نیست: "+e.message);}
     if(!Array.isArray(planObstacles))throw new Error("موانع صفحه‌ای باید به‌صورت آرایه JSON وارد شوند.");
    }
+   const anchorageText=(document.getElementById("foundationAnchorageInput")||{}).value||"";
+   let anchorageItems=[];
+   if(anchorageText.trim()){
+    try{anchorageItems=JSON.parse(anchorageText);}catch(e){throw new Error("JSON اطلاعات مهاری معتبر نیست: "+e.message);}
+    if(!Array.isArray(anchorageItems))throw new Error("اطلاعات مهاری باید به‌صورت آرایه JSON مستقل وارد شوند.");
+   }
    const result=window.SahroudSteelFoundationRebar.calculate({
     B:value("footingWidth"),L:value("footingLength"),cover:read("footingRebarCover"),coverB:read("footingSideCoverB"),coverL:read("footingSideCoverL"),
     verticalLayers:{bottomAxis:(document.getElementById("footingBottomLayerAxis")||{}).value||"",topClearGapMm:read("footingLayerClearGap"),topCoverMm:read("footingTopCover"),thicknessMm:value("footingThickness")*1000},
@@ -494,10 +500,12 @@
    lines.push("پوشش‌های هندسی ورودی: زیر پی "+fmt(read("footingRebarCover"))+" mm | وجوه عمود بر B "+fmt(read("footingSideCoverB"))+" mm | وجوه عمود بر L "+fmt(read("footingSideCoverL"))+" mm | روی پی "+fmt(read("footingTopCover"))+" mm.");
    lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. در پی مستطیلی، آرایش سه‌نوار به راستای میلگردهای کوتاه‌تر منتقل می‌شود. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
-   const anchorageAudit=window.SahroudFoundationAnchorageReview.review(planObstacles,null);
+   const anchorageAudit=window.SahroudFoundationAnchorageReview.review(anchorageItems,null);
    lines.push("ممیزی مهاری/وصله میلگرد انتظار: "+anchorageAudit.status+"؛ این نسخه فقط مقادیر دارای مرجع را مقایسه می‌کند و طول مهاری/وصله یا ظرفیت اتصال را محاسبه نمی‌کند.");
    anchorageAudit.reasons.forEach(reason=>lines.push("هشدار مهاری: "+reason));
    anchorageAudit.rows.forEach(row=>lines.push("میلگرد "+row.mark+" | وضعیت "+row.status+" | "+row.checks.join(" ؛ ")));
+   const anchorageStatus=document.getElementById("foundationAnchorageStatus");
+   if(anchorageStatus)anchorageStatus.textContent=anchorageAudit.status+" — "+(anchorageAudit.reasons.length?anchorageAudit.reasons.join(" | "):anchorageAudit.note);
    lines.push(anchorageAudit.note);
    const printReadiness=window.SahroudSteelFoundationRebar.assessPrintReadiness(result);
    lines.push(printReadiness.ready?"وضعیت چاپ نقشه مقدماتی: کنترل‌های هندسی قائم، کفایت سطح فولاد ورودی و تداخل‌های ثبت‌شده مانع چاپ ندارند؛ این وضعیت تأیید آیین‌نامه‌ای یا نقشه اجرایی نیست.":"چاپ نقشه متوقف است؛ موارد زیر باید اصلاح شوند: "+printReadiness.reasons.join(" | "));
