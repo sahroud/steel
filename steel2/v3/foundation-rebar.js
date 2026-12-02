@@ -324,5 +324,26 @@
   const planObstacleCheck=checkPlanObstacles(input,results,B,L,coverB,coverL,shortLayout,verticalLayerCheck,cover);
   return {axes:results,shortDirectionDistribution:shortDirection,shortDirectionLayout:shortLayout,verticalLayerCheck,planObstacleCheck};
  }
- root.SahroudSteelFoundationRebar={calculate};
+ function assessPrintReadiness(result){
+  const reasons=[];
+  if(!result||typeof result!=="object")return {ready:false,reasons:["نتیجه کنترل آرماتور موجود نیست."]};
+  if(result.verticalLayerCheck?.status!=="geometric_fit")
+   reasons.push("چیدمان قائم دو شبکه و پوشش رویی از نظر هندسی تأیید نشده است.");
+  if(!Array.isArray(result.axes)||result.axes.length!==2)
+   reasons.push("اطلاعات دو راستای آرماتور کامل نیست.");
+  else result.axes.forEach(a=>{
+   if(result.shortDirectionLayout&&result.shortDirectionLayout.axis===a.name){
+    const regions=result.shortDirectionLayout.regions||[];
+    if(!regions.length||regions.some(r=>!(Number.isFinite(r.provided)&&Number.isFinite(r.required)&&r.provided+1e-8>=r.required)))
+     reasons.push("فولاد تأمین‌شده در یک یا چند نوار راستای "+a.name+" از مقدار ورودی موردنیاز کمتر است.");
+   }else if(!(Number.isFinite(a.provided)&&Number.isFinite(a.req)&&a.provided+1e-8>=a.req)){
+    reasons.push("فولاد تأمین‌شده راستای "+a.name+" از مقدار ورودی موردنیاز کمتر است.");
+   }
+  });
+  const obstacleStatus=result.planObstacleCheck?.status;
+  if(obstacleStatus==="conflict")reasons.push("تداخل میلگرد با مانع تشخیص داده شده است.");
+  if(obstacleStatus==="incomplete_3d")reasons.push("کنترل سه‌بعدی موانع ناقص است؛ تراز شبکه‌ها کامل نیست.");
+  return {ready:reasons.length===0,reasons};
+ }
+ root.SahroudSteelFoundationRebar={calculate,assessPrintReadiness};
 })(window);
