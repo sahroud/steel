@@ -3,7 +3,8 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 global.window={};
 require("./foundation-settlement-review.js");
-const api=global.window.SahroudFoundationSettlementReview;\nconst review=api.review;
+const api=global.window.SahroudFoundationSettlementReview;
+const review=api.review;
 const valid={totalSettlementMm:18,totalLimitMm:25,differentialSettlementMm:7,differentialLimitMm:10,sourceReference:"گزارش ژئوتکنیک، صفحه ۳۲"};
 test("settlement report values within supplied limits are classified correctly",()=>{
  const r=review(valid);
