@@ -26,8 +26,6 @@
    throw new Error("برای این جزئیات خاموت، زاویه هر دو قلاب باید بیش از ۹۰ درجه و مطابق گزینه استاندارد ۱۳۵ یا ۱۸۰ درجه، با تأیید طراح باشد.");
   if(!finite(hookExtensionMm)||hookExtensionMm<=0)
    throw new Error("طول مستقیم قلاب باید صریح و مثبت وارد شود؛ مقدار پیش‌فرض وجود ندارد.");
-  if(!finite(hookExtensionMm)||hookExtensionMm<=0)
-   throw new Error("طول مستقیم قلاب باید صریح و مثبت وارد شود؛ مقدار پیش‌فرض وجود ندارد.");
 
   if(dia<10||dia>25)
    throw new Error("جدول ۲۱-۲ آبا برای این کنترل هندسی، قطر خاموت ۱۰ تا ۲۵ میلی‌متر را پوشش می‌دهد؛ قطر خارج از این بازه نیازمند بررسی جداگانه است.");
@@ -63,7 +61,13 @@
    [-hx+r,yt],[-hx+r-r*k,yt-r+r*k],[-hx,yt-r],
    hook2Start,hook2Mid,hook2End,hook2Tip
   ];
-  const arcTriples=[1,4,7,10,13].map(startIndex=>({startIndex,bendRadiusMm:r}));
+  const arcTriples=[
+   {startIndex:1,bendRadiusMm:r,bendType:"hook",expectedSweepDeg:hookAngleDeg},
+   {startIndex:4,bendRadiusMm:r,bendType:"corner",expectedSweepDeg:90},
+   {startIndex:7,bendRadiusMm:r,bendType:"corner",expectedSweepDeg:90},
+   {startIndex:10,bendRadiusMm:r,bendType:"corner",expectedSweepDeg:90},
+   {startIndex:13,bendRadiusMm:r,bendType:"hook",expectedSweepDeg:hookAngleDeg}
+  ];
   const hookTipDistance=Math.hypot(hook1Tip[0]-hook2Tip[0],hook1Tip[1]-hook2Tip[1]);
   if(hookTipDistance<dia+1)
    throw new Error("دو انتهای قلاب در هندسه انتخابی به هم نزدیک یا متداخل‌اند؛ ابعاد مقطع، شعاع یا طول قلاب را بازبینی کنید.");
