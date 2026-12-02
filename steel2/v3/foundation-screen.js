@@ -337,7 +337,7 @@
  const rebarBtn=document.getElementById("foundationRebarCheckBtn");
  const rebarOut=document.getElementById("foundationRebarCheckResult");
  const printRebarBtn=document.getElementById("printFoundationRebarDrawing");
- printRebarBtn?.addEventListener("click",()=>{const drawing=document.getElementById("foundationRebarDrawing");if(drawing?.dataset.ready==="true")window.print();});
+ printRebarBtn?.addEventListener("click",()=>{const drawing=document.getElementById("foundationRebarDrawing");if(drawing?.dataset.ready==="true"&&drawing?.dataset.printReady==="true")window.print();else if(rebarOut)rebarOut.textContent+="\\nچاپ نقشه متوقف شد: ابتدا همه موارد بازدارنده چاپ را برطرف و کنترل آرماتور را دوباره اجرا کنید.";});
  rebarBtn?.addEventListener("click",()=>{
   try{
    const read=id=>{const e=document.getElementById(id);return e&&String(e.value).trim()!==""?Number(e.value):NaN;};
@@ -494,6 +494,9 @@
    lines.push("پوشش‌های هندسی ورودی: زیر پی "+fmt(read("footingRebarCover"))+" mm | وجوه عمود بر B "+fmt(read("footingSideCoverB"))+" mm | وجوه عمود بر L "+fmt(read("footingSideCoverL"))+" mm | روی پی "+fmt(read("footingTopCover"))+" mm.");
    lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. در پی مستطیلی، آرایش سه‌نوار به راستای میلگردهای کوتاه‌تر منتقل می‌شود. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
+   const printReadiness=window.SahroudSteelFoundationRebar.assessPrintReadiness(result);
+   lines.push(printReadiness.ready?"وضعیت چاپ نقشه مقدماتی: کنترل‌های هندسی قائم، کفایت سطح فولاد ورودی و تداخل‌های ثبت‌شده مانع چاپ ندارند؛ این وضعیت تأیید آیین‌نامه‌ای یا نقشه اجرایی نیست.":"چاپ نقشه متوقف است؛ موارد زیر باید اصلاح شوند: "+printReadiness.reasons.join(" | "));
+   if(pc.status==="not_checked")lines.push("هشدار چاپ: موانع صفحه‌ای/انکربولت‌ها ثبت نشده‌اند؛ نبود تداخل تأیید نشده است.");
    rebarOut.textContent=lines.join("\\n");
    const drawing=document.getElementById("foundationRebarDrawing");
    if(drawing){
@@ -573,7 +576,19 @@
     const scheduleHtml='<section class="foundation-bar-schedule"><h3>لیستوفر مقدماتی میلگردها</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th>شناسه</th><th>نقش / راستا</th><th>قطر (mm)</th><th>تعداد</th><th>طول هندسی هر شاخه (mm)</th><th>طول برش ثبت‌شده (mm)</th><th>وزن نظری کل (kg)</th><th>کنترل شناسه</th></tr></thead><tbody>'+tableRows+'</tbody></table></div><p>طول هندسی مسیر، طول برش کارگاهی نیست. برای شبکه مستقیم و مسیر خم‌دار فاقد طول برش صریح، وزن لیستوفر محاسبه نشده است. وزن فقط با تعداد، قطر اسمی و طول برش معتبر ثبت‌شده محاسبه می‌شود. شناسه‌های تکراری دستی علامت‌گذاری می‌شوند و پیش از تهیه نقشه اجرایی باید اصلاح شوند.</p></section>';
     drawing.innerHTML=planSvg+'<h3>مقطع قائم و وضعیت تراز شبکه‌ها</h3>'+sectionSvg+scheduleHtml;
     drawing.dataset.ready="true";
-    if(printRebarBtn)printRebarBtn.disabled=false;
+    drawing.dataset.printReady=printReadiness.ready?"true":"false";
+    if(!printReadiness.ready){
+     const warning=document.createElement("p");
+     warning.className="hint";
+     warning.textContent="چاپ مسدود است: "+printReadiness.reasons.join(" | ");
+     drawing.prepend(warning);
+    }else if(pc.status==="not_checked"){
+     const warning=document.createElement("p");
+     warning.className="hint";
+     warning.textContent="هشدار: موانع/انکربولت‌ها کنترل نشده‌اند؛ این نقشه صرفاً جانمایی مقدماتی است.";
+     drawing.prepend(warning);
+    }
+    if(printRebarBtn)printRebarBtn.disabled=!printReadiness.ready;
    }
   }catch(e){if(rebarOut)rebarOut.textContent="کنترل انجام نشد: "+e.message;}
  });
@@ -589,7 +604,7 @@
  const clearFootingResults=()=>{
   footingResultIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="ورودی‌های پی تغییر کرده‌اند؛ برای به‌روزرسانی، محاسبه را دوباره اجرا کنید.";});
   const drawing=document.getElementById("foundationRebarDrawing");
-  if(drawing){drawing.dataset.ready="false";drawing.textContent="ورودی‌های پی تغییر کرده‌اند؛ نقشه قبلی منقضی است. کنترل آرماتور را دوباره اجرا کنید.";}
+  if(drawing){drawing.dataset.ready="false";drawing.dataset.printReady="false";drawing.textContent="ورودی‌های پی تغییر کرده‌اند؛ نقشه قبلی منقضی است. کنترل آرماتور را دوباره اجرا کنید.";}
   if(printRebarBtn)printRebarBtn.disabled=true;
  };
  form.addEventListener("input",e=>{if(isFootingInput(e.target))clearFootingResults();});
