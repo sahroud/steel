@@ -1,6 +1,6 @@
 (function(root){
  "use strict";
- const finite=(v,label)=>{const n=Number(v);if(!Number.isFinite(n))throw new Error(label+" نامعتبر است.");return n;};
+ const finite=(v,label)=>{if(v===null||v===undefined||typeof v==="boolean"||(typeof v==="string"&&!v.trim()))throw new Error(label+" نباید خالی باشد.");const n=Number(v);if(!Number.isFinite(n))throw new Error(label+" نامعتبر است.");return n;};
  function toSlsBatch(result,sourceReference){
   if(!result||typeof result!=="object")throw new Error("ابتدا تحلیل سه‌بعدی را اجرا کنید.");
   if(result.success!==true)throw new Error("حل‌گر موفقیت تحلیل را تأیید نکرده است.");
