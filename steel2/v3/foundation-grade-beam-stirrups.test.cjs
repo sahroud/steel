@@ -6,7 +6,7 @@ const bbs=require("./foundation-bbs.js");
 const {calculate}=require("./foundation-grade-beam-stirrups.js");
 const sectionInput={widthMm:500,heightMm:600,coverMm:40,stirrupDiaMm:10,clearSpacingMm:25,topCount:3,topDiaMm:14,bottomCount:3,bottomDiaMm:14,cornerBendRadiusMm:25};
 const path={id:"GB01",points:[{x:0,y:0,z:0},{x:0,y:0,z:6}]};
-function input(overrides={}){return {paths:[path],section:{widthMm:500,heightMm:600},sectionInput:{...sectionInput,cornerBendRadiusMm:overrides.bendRadiusMm??25},bottomElevationM:0,maxSpacingMm:200,endOffsetMm:50,bendRadiusMm:25,...overrides};}
+function input(overrides={}){return {paths:[path],section:{widthMm:500,heightMm:600},sectionInput:{...sectionInput,cornerBendRadiusMm:overrides.bendRadiusMm??25},bottomElevationM:0,maxSpacingMm:200,endOffsetMm:50,bendRadiusMm:25,hookAngleDeg:135,hookExtensionMm:120,...overrides};}
 test("creates uniformly distributed open 3D stirrups with three corners and two inward hooks",()=>{
  const r=calculate(input());
  assert.equal(r.totalStirrups,31);
@@ -55,7 +55,7 @@ test("requires explicit spacing, end offset and elevation",()=>{
  assert.throws(()=>calculate(input({maxSpacingMm:undefined})),/maxSpacingMm/);
  assert.throws(()=>calculate(input({endOffsetMm:undefined})),/endOffsetMm/);
  assert.throws(()=>calculate(input({bottomElevationM:undefined})),/تراز زیر شناژ/);
- assert.throws(()=>calculate(input({hookAngleDeg:125})),/دقیقاً ۹۰، ۱۳۵ یا ۱۸۰/);
+ assert.throws(()=>calculate(input({hookAngleDeg:90})),/بیش از ۹۰ درجه/);\n assert.throws(()=>calculate(input({hookAngleDeg:125})),/۱۳۵ یا ۱۸۰/);
  assert.throws(()=>calculate(input({hookExtensionMm:0})),/طول مستقیم قلاب/);
  assert.throws(()=>calculate(input({hookExtensionMm:500})),/فضای داخلی خاموت|فاصله دو قلاب/);
 });
@@ -80,7 +80,7 @@ test("ABA 21-2-2 transverse standard hook geometry is enforced",()=>{
  assert.equal(r.hookDetailing.minInnerBendDiameterMm,40);
  assert.equal(r.hookDetailing.minCentrelineBendRadiusMm,25);
  assert.equal(r.hookDetailing.minHookExtensionMm,75);
- assert.throws(()=>calculate(input({hookAngleDeg:125})),/دقیقاً ۹۰، ۱۳۵ یا ۱۸۰/);
+ assert.throws(()=>calculate(input({hookAngleDeg:90})),/بیش از ۹۰ درجه/);
  assert.throws(()=>calculate(input({hookExtensionMm:74})),/طول مستقیم پس از خم/);
  assert.throws(()=>calculate(input({bendRadiusMm:24})),/حداقل قطر داخلی خم/);
 });
@@ -101,4 +101,9 @@ test("ABA corner bend radius shifts longitudinal bars inward to maintain clear d
  assert.ok(Math.abs(r.rows.top.positions[0].x+145.36)<0.1);
  assert.ok(r.rows.top.clearSpacingMm>=25);
  assert.ok(r.rows.bottom.clearSpacingMm>=25);
+});
+
+test("requires explicit hook angle and tail length; no implicit defaults",()=>{
+ const q=input();delete q.hookAngleDeg;assert.throws(()=>calculate(q),/بیش از ۹۰ درجه/);
+ const p=input();delete p.hookExtensionMm;assert.throws(()=>calculate(p),/صریح و مثبت/);
 });
