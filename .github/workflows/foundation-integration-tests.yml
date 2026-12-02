@@ -1,4 +1,4 @@
-name: SAHROUD foundation integration tests # includes geotechnical settlement evidence review
+name: SAHROUD foundation integration tests # flexure scope and settlement review guards
 
 on:
   pull_request:
