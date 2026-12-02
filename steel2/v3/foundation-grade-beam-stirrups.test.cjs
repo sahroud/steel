@@ -108,3 +108,16 @@ test("requires explicit hook angle and tail length; no implicit defaults",()=>{
  const q=input();delete q.hookAngleDeg;assert.throws(()=>calculate(q),/بیش از ۹۰ درجه/);
  const p=input();delete p.hookExtensionMm;assert.throws(()=>calculate(p),/صریح و مثبت/);
 });
+
+test("stirrup BBS carries two selected hook sweeps and three exact 90-degree corners",()=>{
+ const r=calculate(input());
+ const arcs=r.bars[0].arcTriples;
+ assert.deepEqual(arcs.map(a=>a.bendType),["hook","corner","corner","corner","hook"]);
+ assert.deepEqual(arcs.map(a=>a.expectedSweepDeg),[135,90,90,90,135]);
+ const row=bbs.calculate({bars:[r.bars[0]]}).rows[0];
+ assert.equal(row.bendCount,5);
+ assert.equal(row.hookExtensionMm,0);
+ assert.ok(Math.abs(row.cutLengthMm-row.centrelinePathMm)<1e-9);
+ const wrong={...r.bars[0],arcTriples:arcs.map((a,i)=>i===2?{...a,expectedSweepDeg:120}:a)};
+ assert.throws(()=>bbs.calculate({bars:[wrong]}),/زاویه قوس اندازه‌گیری‌شده/);
+});
