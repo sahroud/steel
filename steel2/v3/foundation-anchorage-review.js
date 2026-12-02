@@ -20,24 +20,34 @@
    if(!a||typeof a!=="object"){row.checks.push("داده کنترل مهاری ثبت نشده است.");rows.push(row);return;}
    if(typeof a.sourceReference!=="string"||!a.sourceReference.trim())row.checks.push("مرجع محاسبه/نقشه مصوب مهاری ثبت نشده است.");
    if(typeof a.codeEdition!=="string"||!a.codeEdition.trim())row.checks.push("ویرایش آیین‌نامه/استاندارد ثبت نشده است.");
-   const pairs=[
-    ["developmentLengthMm","requiredDevelopmentLengthMm","طول مهاری"],
-    ["lapSpliceLengthMm","requiredLapSpliceLengthMm","طول وصله"]
-   ];
-   pairs.forEach(([providedKey,requiredKey,label])=>{
-    const required=a[requiredKey],provided=a[providedKey];
-    if(required===null&&provided===null)return;
-    if(!positive(required)||!positive(provided))row.checks.push(label+": مقدار موردنیاز و تأمین‌شده باید هر دو مثبت و با واحد mm باشند.");
-    else if(provided+1e-8<required)row.checks.push(label+": مقدار تأمین‌شده از مقدار موردنیاز کمتر است.");
-   });
-   if(!positive(a.providedBendMandrelDiameterMm)||!positive(a.requiredBendMandrelDiameterMm))
-    row.checks.push("قطر داخلی/ماندرل خمِ موردنیاز و تأمین‌شده ثبت نشده است.");
-   else if(a.providedBendMandrelDiameterMm+1e-8<a.requiredBendMandrelDiameterMm)
-    row.checks.push("قطر ماندرل خم از مقدار موردنیاز کمتر است.");
-   if(!Number.isFinite(a.providedHookAngleDeg)||!Number.isFinite(a.requiredHookAngleDeg))
-    row.checks.push("زاویه قلاب موردنیاز و تأمین‌شده ثبت نشده است.");
-   else if(a.providedHookAngleDeg+1e-8<a.requiredHookAngleDeg)
-    row.checks.push("زاویه قلاب از مقدار موردنیاز کمتر است.");
+   if(typeof a.developmentRequired!=="boolean")row.checks.push("مشخص کنید طول مهاری برای این میلگرد لازم است یا خیر.");
+   else if(a.developmentRequired){
+    if(!positive(a.requiredDevelopmentLengthMm)||!positive(a.developmentLengthMm))
+     row.checks.push("طول مهاری موردنیاز و تأمین‌شده باید هر دو مثبت و بر حسب mm باشند.");
+    else if(a.developmentLengthMm+1e-8<a.requiredDevelopmentLengthMm)
+     row.checks.push("طول مهاری تأمین‌شده از مقدار موردنیاز کمتر است.");
+   }
+   if(typeof a.lapSpliceRequired!=="boolean")row.checks.push("مشخص کنید برای این میلگرد وصله پوششی وجود دارد یا خیر.");
+   else if(a.lapSpliceRequired){
+    if(!positive(a.requiredLapSpliceLengthMm)||!positive(a.lapSpliceLengthMm))
+     row.checks.push("طول وصله موردنیاز و تأمین‌شده باید هر دو مثبت و بر حسب mm باشند.");
+    else if(a.lapSpliceLengthMm+1e-8<a.requiredLapSpliceLengthMm)
+     row.checks.push("طول وصله تأمین‌شده از مقدار موردنیاز کمتر است.");
+   }
+   if(typeof a.bendRequired!=="boolean")row.checks.push("وجود یا نبود خم در جزئیات میلگرد باید مشخص شود.");
+   else if(a.bendRequired){
+    if(!positive(a.providedBendMandrelDiameterMm)||!positive(a.requiredBendMandrelDiameterMm))
+     row.checks.push("قطر داخلی/ماندرل خمِ موردنیاز و تأمین‌شده ثبت نشده است.");
+    else if(a.providedBendMandrelDiameterMm+1e-8<a.requiredBendMandrelDiameterMm)
+     row.checks.push("قطر ماندرل خم از مقدار موردنیاز کمتر است.");
+   }
+   if(typeof a.hookRequired!=="boolean")row.checks.push("وجود یا نبود قلاب در جزئیات میلگرد باید مشخص شود.");
+   else if(a.hookRequired){
+    if(!Number.isFinite(a.providedHookAngleDeg)||!Number.isFinite(a.requiredHookAngleDeg))
+     row.checks.push("زاویه قلاب موردنیاز و تأمین‌شده ثبت نشده است.");
+    else if(a.providedHookAngleDeg+1e-8<a.requiredHookAngleDeg)
+     row.checks.push("زاویه قلاب از مقدار موردنیاز کمتر است.");
+   }
    if(row.checks.length===0&&uls){row.status="input-comparison-pass";row.checks.push("مقادیر ورودی با یکدیگر سازگارند؛ این نتیجه محاسبه مستقل یا تأیید آیین‌نامه‌ای نیست.");}
    else if(row.checks.length===0)row.checks.push("مقادیر ورودی کامل‌اند، اما بسته ULS تأییدشده موجود نیست.");
    rows.push(row);
