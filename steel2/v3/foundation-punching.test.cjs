@@ -50,3 +50,10 @@ test("biaxial square-column moment transfer is conservatively combined at the co
 test("moment transfer refuses a rectangular column rather than guessing gamma factors",()=>{
  assert.throws(()=>engine.design({Pu:500,q:100,B:2.2,L:2.2,cx:.4,cz:.5,d:650,fc:25,fy:400}),/فقط برای ستون مربعی/);
 });
+
+test("footing moment-transfer output explicitly limits slab-column ABA analogy",()=>{
+ const r=engine.design({Pu:1200,q:1200/4.84,B:2.2,L:2.2,cx:.4,cz:.4,d:650,fc:25,fy:400,Mux:80});
+ assert.match(r.scope,/تعمیم مستقیم آن به پی منفرد/);
+ assert.match(r.scope,/ظرفیت خمشی آرماتورهای پی/);
+ assert.ok(r.flexuralTransferX>0);
+});
