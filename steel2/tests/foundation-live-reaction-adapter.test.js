@@ -27,3 +27,13 @@ test("requires explicit documentary reference and expected units",()=>{
  const bad=sample();bad.supportReactionLedger[0].units.force="kN";
  assert.throws(()=>toSlsBatch(bad,"ref"),/واحد/);
 });
+
+
+test("rejects blank and null solver components instead of silently converting them to zero",()=>{
+ const blank=sample();blank.supportReactionLedger[0].reactionN.Fx="";
+ assert.throws(()=>toSlsBatch(blank,"ref"),/نباید خالی باشد/);
+ const missing=sample();missing.supportReactionLedger[0].reactionNm.Mz=null;
+ assert.throws(()=>toSlsBatch(missing,"ref"),/نباید خالی باشد/);
+ const coordinate=sample();coordinate.supportReactionLedger[0].coordinatesM.x="";
+ assert.throws(()=>toSlsBatch(coordinate,"ref"),/نباید خالی باشد/);
+});
