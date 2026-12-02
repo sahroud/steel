@@ -3,7 +3,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 global.window={};
 require("./foundation-settlement-review.js");
-const review=global.window.SahroudFoundationSettlementReview.review;
+const api=global.window.SahroudFoundationSettlementReview;\nconst review=api.review;
 const valid={totalSettlementMm:18,totalLimitMm:25,differentialSettlementMm:7,differentialLimitMm:10,sourceReference:"گزارش ژئوتکنیک، صفحه ۳۲"};
 test("settlement report values within supplied limits are classified correctly",()=>{
  const r=review(valid);
@@ -21,3 +21,17 @@ test("settlement review rejects missing reference and invalid values",()=>{
  assert.throws(()=>review({...valid,totalLimitMm:"abc"}),/نامنفی/);
 });
 delete global.window;
+
+test("UI adapter prints a readable multiline result and records status",()=>{
+ const values={settlementTotalReported:"18",settlementTotalLimit:"25",settlementDifferentialReported:"7",settlementDifferentialLimit:"10",settlementSource:"گزارش ژئوتکنیک صفحه ۳۲"};
+ let click;
+ const output={textContent:"",dataset:{}};
+ const button={addEventListener:(name,fn)=>{if(name==="click")click=fn;}};
+ const form={elements:{namedItem:name=>({value:values[name]??""})}};
+ const doc={getElementById:id=>({"projectForm":form,"foundationSettlementReviewBtn":button,"foundationSettlementReviewResult":output}[id]||null)};
+ api.attach(doc);
+ click();
+ assert.equal(output.dataset.status,"within_user_supplied_limits");
+ assert.match(output.textContent, /\\n/);
+ assert.equal(output.textContent.includes("\\\\n"),false);
+});
