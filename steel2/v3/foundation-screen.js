@@ -611,6 +611,7 @@
  const isFootingInput=t=>!!t&&(
   String(t.name||"").startsWith("footing")||
   String(t.id||"").startsWith("footing")||
+  String(t.id||"")==="foundationAnchorageInput"||
   footingDependencyIds.has(String(t.name||""))||
   footingDependencyIds.has(String(t.id||""))
  );
@@ -619,6 +620,8 @@
   const drawing=document.getElementById("foundationRebarDrawing");
   if(drawing){drawing.dataset.ready="false";drawing.dataset.printReady="false";drawing.textContent="ورودی‌های پی تغییر کرده‌اند؛ نقشه قبلی منقضی است. کنترل آرماتور را دوباره اجرا کنید.";}
   if(printRebarBtn)printRebarBtn.disabled=true;
+  const anchorageStatus=document.getElementById("foundationAnchorageStatus");
+  if(anchorageStatus)anchorageStatus.textContent="ورودی مهاری تغییر کرده است؛ ممیزی را دوباره اجرا کنید.";
  };
  form.addEventListener("input",e=>{if(isFootingInput(e.target))clearFootingResults();});
  form.addEventListener("change",e=>{if(isFootingInput(e.target))clearFootingResults();});
