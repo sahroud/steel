@@ -10,6 +10,7 @@ test("manual unverified reaction combinations cannot enter SLS bearing transfer"
   const guard=global.window.SahroudFoundationScreenGuards.assertVerifiedSlsTransfer;
   assert.throws(()=>guard({classification:"user-defined-unverified",status:"not-verified"}),/ترکیب دستی\/تأییدنشده/);
   assert.throws(()=>guard({classification:"ULS",status:"verified",sourceReference:"ref"}),/ترکیب دستی\/تأییدنشده/);
+  assert.throws(()=>guard({classification:"single-load-case",status:"unverified"}),/ترکیب دستی\/تأییدنشده/);
   assert.throws(()=>guard({classification:"SLS",status:"verified",sourceReference:""}),/ترکیب دستی\/تأییدنشده/);
   assert.equal(guard({classification:"SLS",status:"verified",sourceReference:"مرجع مصوب، صفحه ۴"}),true);
   delete global.window;
