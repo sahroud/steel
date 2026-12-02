@@ -8,6 +8,12 @@
  */
 (function () {
  "use strict";
+ function assertVerifiedSlsTransfer(meta){
+  if(!meta||meta.classification!=="SLS"||meta.status!=="verified"||typeof meta.sourceReference!=="string"||!meta.sourceReference.trim())
+   throw new Error("ترکیب دستی/تأییدنشده به کنترل فشار خاک SLS منتقل نمی‌شود؛ از بسته واکنش SLS با وضعیت verified و مرجع مستند استفاده کنید.");
+  return true;
+ }
+ window.SahroudFoundationScreenGuards={assertVerifiedSlsTransfer};
  const form=document.getElementById("projectForm");
  const button=document.getElementById("foundationScreenBtn");
  const output=document.getElementById("foundationScreenResult");
@@ -142,6 +148,8 @@
  document.getElementById("reactionComboTransferN")?.addEventListener("click",()=>{
   try{
    const r=getCombo();
+   /* The manual seven-case calculator is deliberately unverified; never route it into SLS bearing inputs. */
+   assertVerifiedSlsTransfer({classification:"user-defined-unverified",status:"not-verified"});
    window.SahroudSteelV3CombinedReaction=r;
    const n=r.total[1]/1000;
    if(!(n>1e-9))throw Error("Fy ترکیبی فشاریِ مثبت نیست؛ انتقال برای جلوگیری از تبدیل کشش/بلندشدگی به فشار متوقف شد.");
