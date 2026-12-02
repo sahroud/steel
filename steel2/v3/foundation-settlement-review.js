@@ -21,7 +21,7 @@
   button.addEventListener("click",()=>{
    try{
     const r=review({totalSettlementMm:read("settlementTotalReported"),totalLimitMm:read("settlementTotalLimit"),differentialSettlementMm:read("settlementDifferentialReported"),differentialLimitMm:read("settlementDifferentialLimit"),sourceReference:read("settlementSource")});
-    out.textContent=["نتیجه تطبیق نشستِ گزارش‌شده: "+(r.status==="within_user_supplied_limits"?"هر دو مقدار از حدود واردشده تجاوز نمی‌کنند":"حداقل یکی از مقادیر از حد مجاز واردشده بیشتر است"),"نشست کل: "+r.totalSettlementMm+" / حد مجاز: "+r.totalLimitMm+" mm — "+(r.totalPass?"مجاز":"بیش از حد"),"نشست نسبی/تفاضلی: "+r.differentialSettlementMm+" / حد مجاز: "+r.differentialLimitMm+" mm — "+(r.differentialPass?"مجاز":"بیش از حد"),"مرجع: "+r.sourceReference,r.scope,"این نتیجه صرفاً تطبیق داده‌های ورودی است و تأیید طراحی یا محاسبه مستقل نشست نیست."].join("\\n");
+    out.textContent=["نتیجه تطبیق نشستِ گزارش‌شده: "+(r.status==="within_user_supplied_limits"?"هر دو مقدار از حدود واردشده تجاوز نمی‌کنند":"حداقل یکی از مقادیر از حد مجاز واردشده بیشتر است"),"نشست کل: "+r.totalSettlementMm+" / حد مجاز: "+r.totalLimitMm+" mm — "+(r.totalPass?"مجاز":"بیش از حد"),"نشست نسبی/تفاضلی: "+r.differentialSettlementMm+" / حد مجاز: "+r.differentialLimitMm+" mm — "+(r.differentialPass?"مجاز":"بیش از حد"),"مرجع: "+r.sourceReference,r.scope,"این نتیجه صرفاً تطبیق داده‌های ورودی است و تأیید طراحی یا محاسبه مستقل نشست نیست."].join("\n");
     out.dataset.status=r.status;
    }catch(e){out.textContent="تطبیق انجام نشد: "+e.message;out.dataset.status="incomplete";}
   });
