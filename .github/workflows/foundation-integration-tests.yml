@@ -39,5 +39,5 @@ jobs:
             steel2/tests/foundation-sizing-ui.test.js \
             steel2/tests/foundation-design-input-ui.test.js \
             steel2/tests/foundation-uls-action-mapping-ui.test.js \
-            steel2/tests/foundation-reaction-batch-ui.test.js
+            steel2/tests/foundation-reaction-batch-ui.test.js \
             steel2/tests/foundation-live-reaction-adapter.test.js
