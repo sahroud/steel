@@ -12,4 +12,10 @@ test("detects insufficient development, lap, bend mandrel and hook angle",()=>{c
 test("requires explicit values and flags duplicate bar marks",()=>{const b=bar();b.anchorageReview.developmentLengthMm=null;const r=review([b,b],pkg);assert.match(r.reasons.join(" "),/طول مهاری/);assert.match(r.reasons.join(" "),/شناسه تکراری/);});
 test("allows explicitly inapplicable lap, bend and hook checks",()=>{const b=bar();Object.assign(b.anchorageReview,{lapSpliceRequired:false,bendRequired:false,hookRequired:false});delete b.anchorageReview.lapSpliceLengthMm;delete b.anchorageReview.requiredLapSpliceLengthMm;delete b.anchorageReview.providedBendMandrelDiameterMm;delete b.anchorageReview.requiredBendMandrelDiameterMm;delete b.anchorageReview.providedHookAngleDeg;delete b.anchorageReview.requiredHookAngleDeg;const r=review([b],pkg);assert.equal(r.status,"input-comparison-pass");});
 test("does not silently assume missing applicability flags are false",()=>{const b=bar();delete b.anchorageReview.hookRequired;const r=review([b],pkg);assert.match(r.reasons.join(" "),/وجود یا نبود قلاب/);});
+test("rejects malformed entries instead of silently ignoring them",()=>{
+ const r=review([{type:"anchor_bolt",barMark:"B1"},{type:"starter_bar",barMark:"S1",anchorageReview:bar().anchorageReview}],pkg);
+ assert.equal(r.ready,false);
+ assert.match(r.reasons.join(" "),/نوع ردیف معتبر نیست/);
+ assert.equal(r.rows.length,2);
+});
 test("does not claim a pass when no starter bars are listed",()=>{const r=review([],pkg);assert.equal(r.ready,false);assert.match(r.reasons.join(" "),/هیچ میلگرد/);});
