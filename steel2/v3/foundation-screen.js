@@ -334,6 +334,30 @@
    ].join("\n");
   }catch(e){if(flexOut)flexOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
+ const anchorageInput=document.getElementById("foundationAnchorageInput");
+ const anchorageList=document.getElementById("anchorageEditorList");
+ const anchorageRead=id=>{const el=document.getElementById(id);return el?el.value.trim():"";};
+ const anchorageNum=id=>{const raw=anchorageRead(id);return raw===""?null:Number(raw);};
+ const anchorageItems=()=>{if(!anchorageInput||!anchorageInput.value.trim())return [];const v=JSON.parse(anchorageInput.value);if(!Array.isArray(v))throw Error("پرونده مهاری باید آرایه JSON باشد.");return v;};
+ const anchorageRender=()=>{try{const items=anchorageItems();if(anchorageList)anchorageList.textContent=items.length?items.map((x,i)=>(i+1)+". "+(x.barMark||"بدون شناسه")+" | "+(x.type==="starter_bar"?"میلگرد انتظار":"میلگرد/آرماتور")).join("\\n"):"هنوز میلگردی به پرونده افزوده نشده است.";}catch(e){if(anchorageList)anchorageList.textContent="JSON نامعتبر: "+e.message;}};
+ document.getElementById("anchorageAddBar")?.addEventListener("click",()=>{
+  try{
+   const mark=anchorageRead("anchorageBarMark"),source=anchorageRead("anchorageSourceReference"),edition=anchorageRead("anchorageCodeEdition");
+   if(!mark||!source||!edition)throw Error("شناسه میلگرد، مرجع واقعی و ویرایش آیین‌نامه الزامی است.");
+   const flags={developmentRequired:"anchorageDevelopmentRequired",lapSpliceRequired:"anchorageLapRequired",bendRequired:"anchorageBendRequired",hookRequired:"anchorageHookRequired"};
+   const a={sourceReference:source,codeEdition:edition};for(const [key,id] of Object.entries(flags))a[key]=!!document.getElementById(id)?.checked;
+   const pairs=[["developmentLengthMm","requiredDevelopmentLengthMm","anchorageProvidedDevelopment","anchorageRequiredDevelopment","developmentRequired"],["lapSpliceLengthMm","requiredLapSpliceLengthMm","anchorageProvidedLap","anchorageRequiredLap","lapSpliceRequired"],["providedBendMandrelDiameterMm","requiredBendMandrelDiameterMm","anchorageProvidedMandrel","anchorageRequiredMandrel","bendRequired"],["providedHookAngleDeg","requiredHookAngleDeg","anchorageProvidedHook","anchorageRequiredHook","hookRequired"]];
+   for(const [provided,required,pid,rid,flag] of pairs){if(a[flag]){a[provided]=anchorageNum(pid);a[required]=anchorageNum(rid);if(a[provided]===null||a[required]===null||!Number.isFinite(a[provided])||!Number.isFinite(a[required])||a[provided]<=0||a[required]<=0)throw Error("برای کنترل‌های فعال، مقدار موردنیاز و تأمین‌شده باید هر دو مثبت و معتبر باشند.");}}
+   const items=anchorageItems();if(items.some(x=>String(x.barMark||x.name||"")===mark))throw Error("این شناسه قبلاً ثبت شده است.");
+   items.push({type:document.getElementById("anchorageBarType")?.value||"starter_bar",barMark:mark,anchorageReview:a});anchorageInput.value=JSON.stringify(items,null,2);anchorageRender();
+   if(anchorageList)anchorageList.textContent+="\\nمیلگرد افزوده شد؛ برای بررسی، دکمه اجرای ممیزی را بزنید.";
+  }catch(e){if(anchorageList)anchorageList.textContent="افزودن انجام نشد: "+e.message;}
+ });
+ document.getElementById("anchorageReviewNow")?.addEventListener("click",()=>{
+  try{const items=anchorageItems();if(!window.SahroudFoundationAnchorageReview)throw Error("ماژول ممیزی مهاری بارگذاری نشده است.");const r=window.SahroudFoundationAnchorageReview.review(items,null);if(anchorageList)anchorageList.textContent=[r.status,...r.reasons,...r.rows.map(x=>x.mark+": "+x.status+" — "+x.checks.join(" ")),"این فقط مقایسه ورودی است؛ بسته ULS معتبر موجود نیست و ready=false باقی می‌ماند."].join("\\n");}
+  catch(e){if(anchorageList)anchorageList.textContent="ممیزی انجام نشد: "+e.message;}
+ });
+ anchorageInput?.addEventListener("input",anchorageRender);anchorageRender();
  const rebarBtn=document.getElementById("foundationRebarCheckBtn");
  const rebarOut=document.getElementById("foundationRebarCheckResult");
  const printRebarBtn=document.getElementById("printFoundationRebarDrawing");
