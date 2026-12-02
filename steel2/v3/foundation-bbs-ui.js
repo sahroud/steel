@@ -287,9 +287,9 @@
     };
     const maxSpacing=field("gradeBeamStirrupMaxSpacing","حداکثر فاصله خاموت‌ها (mm) — ورودی صریح","مثلاً مطابق نقشه محاسباتی");
     const endOffset=field("gradeBeamStirrupEndOffset","فاصله محور اولین/آخرین خاموت از انتهای شناژ (mm)","مقدار واقعی از جزئیات");
-    const bendRadius=field("gradeBeamStirrupBendRadius","شعاع محور خم گوشه و قلاب (mm) — حداقل تابع قطر خاموت","برای خاموت Ø10 حداقل 25 mm");bendRadius.value="25";
-    const hookAngle=field("gradeBeamStirrupHookAngle","زاویه چرخش هر قلاب (درجه) — پیش‌فرض ۱۳۵","125");hookAngle.value="135";
-    const hookExtension=field("gradeBeamStirrupHookExtension","طول مستقیم هر قلاب (mm) — پیش‌فرض ۱۲۰","120");hookExtension.value="120";
+    const bendRadius=field("gradeBeamStirrupBendRadius","شعاع محور خم گوشه و قلاب (mm) — از جزئیات مصوب","بدون مقدار پیش‌فرض؛ از نقشه وارد کنید");
+    const hookAngle=field("gradeBeamStirrupHookAngle","زاویه چرخش هر قلاب (درجه) — طبق جزئیات مصوب","مثلاً ۱۳۵° فقط در صورت تأیید");
+    const hookExtension=field("gradeBeamStirrupHookExtension","طول مستقیم هر قلاب (mm) — طبق جزئیات مصوب","بدون مقدار پیش‌فرض؛ از نقشه وارد کنید");
     const addStirrups=document.createElement("button");
     addStirrups.type="button";addStirrups.id="gradeBeamStirrupsToBbs";
     addStirrups.className="secondary";addStirrups.textContent="تولید خاموت سه‌بعدی قلاب‌دار و افزودن به BBS";
