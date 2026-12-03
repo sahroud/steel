@@ -121,3 +121,13 @@ test("stirrup BBS carries two selected hook sweeps and three exact 90-degree cor
  const wrong={...r.bars[0],arcTriples:arcs.map((a,i)=>i===2?{...a,expectedSweepDeg:120}:a)};
  assert.throws(()=>bbs.calculate({bars:[wrong]}),/زاویه قوس اندازه‌گیری‌شده/);
 });
+
+test("reports the open hook gap explicitly and never claims overlapping closure",()=>{
+ const r=calculate(input());
+ assert.equal(r.hookArrangement.type,"separated_open_ends");
+ assert.equal(r.hookArrangement.hooksOverlap,false);
+ assert.equal(r.hookArrangement.closureVerified,false);
+ assert.ok(r.hookArrangement.tipCentrelineDistanceMm>=r.hookArrangement.minimumPhysicalClearanceMm);
+ assert.ok(r.hookArrangement.firstTip&&r.hookArrangement.secondTip);
+ assert.match(r.warning,/هندسه باز/);
+});
