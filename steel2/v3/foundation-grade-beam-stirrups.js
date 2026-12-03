@@ -190,7 +190,17 @@
    }
    routes.push({id:p.id,lengthM:actual,stirrupCount:count,maximumSpacingMm:q.maxSpacingMm,actualSpacingMm:actualSpacing,endOffsetMm:q.endOffsetMm});
   });
-  return {status:"geometry_only",bars,routes,totalStirrups:bars.length,clearanceChecks,hookClearanceMm,hookDetailing:{standardAnglesDeg:[90,135,180],selectedAngleDeg:hookAngleDeg,minInnerBendDiameterMm:minInnerBendDiameter,minCentrelineBendRadiusMm:minCentrelineBendRadius,providedCentrelineBendRadiusMm:r,minHookExtensionMm:minHookExtension,providedHookExtensionMm:hookExtensionMm,abaClause:"آبا ۱۴۰۰، جدول ۲۱-۲ و بند ۲۱-۲-۴-۴"},warning:"این خروجی هندسه بازِ یک میلگرد پیوسته با سه خم گوشه ۹۰ درجه، دو قوس قلاب "+hookAngleDeg+" درجه و دو دنباله مستقیم "+hookExtensionMm+" mm را نشان می‌دهد. شعاع محور خم با حداقل قطر داخلی جدول ۲۱-۲ آبا و طول مستقیم قلاب با بزرگ‌ترِ ۶db و ۷۵ mm کنترل هندسی شده است. این کنترل به‌تنهایی مهار کامل خاموت، الزامات ویژه فصل ۲۰، پیچش و تأیید نقشه اجرایی را اثبات نمی‌کند؛ خروجی مجوز اجرا نیست."};
+  const hookArrangement={
+   type:"separated_open_ends",
+   firstTip:{x:hook1Tip[0],y:hook1Tip[1]},
+   secondTip:{x:hook2Tip[0],y:hook2Tip[1]},
+   tipCentrelineDistanceMm:hookTipDistance,
+   minimumPhysicalClearanceMm:dia+1,
+   hooksOverlap:false,
+   closureVerified:false,
+   note:"این مدل دو انتهای بازِ جدا از هم دارد؛ هم‌پوشانی قلاب‌ها یا بسته‌شدن مربع را تأیید نمی‌کند."
+  };
+  return {status:"geometry_only",bars,routes,totalStirrups:bars.length,clearanceChecks,hookClearanceMm,hookArrangement,hookDetailing:{standardAnglesDeg:[90,135,180],selectedAngleDeg:hookAngleDeg,minInnerBendDiameterMm:minInnerBendDiameter,minCentrelineBendRadiusMm:minCentrelineBendRadius,providedCentrelineBendRadiusMm:r,minHookExtensionMm:minHookExtension,providedHookExtensionMm:hookExtensionMm,abaClause:"آبا ۱۴۰۰، جدول ۲۱-۲ و بند ۲۱-۲-۴-۴"},warning:"این خروجی هندسه بازِ یک میلگرد پیوسته با سه خم گوشه ۹۰ درجه، دو قوس قلاب "+hookAngleDeg+" درجه و دو دنباله مستقیم "+hookExtensionMm+" mm را نشان می‌دهد. شعاع محور خم با حداقل قطر داخلی جدول ۲۱-۲ آبا و طول مستقیم قلاب با بزرگ‌ترِ ۶db و ۷۵ mm کنترل هندسی شده است. این کنترل به‌تنهایی مهار کامل خاموت، الزامات ویژه فصل ۲۰، پیچش و تأیید نقشه اجرایی را اثبات نمی‌کند؛ خروجی مجوز اجرا نیست."};
  }
  root.SahroudSteelGradeBeamStirrups={calculate};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.SahroudSteelGradeBeamStirrups;
