@@ -355,7 +355,11 @@
         input.value=JSON.stringify(payload,null,2);
         input.dispatchEvent(new Event("input",{bubbles:true}));
         const detail=built.routes.map(x=>x.id+": "+x.stirrupCount+" عدد، فاصله واقعی "+fmt(x.actualSpacingMm)+" mm").join("؛ ")+"؛ حداقل فاصله محور دو قلاب: "+fmt(built.hookClearanceMm)+" mm";
-        stirrupStatus.textContent="خاموت‌های هندسی افزوده شدند: "+built.totalStirrups+" عدد. "+detail+". "+built.warning;
+        const closure=built.hookArrangement;
+        const closureNote=closure&&closure.closureVerified===true
+          ? "بسته‌شدن هندسی طبق آزمون مسیر تأیید شده است؛ این موضوع به‌تنهایی تأیید آیین‌نامه‌ای نیست."
+          : "هشدار مهم: دو انتهای قلاب باز هستند؛ هم‌پوشانی و بسته‌شدن قاب خاموت تأیید نشده است. این خروجی نقشه اجرایی نیست.";
+        stirrupStatus.textContent="خاموت‌های هندسی افزوده شدند: "+built.totalStirrups+" عدد. "+detail+". "+closureNote+" "+built.warning;
         result.textContent="خاموت‌های شناژ به پیش‌نویس BBS افزوده شدند؛ برای ساخت جدول نهایی محاسبه BBS را اجرا کنید.";
       }catch(error){
         stirrupStatus.textContent="تولید خاموت انجام نشد: "+(error&&error.message?error.message:String(error));
