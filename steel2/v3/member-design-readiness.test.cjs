@@ -139,3 +139,17 @@ test("blocks a section when a profile label exists but real dimensions are missi
  assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
  assert.ok(r.rows[0].issues.some(x=>x.includes("ابعاد واقعی")));
 });
+
+test("prepares audit members with resolver properties, canonical fingerprints and analysis axes",()=>{
+ const {model,demand}=fixture();
+ const prepared=api.prepareAuditModel(model,demand,member=>member.sectionProperties);
+ assert.equal(prepared.members[0].sectionPropertyFingerprint,"fp-C1");
+ assert.equal(prepared.members[0].sectionProperties,model.members[0].sectionProperties);
+ assert.deepEqual(prepared.members[0].localAxes,demand.members[0].localAxes);
+ assert.equal(prepared.members[0].localAxesVerified,true);
+ assert.equal(api.audit(prepared,demand).complete,true);
+});
+test("stops audit preparation when section resolver cannot resolve a member",()=>{
+ const {model,demand}=fixture();
+ assert.throws(()=>api.prepareAuditModel(model,demand,()=>null),/خواص مقطع عضو/);
+});
