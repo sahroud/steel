@@ -55,17 +55,19 @@ function boot(values = {}) {
     }
   };
   vm.runInNewContext(source, { document });
-  return { planSvg, sectionSvg, statusPlan, statusSection };
+  return { planSvg, sectionSvg, gradeSvg, statusPlan, statusSection };
 }
 
 test("shows clearly labeled educational footing schematics when project inputs are incomplete", () => {
   const result = boot();
   assert.ok(result.planSvg.children.length > 0, "footing plan placeholder should not be blank");
   assert.ok(result.sectionSvg.children.length > 0, "footing section placeholder should not be blank");
+  assert.ok(result.gradeSvg.children.length > 0, "grade-beam section placeholder should not be blank");
   assert.match(result.statusPlan.textContent, /فقط برای آشنایی/);
   assert.match(result.statusSection.textContent, /مبنای اجرا نیست/);
   assert.ok(result.planSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
   assert.ok(result.sectionSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
+  assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
 });
 
 test("uses project dimensions and reinforcement inputs when they are valid", () => {
