@@ -55,7 +55,7 @@ test("assignProfile never invents strength moduli or verified orientation",()=>{
  assert.ok(c.groups.column.Wpl_y_cm3>0);
  assert.ok(c.groups.column.Wpl_z_cm3>0);
  assert.deepEqual(c.groups.column.geometryDimensionsMm,{h:300,b:150,tw:8,tf:10});
- assert.ok(c.groups.column.sourceUrl.includes("Stalatube"));
+ assert.ok(c.groups.column.sourceUrl.includes("stalatube.fi"));
  assert.equal(c.groups.column.orientationVerified,false);
  assert.equal(c.groups.column.sectionRollDeg,0);
 });
@@ -68,6 +68,8 @@ test("IPE300 tabulated geometry and elastic plastic moduli match the source tabl
  assert.ok(Math.abs(p.Wel_z-75.16e-6)<1e-12);
  assert.ok(Math.abs(p.Wpl_y-591.80e-6)<1e-12);
  assert.ok(Math.abs(p.Wpl_z-116.98e-6)<1e-12);
+ assert.equal(p.Av_over_V_1_m,226);
+ assert.ok(Math.abs(p.Iw_m6-118516.80e-12)<1e-18);
  assert.deepEqual(p.geometryDimensionsMm,{h:300,b:150,tw:8,tf:10});
  assert.equal(p.sectionPropertySource,"STALAtube Full Cross Section Properties");
  assert.equal(p.sectionPropertyRevision,"2019");
