@@ -87,6 +87,12 @@
    ["compression","lateralTorsional","torsional"].forEach(mode=>{
     issues.push(...stabilityApi.detailedIssues(member,mode));
    });
+   if(member?.stability?.schemaVersion===stabilityApi.SCHEMA&&
+      member.stability.torsional?.applicable===true&&
+      member.stability.torsional.requiresWarpingConstant===true){
+    const section=member.sectionProperties||member.initialSection||member.sectionData;
+    if(!finitePositive(section?.Iw_m6))issues.push("ثابت تابیدگی Iw موردنیاز روش انتخابی در خواص مقطع موجود یا معتبر نیست.");
+   }
   }
   return issues;
  }
