@@ -74,8 +74,9 @@ test("detailed LTB validation requires contiguous member coverage and verified p
 
 test("detailed torsional mode requires explicit warping applicability and complete restraint evidence",()=>{
  const m={id:"M1",length:6,stability:api.createTemplate(model()).members.M1};
- const s=m.stability.torsional;s.applicable=true;s.requiresWarpingConstant=true;
- assert.ok(api.detailedIssues(m,"torsional").some(x=>x.includes("ثابت تابیدگی")));
+ const s=m.stability.torsional;s.applicable=true;s.requiresWarpingConstant=null;
+ assert.ok(api.detailedIssues(m,"torsional").some(x=>x.includes("Iw صریحاً تعیین نشده")));
+ s.requiresWarpingConstant=true;
  s.segments=[{startStation_m:0,endStation_m:6,source:"approved restraint layout"}];
  s.restraintPoints=[{station_m:0,direction:"torsional",restraintType:"diaphragm",stiffnessValue:2000,stiffnessUnit:"N.m/rad",connectionDetail:"diaphragm connection D-04",verified:true,source:"approved detail D-04"}];
  s.requiresWarpingConstant=true;
