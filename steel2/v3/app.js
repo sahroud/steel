@@ -301,7 +301,8 @@ document.getElementById("memberDemandRecoverBtn").addEventListener("click",()=>{
   window.SahroudSteelV3MemberDemand=packageResult;
   const rows=packageResult.members.map(m=>{
    const c=m.components;
-   return m.id+" | N="+c.N.absolute.toFixed(2)+" N | Vy="+c.Vy.absolute.toFixed(2)+" N | Vz="+c.Vz.absolute.toFixed(2)+" N | T="+c.T.absolute.toFixed(2)+" N.m | My="+c.My.absolute.toFixed(2)+" N.m | Mz="+c.Mz.absolute.toFixed(2)+" N.m";
+   const show=(key,unit)=>key+"="+c[key].value.toFixed(2)+" "+unit+" @ "+c[key].combination+" (x="+c[key].x.toFixed(3)+" m)";
+   return m.id+" | "+show("N","N")+" | "+show("Vy","N")+" | "+show("Vz","N")+" | "+show("T","N.m")+" | "+show("My","N.m")+" | "+show("Mz","N.m");
   });
   const unverified=packageResult.members.some(m=>!m.sectionOrientationVerified||!m.sectionPropertyFingerprint);
   out.textContent="بازیابی تقاضا موفق: "+packageResult.memberCount+" عضو از "+packageResult.caseCount+" ترکیب بار.\n"+rows.join("\n")+
