@@ -240,6 +240,14 @@
 </div><div class="callout warning">در این مرحله رابط و مدل داده پایه ساخته شده‌اند؛ نتایج مهندسی تا اتصال و اعتبارسنجی موتورهای محاسباتی تولید نمی‌شوند.</div><div class="callout"><b>ممیزی یکپارچه پروژه</b><p>این گزارش ورودی‌های ناقص، موارد مانع، محدودیت‌های پیاده‌سازی و وضعیت اولیه مقاطع را بررسی می‌کند. گزارش ممیزی به‌معنای طراحی یا تأیید سازه نیست.</p><button type="button" id="projectAuditBtn" class="secondary">تهیه گزارش ممیزی و ذخیره فایل</button><div id="projectAuditResult" class="readiness" style="white-space:pre-wrap" aria-live="polite"></div></div><button type="button" id="engineCheckBtn" class="primary">بررسی آمادگی اتصال موتورهای محاسباتی</button><div id="engineReadiness" class="readiness" aria-live="polite"></div>
 <div class="callout"><b>تولید حالت‌های بار ثقلی سقف</b><p>بار مرده و بار زنده سطحی سقف به‌طور جداگانه و با عرض بارگیر هندسی روی پرلین‌های طولی توزیع می‌شوند. این مرحله هنوز ترکیبات بار آیین‌نامه‌ای، برف بام، باد، جرثقیل یا تحلیل سازه را انجام نمی‌دهد.</p><button type="button" id="roofGravityLoadBtn" class="secondary">تولید بار مرده و زنده سقف</button><div id="roofGravityLoadResult" class="readiness" aria-live="polite"></div></div>
 <div class="callout"><b>تحلیل خطی سه‌بعدی تحت بارهای سقف</b><p>پس از تعریف مقاطع معتبر برای تمام گروه‌های اعضا، هفت حالت بار مرده، زنده، برف متوازن و چهار جهت باد جداگانه تحلیل می‌شوند. این تحلیل خطی مرتبه اول است و جایگزین ترکیبات بار و کنترل‌های آیین‌نامه‌ای نیست.</p><button type="button" id="roofGravityAnalyzeBtn" class="primary">تحلیل هفت حالت بارگذاری</button><div id="roofGravityAnalysisResult" class="readiness" aria-live="polite"></div></div>
+<div class="callout"><b>تحلیل ترکیبات بار مستند SLS / ULS</b>
+<p>ضرایب ترکیب را فقط از مرجع رسمی پروژه استخراج و وارد کنید. نرم‌افزار هیچ ضریب آیین‌نامه‌ای را حدس نمی‌زند. در نبود مرجع کامل و ثبت بازبینی، نتایج با وضعیت «تأییدنشده» می‌مانند و برای انتقال به فونداسیون پذیرفته نمی‌شوند.</p>
+<label for="loadCombinationsInput">تعریف ترکیبات به قالب JSON</label>
+<textarea id="loadCombinationsInput" rows="9" spellcheck="false" placeholder='{"combinations":[{"id":"SLS-01","label":"ترکیب بهره‌برداری","classification":"SLS","factors":{"DEAD_ROOF":1,"LIVE_ROOF":1},"reference":{"code":"مبحث ششم","edition":"۱۳۹۸","clause":"شماره بند","page":"شماره صفحه","sourceUrl":"نشانی منبع رسمی"},"review":{"status":"pending","reviewer":"","reviewedAt":""}}]}'></textarea>
+<p class="hint">حالت‌های موجود: DEAD_ROOF، LIVE_ROOF، BALANCED_SNOW_ROOF، WIND_FROM_LEFT، WIND_FROM_RIGHT، WIND_FROM_FRONT و WIND_FROM_REAR. نمونه بالا صرفاً قالب ورود است و ضرایب آن تأیید آیین‌نامه‌ای نیستند. برای هر ترکیب، نوع SLS یا ULS، بند/صفحه منبع و بازبین باید مشخص شود.</p>
+<button type="button" id="loadCombinationAnalyzeBtn" class="primary">تحلیل ترکیبات واردشده</button>
+<button type="button" id="downloadCombinationReactionsBtn" class="secondary" disabled>دریافت دفتر واکنش‌ها (JSON)</button>
+<div id="loadCombinationAnalysisResult" class="readiness" style="white-space:pre-wrap" aria-live="polite"></div></div>
 <div class="callout"><b>تولید مدل هندسی مستقل</b><p>مدل هندسی اولیه برای سقف دوشیب یا تک‌شیب، قاب‌ها، پرلین‌ها، قیدها و مهاربندهای پیشنهادی.</p>
 <button type="button" id="buildGeometryBtn" class="primary">تولید مدل هندسی پروژه</button><div id="geometryResult" class="readiness" aria-live="polite"></div></div>
 <div class="callout"><b>آزمون هندسه دو نوع سقف</b><p>کنترل تعداد قاب‌ها، گره‌ها، اعضا، تکیه‌گاه‌ها و اتصال هندسی در دو حالت سقف.</p><button type="button" id="geometryTestBtn" class="secondary">آزمون هندسه دوشیب و تک‌شیب</button><div id="geometryTestResult" class="readiness" aria-live="polite"></div></div>
@@ -250,7 +258,7 @@
 </form>
 <footer>SAHROUD STEEL · ابزار کمکی مهندس محاسب · خروجی اجرایی فقط پس از تکمیل کنترل‌ها و تأیید مهندس مسئول</footer>
 </main>
-<script src="engine-core.js?v=20261201-2" defer></script><script src="load-generator.js?v=20261201-2" defer></script><script src="section-catalog.js?v=20261201-2" defer></script>
+<script src="engine-core.js?v=20261201-2" defer></script><script src="load-generator.js?v=20261201-2" defer></script><script src="load-combinations.js?v=20261204-1" defer></script><script src="section-catalog.js?v=20261201-2" defer></script>
 <script src="engine-geometry.js?v=20261201-2" defer></script>
 <script src="engine-self-test.js?v=20261201-2" defer></script>
 <script src="geometry-self-test.js?v=20261201-2" defer></script>
