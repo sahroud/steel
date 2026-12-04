@@ -1,0 +1,48 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+global.window=global;
+require("./section-catalog.js");
+const api=global.SahroudSteelSections;
+const model={nodes:[{id:"A",x:0,y:0,z:0},{id:"B",x:2,y:0,z:0}],
+ members:[{id:"M1",start:"A",end:"B",sectionKey:"column"}]};
+test("section catalog template carries explicit design and orientation metadata defaults",()=>{
+ const c=api.template(),p=c.groups.column;
+ assert.equal(p.sectionRollDeg,0);
+ assert.equal(p.orientationVerified,false);
+ assert.equal(p.SxTop_cm3,null);
+ assert.equal(p.SxBottom_cm3,null);
+ assert.equal(p.Sy_cm3,null);
+ assert.equal(c.units.sectionModulus,"cm3");
+});
+test("resolver converts section moduli to SI and carries source and orientation provenance",()=>{
+ const c=api.template();
+ c.groups.column={profile:"Built-up I test",A_cm2:50,Iy_cm4:7000,Iz_cm4:500,J_cm4:20,
+  SxTop_cm3:450,SxBottom_cm3:420,Sy_cm3:75,geometryType:"built-up-I",
+  geometryDimensionsMm:{h:500,b:200,tw:8,tf:12},sectionRollDeg:90,orientationVerified:true,
+  orientationSource:"checked-against-shop-drawing",source:"test-source",sourceRevision:"R1",sourceUrl:"https://example.invalid/section"};
+ const p=api.resolve(model,c)(model.members[0]);
+ assert.ok(Math.abs(p.SxTop-450e-6)<1e-12);
+ assert.ok(Math.abs(p.SxBottom-420e-6)<1e-12);
+ assert.ok(Math.abs(p.Sy-75e-6)<1e-12);
+ assert.equal(p.sectionRollDeg,90);
+ assert.equal(p.sectionOrientationVerified,true);
+ assert.equal(p.sectionOrientationSource,"checked-against-shop-drawing");
+ assert.equal(p.sectionPropertySource,"test-source");
+ assert.deepEqual(p.geometryDimensionsMm,{h:500,b:200,tw:8,tf:12});
+});
+test("missing design moduli and orientation produce warnings without blocking elastic analysis",()=>{
+ const c=api.template();
+ Object.assign(c.groups.column,{profile:"IPE300",A_cm2:52.4,Iy_cm4:7773.47,Iz_cm4:563.69,J_cm4:14.78});
+ const v=api.validate(model,c);
+ assert.equal(v.valid,true);
+ assert.ok(v.warnings.some(x=>x.includes("SxTop")));
+ assert.ok(v.warnings.some(x=>x.includes("جهت نصب")));
+});
+test("assignProfile never invents strength moduli or verified orientation",()=>{
+ const c=api.template();
+ api.assignProfile(c,"column","IPE300");
+ assert.equal(c.groups.column.SxTop_cm3,null);
+ assert.equal(c.groups.column.orientationVerified,false);
+ assert.equal(c.groups.column.sectionRollDeg,0);
+});
