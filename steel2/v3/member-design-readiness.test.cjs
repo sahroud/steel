@@ -3,9 +3,9 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const api=require("./member-design-readiness.js");
 function fixture(){
- const members=[{id:"C1",length:6,sectionKey:"column",sectionOrientationVerified:true,sectionPropertyFingerprint:"fp-C1",sectionRollDeg:0,localAxes:{x:[1,0,0],y:[0,1,0],z:[0,0,1]},localAxesVerified:true,
-  sectionProperties:{profile:"Built-up I",A:.02,Iy:.00008,Iz:.0009,J:.000001,E:200e9,G:77e9,SxTop:.00008,SxBottom:.00009,Sy:.00002,geometryType:"built-up-I"}}];
- const demand={success:true,caseCount:1,caseIds:["ULS-1"],members:[{id:"C1",sectionPropertyFingerprint:"fp-C1",sectionOrientationVerified:true,sectionRollDeg:0,localAxes:{x:[1,0,0],y:[0,1,0],z:[0,0,1]},localAxesVerified:true,candidates:[{combinationId:"ULS-1",x:0,values:{N:-1000,Vy:200,Vz:300,T:10,My:400,Mz:500}},{combinationId:"ULS-1",x:6,values:{N:-900,Vy:100,Vz:200,T:8,My:300,Mz:400}}]}]};
+ const members=[{id:"C1",length:6,sectionKey:"column",sectionOrientationVerified:true,sectionOrientationSource:"verified-fabrication-input",sectionPropertyFingerprint:"fp-C1",sectionRollDeg:0,localAxes:{x:[1,0,0],y:[0,1,0],z:[0,0,1]},localAxesVerified:true,
+  sectionProperties:{profile:"Built-up I",A:.02,Iy:.00008,Iz:.0009,J:.000001,E:200e9,G:77e9,SxTop:.00008,SxBottom:.00009,Sy:.00002,geometryType:"built-up-I",sectionPropertyFingerprint:"fp-C1",sectionPropertySource:"test-source",sectionPropertyRevision:"R1",sectionOrientationSource:"verified-fabrication-input"}}];
+ const demand={success:true,caseCount:1,caseIds:["ULS-1"],members:[{id:"C1",sectionPropertyFingerprint:"fp-C1",sectionOrientationVerified:true,sectionOrientationSource:"verified-fabrication-input",sectionRollDeg:0,localAxes:{x:[1,0,0],y:[0,1,0],z:[0,0,1]},localAxesVerified:true,candidates:[{combinationId:"ULS-1",x:0,values:{N:-1000,Vy:200,Vz:300,T:10,My:400,Mz:500}},{combinationId:"ULS-1",x:6,values:{N:-900,Vy:100,Vz:200,T:8,My:300,Mz:400}}]}]};
  return {model:{members},demand};
 }
 test("audits complete model-to-demand member coverage without claiming design approval",()=>{
@@ -117,3 +117,17 @@ test("blocks missing analysis-time section fingerprints",()=>{const {model,deman
 
 test("rejects non-orthonormal or left-handed local axes",()=>{const {model,demand}=fixture();model.members[0].localAxes={x:[1,0,0],y:[0,1,0],z:[0,0,-1]};const r=api.audit(model,demand);assert.equal(r.rows[0].inputStatus,"INCOMPLETE");assert.ok(r.rows[0].issues.some(x=>x.includes("یکه، متعامد و راست‌گرد")));});
 test("rejects disagreement between member and section property fingerprints",()=>{const {model,demand}=fixture();model.members[0].sectionProperties.sectionPropertyFingerprint="different";const r=api.audit(model,demand);assert.ok(r.rows[0].issues.some(x=>x.includes("ناسازگار")));});
+
+test("requires section property source revision and orientation evidence before readiness",()=>{
+ const {model,demand}=fixture();
+ delete model.members[0].sectionProperties.sectionPropertySource;
+ delete model.members[0].sectionProperties.sectionPropertyRevision;
+ delete model.members[0].sectionOrientationSource;
+ delete model.members[0].sectionProperties.sectionOrientationSource;
+ delete demand.members[0].sectionOrientationSource;
+ const r=api.audit(model,demand);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("منبع خواص مقطع")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("ویرایش/تاریخ منبع")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("مرجع تأیید جهت نصب")));
+});
