@@ -23,10 +23,15 @@ test("member stability editor writes, autosaves, reloads and restores project JS
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto("http://127.0.0.1:8765/steel2/v3/index.html", { waitUntil: "load" });
 
-    await page.evaluate(() => {
-      document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.dataset.page === "results"));
+    const boot = await page.evaluate(() => {
+      const area = document.querySelector("#memberStabilityInput");
+      const section = area?.closest(".page");
+      document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el === section));
       window.SahroudMemberStabilityUI?.render();
+      return { ui: typeof window.SahroudMemberStabilityUI, page: section?.dataset.page };
     });
+    assert.equal(boot.ui, "object", "graphical editor script did not initialize");
+    assert.equal(boot.page, "results", "stability input is not inside the results page");
     await page.locator("#memberStabilityTemplateBtn").evaluate(el => el.click());
     await page.waitForFunction(() => {
       const raw = document.querySelector("#memberStabilityInput")?.value || "{}";
