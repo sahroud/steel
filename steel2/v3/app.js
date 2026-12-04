@@ -264,13 +264,14 @@ document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()
   const check=window.SahroudSteelSections.validate(built.model,catalog);
   if(!check.valid)throw Error("تحلیل ترکیبات به علت نقص مقاطع متوقف شد: "+check.errors.slice(0,8).join("؛ "));
   const resolver=window.SahroudSteelSections.resolve(built.model,catalog);
-  const fingerprint=properties=>JSON.stringify(Object.keys(properties).sort().map(key=>[key,properties[key]]));
+  const fingerprint=properties=>String(properties?.sectionPropertyFingerprint||"").trim();
   Object.values(generated.cases).forEach(item=>{
    if(!item?.model||!Array.isArray(item.model.members))throw Error("مدل عضو برای ثبت شناسنامه مقطع در حالت بار موجود نیست.");
    item.model.members=item.model.members.map(member=>{
     const properties=resolver(member);
     if(!properties)throw Error("خواص مقطع برای عضو "+member.id+" قابل بازیابی نیست.");
     const id=fingerprint(properties);
+    if(!id)throw Error("شناسه پایدار خواص مقطع برای عضو "+member.id+" تولید نشده است؛ تحلیل ترکیبات متوقف شد.");
     const sectionProperties={...properties,sectionPropertyFingerprint:id};
     return {...member,sectionProperties,sectionPropertyFingerprint:id,sectionOrientationVerified:properties.sectionOrientationVerified===true,sectionRollDeg:properties.sectionRollDeg??0,sectionOrientationSource:properties.sectionOrientationSource||"not-confirmed"};
    });
