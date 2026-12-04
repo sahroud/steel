@@ -11,6 +11,8 @@ on:
       - "steel2/v3/app.js"
       - "steel2/v3/load-combinations.js"
       - "steel2/v3/load-combinations.test.cjs"
+      - "steel2/v3/member-demand-3d.js"
+      - "steel2/v3/member-demand-3d.test.cjs"
       - "steel2/v3/engine-geometry.js"
       - "steel2/v3/geometry-self-test.js"
       - "steel2/v3/foundation-tie-beams.js"
@@ -44,6 +46,8 @@ on:
       - "steel2/v3/app.js"
       - "steel2/v3/load-combinations.js"
       - "steel2/v3/load-combinations.test.cjs"
+      - "steel2/v3/member-demand-3d.js"
+      - "steel2/v3/member-demand-3d.test.cjs"
       - "steel2/v3/engine-geometry.js"
       - "steel2/v3/foundation-tie-beams.js"
       - "steel2/v3/foundation-tie-beams-ui.js"
@@ -82,6 +86,8 @@ jobs:
         run: |
           node --check steel2/v3/app.js
           node --check steel2/v3/load-combinations.js
+          node --check steel2/v3/member-demand-3d.js
+          node --check steel2/v3/member-demand-3d.test.cjs
           node --check steel2/v3/schematic-gallery.js
           node --check steel2/v3/engine-geometry.js
           node --check steel2/v3/geometry-self-test.js
@@ -143,5 +149,7 @@ jobs:
         run: node --test steel2/v3/load-combinations.test.cjs
       - name: Run reaction combination persistence tests
         run: node --test steel2/v3/reaction-combo-store.test.cjs
+      - name: Run 3D member demand recovery tests
+        run: node --test steel2/v3/member-demand-3d.test.cjs
       - name: Run deterministic foundation geometry and ABA flexural checks
         run: node --test steel2/v3/node-foundation-rebar.test.cjs steel2/v3/foundation-flexure.test.cjs steel2/v3/foundation-punching.test.cjs steel2/v3/foundation-one-way-shear.test.cjs steel2/v3/foundation-tie-beams.test.cjs steel2/v3/foundation-tie-beam-section.test.cjs
