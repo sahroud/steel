@@ -6,7 +6,21 @@
 <meta name="theme-color" content="#123b52">
 <title>SAHROUD STEEL | طراحی سوله</title>
 <link rel="stylesheet" href="app.css?v=20261201-2-2">
-<style>@media print{body *{visibility:hidden!important}.foundation-rebar-print,.foundation-rebar-print *{visibility:visible!important}.foundation-rebar-print{position:absolute!important;inset:0!important;width:100%!important;background:#fff!important;padding:12mm!important}.foundation-rebar-print svg{max-width:100%!important;page-break-inside:avoid!important}@page{size:A4 landscape;margin:10mm}}</style></head>
+<style>@media print{body *{visibility:hidden!important}.foundation-rebar-print,.foundation-rebar-print *{visibility:visible!important}.foundation-rebar-print{position:absolute!important;inset:0!important;width:100%!important;background:#fff!important;padding:12mm!important}.foundation-rebar-print svg{max-width:100%!important;page-break-inside:avoid!important}@page{size:A4 landscape;margin:10mm}}</style><style>
+#memberStabilityGraphicalEditor{margin-top:14px;border:1px solid #b8d5c8;border-radius:12px;padding:14px;background:#f7fbf9}
+#memberStabilityGraphicalEditor h3{margin:0 0 8px;color:#155b43}
+#memberStabilityGraphicalEditor h4{margin:0 0 8px}
+.stability-editor-toolbar,.stability-array-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}
+.stability-editor-toolbar select{min-width:220px}
+.stability-editor-section{border:1px solid #d5e4dc;border-radius:9px;padding:12px;margin:12px 0;background:#fff}
+.stability-field{display:flex;flex:1 1 210px;min-width:180px;flex-direction:column;gap:5px;font-size:.92rem}
+.stability-field input,.stability-field select,.stability-field textarea{width:100%;min-height:38px;border:1px solid #b8c9c0;border-radius:7px;padding:7px;background:#fff;font:inherit}
+.stability-field textarea{min-height:58px}
+.stability-array-row{padding:10px;border:1px dashed #c3d6cc;border-radius:8px}
+#memberStabilityGraphicalEditor button{align-self:end}
+@media(max-width:650px){.stability-editor-toolbar select,.stability-field{min-width:100%;width:100%}}
+</style>
+</head>
 <body>
 <header class="topbar"><div class="brand"><span class="mark">S</span><div><b>SAHROUD STEEL</b><small>سامانه طراحی و مستندسازی سوله فولادی</small></div></div><span class="version">بازطراحی یکپارچه</span></header>
 <main class="shell">
@@ -297,7 +311,7 @@
 <script src="load-generator-self-test.js?v=20261201-2" defer></script>
 <script src="engine-adapter.js?v=20261201-2" defer></script>
 <script src="section-profile-generator.js?v=20261201-2" defer></script>
-<script src="section-geometry.js?v=20261201-2"></script><script src="app.js?v=20261204-3" defer></script><script src="climate-profile.js?v=20261201-2" defer></script><script src="crane-input-review.js?v=20261204-1" defer></script>
+<script src="section-geometry.js?v=20261201-2"></script><script src="app.js?v=20261204-3" defer></script><script src="member-stability-ui.js?v=20261204-1" defer></script><script src="climate-profile.js?v=20261201-2" defer></script><script src="crane-input-review.js?v=20261204-1" defer></script>
 <script src="crane-wheel-actions.js?v=20261204-1" defer></script><script src="project-audit.js?v=20261201-2" defer></script><script src="foundation-bbs.js?v=20261201-2" defer></script><script src="foundation-tie-beams.js?v=20261201-2" defer></script><script src="foundation-tie-beam-section.js?v=20261201-3" defer></script><script src="foundation-grade-beam-bars.js?v=20261201-1" defer></script><script src="foundation-grade-beam-stirrups.js?v=20261203-1" defer></script><script src="foundation-tie-beam-shear.js?v=20261201-2" defer></script><script src="foundation-tie-beam-section-ui.js?v=20261201-3" defer></script><script src="foundation-tie-beam-shear-ui.js?v=20261201-2" defer></script><script src="schematic-gallery.js?v=20261203-1" defer></script><script src="foundation-tie-beams-ui.js?v=20261201-2" defer></script><script src="foundation-bbs-ui.js?v=20261203-1" defer></script><script src="foundation-anchorage-review.js?v=20261202-1" defer></script><script src="foundation-rebar.js?v=20261202-1" defer></script><script src="foundation-flexure.js?v=20261201-7" defer></script><script src="foundation-punching.js?v=20261201-4" defer></script><script src="foundation-one-way-shear.js?v=20261201-4" defer></script><script src="foundation-rebar-self-test.js?v=20261201-2" defer></script><script src="reaction-combo-store.js?v=20261204-1" defer></script><script src="foundation-screen.js?v=20261204-1" defer></script><script src="foundation-settlement-review.js?v=20261202-1" defer></script>
 
 <script>
