@@ -291,6 +291,39 @@
             <h3>کنترل مقدماتی فشار باربری پی و خاک</h3>
             <span class="status">نیازمند اطلاعات ژئوتکنیک و SLS</span>
         </div>
+        <hr>
+        <h4>زنجیره انتقال واکنش تحلیل به پی — مرحله‌ای و قابل ردیابی</h4>
+        <div class="notice">این بخش بسته‌های مستقل SLS و ULS را اعتبارسنجی می‌کند، واکنش هر پایه را با محورهای محلی و علامت صریح به کنش وارد بر پی تبدیل می‌کند و سپس داده را به کنترل خاک یا ورودی طراحی بتن‌آرمه می‌فرستد. نام‌گذاری SLS/ULS به‌تنهایی تأیید آیین‌نامه‌ای نیست؛ مرجع ترکیب و تعادل حل‌گر باید مستند باشد.</div>
+        <div class="field"><label for="selectedFoundationNodeId">شناسه پایه مورد بررسی (مطابق مدل تحلیل)</label><input id="selectedFoundationNodeId" type="text" placeholder="شناسه واقعی گره پایه"></div>
+        <div class="field"><label for="foundationReactionSense">ماهیت بردار واکنش ورودی</label><select id="foundationReactionSense"><option value="">انتخاب صریح جهت</option><option value="on-structure">واکنش تکیه‌گاهی وارد بر سازه</option><option value="on-foundation">نیروی وارد بر پی (از قبل تبدیل‌شده)</option></select></div>
+        <div class="field"><label for="foundationLocalGeometryInput">مرکز هندسی و محورهای محلی تمام پی‌ها (JSON)</label><textarea id="foundationLocalGeometryInput" rows="8" spellcheck="false" placeholder='{"foundations":[{"nodeId":"B1","footingCentroidGlobalM":{"x":0,"y":0,"z":0},"localAxes":{"x":{"x":1,"y":0,"z":0},"y":{"x":0,"y":1,"z":0},"z":{"x":0,"y":0,"z":1}},"verticalLocalAxis":"y","compressionSign":-1}]}'></textarea></div>
+        <h4>۱ ـ اعتبارسنجی واکنش‌های SLS</h4>
+        <div class="field"><label for="foundationSlsBatchInput">بسته واکنش تمام پایه‌ها در ترکیبات SLS (JSON)</label><textarea id="foundationSlsBatchInput" rows="8" spellcheck="false" placeholder='{"cases":[{"loadCase":"SLS-1","loadCaseLabel":"ترکیب بهره‌برداری ۱","classification":"SLS","solverEquilibriumOK":true,"sourceReference":"مرجع واقعی تحلیل و صفحه","supports":[{"nodeId":"B1","coordinatesM":{"x":0,"y":0,"z":0},"fixedDofs":[0,1,2],"FxkN":0,"FykN":100,"FzkN":0,"MxkNm":0,"MykNm":0,"MzkNm":0}]}]}'></textarea></div>
+        <button id="btnValidateFoundationSlsBatch" class="btn secondary" type="button">اعتبارسنجی بسته SLS</button>
+        <pre id="foundationSlsBatchResult" class="notice" aria-live="polite">بسته SLS هنوز بررسی نشده است.</pre>
+        <button id="btnMapFoundationActions" class="btn primary" type="button">تبدیل واکنش SLS به کنش محلی پی و انتقال به کنترل خاک</button>
+        <pre id="foundationActionMappingResult" class="notice" aria-live="polite">پس از ورود هندسه محلی و بسته معتبر SLS، تبدیل را اجرا کنید.</pre>
+        <h4>۲ ـ جست‌وجوی ابعاد مقدماتی بر پایه فشار تماس</h4>
+        <div class="form-grid">
+          <div class="field"><label for="sizingShape">شکل پلان پی</label><select id="sizingShape"><option value="rectangular">مستطیل</option><option value="square">مربع</option></select></div>
+          <div class="field"><label for="sizingMinB">حداقل عرض B (m)</label><input id="sizingMinB" type="number" step="0.05" placeholder="حد جست‌وجو"></div>
+          <div class="field"><label for="sizingMaxB">حداکثر عرض B (m)</label><input id="sizingMaxB" type="number" step="0.05" placeholder="حد جست‌وجو"></div>
+          <div class="field"><label for="sizingStepB">گام عرض B (m)</label><input id="sizingStepB" type="number" step="0.01" placeholder="گام جست‌وجو"></div>
+          <div class="field"><label for="sizingMinL">حداقل طول L (m)</label><input id="sizingMinL" type="number" step="0.05" placeholder="حد جست‌وجو"></div>
+          <div class="field"><label for="sizingMaxL">حداکثر طول L (m)</label><input id="sizingMaxL" type="number" step="0.05" placeholder="حد جست‌وجو"></div>
+          <div class="field"><label for="sizingStepL">گام طول L (m)</label><input id="sizingStepL" type="number" step="0.01" placeholder="گام جست‌وجو"></div>
+        </div>
+        <button id="btnSearchFootingDimensions" class="btn primary" type="button">جست‌وجوی ابعاد پی</button>
+        <pre id="foundationSizingResult" class="notice" aria-live="polite">برای جست‌وجو، بسته SLS، داده خاک و محدوده ابعاد را تکمیل کنید.</pre>
+        <h4>۳ ـ اعتبارسنجی ورودی طراحی بتن‌آرمه پی بر پایه ULS</h4>
+        <div class="field"><label for="foundationUlsBatchInput">بسته واکنش تمام پایه‌ها در ترکیبات ULS (JSON)</label><textarea id="foundationUlsBatchInput" rows="8" spellcheck="false" placeholder='{"cases":[{"loadCase":"ULS-1","loadCaseLabel":"ترکیب نهایی ۱","classification":"ULS","solverEquilibriumOK":true,"sourceReference":"مرجع واقعی تحلیل و صفحه","supports":[{"nodeId":"B1","coordinatesM":{"x":0,"y":0,"z":0},"fixedDofs":[0,1,2],"FxkN":0,"FykN":100,"FzkN":0,"MxkNm":0,"MykNm":0,"MzkNm":0}]}]}'></textarea></div>
+        <button id="btnMapFoundationUlsActions" class="btn primary" type="button">اعتبارسنجی و تبدیل کنش‌های ULS به مرکز پی</button>
+        <pre id="foundationUlsActionResult" class="notice" aria-live="polite">بسته ULS هنوز تبدیل نشده است.</pre>
+        <div class="field"><label for="foundationUlsMappedJson">خروجی کامل کنش‌های محلی ULS (JSON)</label><textarea id="foundationUlsMappedJson" rows="6" readonly placeholder="پس از تبدیل موفق نمایش داده می‌شود."></textarea></div>
+        <div class="field"><label for="footingDesignInputJson">مشخصات هندسه، مصالح و کنش‌های ULS پی (JSON)</label><textarea id="footingDesignInputJson" rows="10" spellcheck="false" placeholder='{"schema":"SAHROUD-FOOTING-DESIGN-INPUT-1.0","foundationId":"شناسه پی","nodeId":"شناسه پایه","footing":{"Bm":1.5,"Lm":1.5,"thicknessM":0.8},"column":{"widthX_m":null,"widthZ_m":null,"offsetX_m":0,"offsetZ_m":0},"pedestal":{"enabled":false},"materials":{"concreteFcMPa":null,"rebarFyMPa":null,"concreteSourceReference":"مرجع واقعی بتن","rebarSourceReference":"مرجع واقعی میلگرد"},"cover":{"bottomM":null,"sideM":null},"geometrySourceReference":"مرجع نقشه واقعی","ulsLocalActions":{}}'></textarea></div>
+        <button id="btnUseMappedUlsActions" class="btn secondary" type="button">انتقال بسته ULS به فرم طراحی پی</button>
+        <button id="btnValidateFootingDesignInput" class="btn primary" type="button">اعتبارسنجی ورودی طراحی پی</button>
+        <pre id="footingDesignInputResult" class="notice" aria-live="polite">این مرحله فقط ساختار ورودی را کنترل می‌کند؛ هنوز محاسبه مقاومت بتن‌آرمه انجام نمی‌دهد.</pre>
         <div class="notice">
             این بخش فعلاً واکنش‌ها را خودکار از تحلیل سازه دریافت نمی‌کند. فقط واکنش‌های بهره‌برداری SLS دارای مرجع معتبر را وارد کنید؛ نتایج ULS، بارهای فرضی و ظرفیت خاک بدون گزارش ژئوتکنیک پذیرفته نیستند. این کنترل جایگزین کنترل نشست، لغزش، واژگونی، پانچ و طراحی آرماتور نیست.
         </div>
@@ -609,6 +642,18 @@
 <script defer src="js/purlin-cantilever-connection.js?v=20261110l"></script>
 <!-- ui-organization disabled temporarily: restore native panels while diagnosing mobile blank page -->
 <script defer src="js/foundation-soil-check.js?v=20261125-baseplate-ui1"></script>
+<script defer src="js/foundation-reaction-export.js?v=20261201-reaction-export1"></script>
+<script defer src="js/foundation-live-reaction-adapter.js?v=20261202-guarded-live1"></script>
+<script defer src="js/foundation-reaction-batch.js?v=20261201-sls-batch1"></script>
+<script defer src="js/foundation-action-mapping.js?v=20261201-sls-map1"></script>
+<script defer src="js/foundation-action-mapping-ui.js?v=20261201-sls-map-ui1"></script>
+<script defer src="js/foundation-sizing.js?v=20261201-sizing1"></script>
+<script defer src="js/foundation-sizing-ui.js?v=20261201-sizing-ui1"></script>
+<script defer src="js/foundation-uls-reaction-batch.js?v=20261201-uls-batch1"></script>
+<script defer src="js/foundation-uls-action-mapping.js?v=20261201-uls-map1"></script>
+<script defer src="js/foundation-uls-action-mapping-ui.js?v=20261201-uls-map-ui1"></script>
+<script defer src="js/foundation-design-input.js?v=20261201-design-input1"></script>
+<script defer src="js/foundation-design-input-ui.js?v=20261201-design-input-ui1"></script>
 <script defer src="js/base-plate-check.js?v=20261125-geometry1"></script>
 <script defer src="js/base-plate-ui.js?v=20261125-geometry1"></script>
 <script defer src="js/auto-workflow.js?v=20261126-mobile-noblock2"></script>

@@ -31,6 +31,20 @@
   const alpha0=roofSurface==="slippery"?(snowThermal===1?5:(snowThermal<=1.1?10:15)):(snowThermal===1?30:45);
   const snowSlope=alpha<=alpha0?1:(alpha>=70?0:1-(alpha-alpha0)/(70-alpha0));
   const snowRoof=snowGround*snowImportance*snowExposure*snowThermal*snowSlope;
+  const leftFactorRaw=inputs?.snowUnbalancedLeftFactor;
+  const rightFactorRaw=inputs?.snowUnbalancedRightFactor;
+  const snowUnbalancedReference=String(inputs?.snowUnbalancedReference||"").trim();
+  const snowUnbalancedEdition=String(inputs?.snowUnbalancedEdition||"").trim();
+  const hasUnbalanced=[leftFactorRaw,rightFactorRaw].some(v=>v!==undefined&&String(v).trim()!=="");
+  let unbalancedFactors=null;
+  if(hasUnbalanced){
+   if(model.geometry?.roofType==="mono")throw Error("الگوی نامتوازن دوشیب برای سقف تک‌شیب فعال نیست.");
+   if([leftFactorRaw,rightFactorRaw].some(v=>v===undefined||String(v).trim()===""))throw Error("ضرایب هر دو شیب چپ و راست باید هم‌زمان وارد شوند.");
+   const left=Number(leftFactorRaw),right=Number(rightFactorRaw);
+   if(!Number.isFinite(left)||left<0||!Number.isFinite(right)||right<0||left+right<=0)throw Error("ضرایب برف نامتوازن باید نامنفی و دست‌کم یکی مثبت باشند.");
+   if(!snowUnbalancedReference||!snowUnbalancedEdition)throw Error("مرجع و ویرایش مبنای ضرایب برف نامتوازن الزامی است.");
+   unbalancedFactors={left,right,reference:snowUnbalancedReference,edition:snowUnbalancedEdition};
+  }
   if(!Number.isFinite(dead)||dead<0)throw Error("بار مرده سقف باید عددی و نامنفی باشد.");
   if(!Number.isFinite(live)||live<0)throw Error("بار زنده سقف باید عددی و نامنفی باشد.");
   const nodes=new Map(model.nodes.map(n=>[n.id,n]));
@@ -78,6 +92,44 @@
    },0);
    cases[name]={model:{...model,members},pressure_kN_m2:pressure,totalVertical_kN:totalN/1000};
   });
+  if(unbalancedFactors){
+   const mid=Number(model.geometry?.span)/2;
+   if(!(mid>0&&Number.isFinite(mid)))throw Error("دهانه هندسی برای توزیع برف نامتوازن معتبر نیست.");
+   const bounds=ordered.map((r,i)=>({
+    left:i===0?r.x:(ordered[i-1].x+r.x)/2,
+    right:i===ordered.length-1?r.x:(r.x+ordered[i+1].x)/2
+   }));
+   function equivalentFactor(i,left,right){
+    const b=bounds[i],width=b.right-b.left;
+    if(!(width>0))throw Error("عرض بارگیر برف نامتوازن برای ردیف "+ordered[i].key+" معتبر نیست.");
+    const leftWidth=Math.max(0,Math.min(b.right,mid)-b.left);
+    const rightWidth=Math.max(0,b.right-Math.max(b.left,mid));
+    return (leftWidth*left+rightWidth*right)/width;
+   }
+   [["SNOW_UNBALANCED_LEFT",unbalancedFactors.left,unbalancedFactors.right],
+    ["SNOW_UNBALANCED_RIGHT",unbalancedFactors.right,unbalancedFactors.left]].forEach(([name,left,right])=>{
+    const members=model.members.map(m=>{
+     if(m.sectionKey!=="roofPurlin")return {...m,analysisLoad:undefined};
+     const key=String(m.row??m.id),index=ordered.findIndex(r=>r.key===key);
+     if(index<0)throw Error("ردیف پرلین "+key+" برای برف نامتوازن پیدا نشد.");
+     const width=tributary.get(key),factor=equivalentFactor(index,left,right);
+     const qNpm=snowRoof*factor*width*1000;
+     const a=nodes.get(m.start),b=nodes.get(m.end);
+     const tr=engine.makeTransform([a.x,a.y,a.z],[b.x,b.y,b.z],[0,0,1]);
+     const global=[0,-qNpm,0];
+     const local=tr.axes?["x","y","z"].map(k=>dot(tr.axes[k],global)):null;
+     if(!local||local.some(v=>!Number.isFinite(v)))throw Error("تبدیل بار برف نامتوازن به محور محلی عضو "+m.id+" ناموفق بود.");
+     return {...m,analysisLoad:{uniformLocal:local},snowUnbalancedFactor:factor};
+    });
+    const totalN=members.reduce((sum,m)=>{
+     if(m.sectionKey!=="roofPurlin"||!m.analysisLoad)return sum;
+     const a=nodes.get(m.start),b=nodes.get(m.end),L=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+     return sum+Math.hypot(...m.analysisLoad.uniformLocal)*L;
+    },0);
+    cases[name]={model:{...model,members},totalVertical_kN:totalN/1000,reference:unbalancedFactors.reference,edition:unbalancedFactors.edition,
+     factors:{left,right},basis:"user-entered factors relative to balanced roof snow pressure; no code coefficient inferred"};
+   });
+  }
   const frameZ=(model.geometry?.frames||[]).map(Number);
   if(frameZ.length<2)throw Error("برای توزیع باد روی قاب‌ها، مختصات حداقل دو قاب لازم است.");
   const frameWidth=new Map();
@@ -172,7 +224,8 @@
   makeWindCase("WIND_FROM_RIGHT",false);
   makeEndWallWindCase("WIND_FROM_FRONT",true);
   makeEndWallWindCase("WIND_FROM_REAR",false);
-  return {cases,rows:ordered.map((r,i)=>({row:r.key,tributaryWidth_m:tributary.get(r.key)})),snow:{ground_kN_m2:snowGround,importanceFactor:snowImportance,exposureFactor:snowExposure,thermalFactor:snowThermal,slopeAngle_deg:alpha,slopeFactor:snowSlope,balancedRoof_kN_m2:snowRoof,region:snowRegion},scope:"بار مرده، زنده و برف متوازن روی پرلین‌ها؛ باد عرضی روی ستون‌ها و رفترهای قاب‌های اصلی و باد طولی روی قیدها و تیر لبه دیوارهای انتهایی با فشار خالص ورودی کاربر. فشارها باید قبلاً طبق مبحث ششم تعیین شوند. باد طولی سقف، اثرات دینامیکی، پیچش کلی، اجزای فرعی و ترکیبات بار هنوز پوشش داده نشده‌اند."};
+  return {cases,rows:ordered.map((r,i)=>({row:r.key,tributaryWidth_m:tributary.get(r.key)})),snow:{ground_kN_m2:snowGround,importanceFactor:snowImportance,exposureFactor:snowExposure,thermalFactor:snowThermal,slopeAngle_deg:alpha,slopeFactor:snowSlope,balancedRoof_kN_m2:snowRoof,region:snowRegion},scope:"بار مرده، زنده و برف متوازن روی پرلین‌ها؛ در صورت ورود ضرایب و مرجع صریح کاربر، دو الگوی برف نامتوازن قابل تولید است؛ ضرایب آن از آیین‌نامه استخراج یا تأیید خودکار نمی‌شوند. باد عرضی روی ستون‌ها و رفترهای قاب‌های اصلی و باد طولی روی قیدها و تیر لبه دیوارهای انتهایی با فشار خالص ورودی کاربر. فشارها باید قبلاً طبق مبحث ششم تعیین شوند. باد طولی سقف، اثرات دینامیکی، پیچش کلی، اجزای فرعی و ترکیبات بار هنوز پوشش داده نشده‌اند."};
  }
  root.SahroudSteelLoads={generate};
-})(window);
+ if(typeof module!=="undefined"&&module.exports)module.exports={generate};
+})(typeof window!=="undefined"?window:globalThis);

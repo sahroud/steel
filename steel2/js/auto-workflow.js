@@ -337,7 +337,7 @@
               ? memberDemand.members.length+" عضو از "+memberDemand.acceptedCases+" ترکیب متعادل دارای پوش نیرو شدند؛ نیروها در دستگاه محلی عضو و با واحد N و N.m ثبت شدند. این مرحله فقط استخراج تقاضاست و هنوز کنترل ظرفیت آیین‌نامه‌ای مقطع نیست."
               : "از نتایج سه‌بعدیِ موفق و متعادل، پوش نیروی قابل استفاده استخراج نشد؛ کنترل ظرفیت و انتخاب خودکار مقطع مسدود می‌ماند.");
           const __sahroudReactionLedgerCount=threeDResults.filter(item=>item.success&&item.equilibriumOK&&Array.isArray(item.result?.supportReactionLedger)).length;
-          const __sahroudSlsLedgerCount=threeDResults.filter(item=>item.success&&item.equilibriumOK&&Array.isArray(item.result?.supportReactionLedger)&&item.result?.serviceabilityCheck==="foundation-bearing"&&typeof item.result?.combinationDefinition==="string"&&item.result.combinationDefinition.trim().length>0).length;
+          const __sahroudSlsLedgerCount=threeDResults.filter(item=>item.success&&item.equilibriumOK&&item.result?.supportReactionLedgerAudit?.complete===true&&Array.isArray(item.result?.supportReactionLedger)&&item.result.combinationClassification==="SLS"&&item.result.combinationStatus==="verified").length;
           addLine(rows,"آمادگی واکنش‌ها برای کنترل پی",false,
             "دفتر واکنش معتبر از نظر حل و تعادل برای "+__sahroudReactionLedgerCount+" ترکیب سه‌بعدی تولید شد؛ از این تعداد "+__sahroudSlsLedgerCount+" ترکیب با برچسب SLS/بهره‌برداری شناسایی شد. انتقال خودکار به پی هنوز مسدود است تا ترکیب بهره‌برداری، علامت محورها و مرجع ژئوتکنیک تأیید شوند؛ ULS جایگزین SLS نیست.");
         } else {

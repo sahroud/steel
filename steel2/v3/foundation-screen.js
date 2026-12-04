@@ -8,6 +8,12 @@
  */
 (function () {
  "use strict";
+ function assertVerifiedSlsTransfer(meta){
+  if(!meta||meta.classification!=="SLS"||meta.status!=="verified"||typeof meta.sourceReference!=="string"||!meta.sourceReference.trim())
+   throw new Error("ترکیب دستی/تأییدنشده به کنترل فشار خاک SLS منتقل نمی‌شود؛ از بسته واکنش SLS با وضعیت verified و مرجع مستند استفاده کنید.");
+  return true;
+ }
+ window.SahroudFoundationScreenGuards={assertVerifiedSlsTransfer};
  const form=document.getElementById("projectForm");
  const button=document.getElementById("foundationScreenBtn");
  const output=document.getElementById("foundationScreenResult");
@@ -45,6 +51,9 @@
  document.getElementById("foundationReactionImport")?.addEventListener("click",()=>{
   const r=window.SahroudSteelV3AnalysisResults?.[caseSelect?.value]?.supportReactionsAll?.find(x=>String(x.nodeId)===nodeSelect?.value);
   if(!r){reactionOutput.textContent="ابتدا تحلیل بار را اجرا و گره تکیه‌گاهی را انتخاب کنید.";return;}
+  /* A single load case is not a verified SLS combination; show it, but never transfer it into service-bearing inputs. */
+  try{assertVerifiedSlsTransfer({classification:"single-load-case",status:"unverified"});}
+  catch(guardError){reactionOutput.textContent="واکنش گره انتخابی قابل مشاهده است، اما انتقال آن به کنترل فشار خاک خدمت مجاز نیست: "+guardError.message;return;}
   const vertical=Number(r.values[1])/1000;
   if(!Number.isFinite(vertical)||vertical<=1e-9){
    reactionOutput.textContent="واکنش قائم این گره فشاریِ مثبت نیست (احتمال کشش/بلندشدگی یا مقدار صفر). برای جلوگیری از تبدیل بلندشدگی به فشار، انتقال انجام نشد.";
@@ -99,21 +108,33 @@
  const comboEnvelope=document.getElementById("reactionComboEnvelope");
  const comboList=document.getElementById("reactionComboList");
  const envelopeOut=document.getElementById("reactionComboEnvelopeResult");
- const storedCombos=[];
+ const comboStorageKey="sahroudSteel.v3.reactionCombos";
+ const comboStoreApi=window.SahroudSteelReactionComboStore;
+ const currentProjectSignature=()=>comboStoreApi?comboStoreApi.signature(form.elements):"";
+ const storedCombos=comboStoreApi?comboStoreApi.load(window.localStorage,comboStorageKey,currentProjectSignature()):[];
+ const persistStoredCombos=()=>comboStoreApi?comboStoreApi.save(window.localStorage,comboStorageKey,currentProjectSignature(),storedCombos):false;
+ if(storedCombos.length&&comboList){
+  comboList.textContent=storedCombos.map((x,i)=>(i+1)+") "+x.name+" | گره "+x.nodeId+" | "+x.detail.join("، ")+" | بازیابی‌شده از ذخیره محلی").join("\n");
+  if(envelopeOut)envelopeOut.textContent="ترکیبات قبلی همین پروژه بازیابی شدند؛ برای پوش، حداقل دو ترکیب هم‌گره لازم است.";
+ }
  comboStore?.addEventListener("click",()=>{
   try{
    const r=getCombo();
+   const signature=currentProjectSignature();
+   if(storedCombos.length&&storedCombos.some(x=>x.projectSignature!==signature))storedCombos.length=0;
    if(storedCombos.some(x=>x.nodeId===r.nodeId&&x.name===r.name))throw Error("ترکیبی با همین نام برای این گره قبلاً ثبت شده است.");
-   storedCombos.push({...r,total:[...r.total],createdAt:new Date().toISOString()});
+   storedCombos.push({...r,total:[...r.total],projectSignature:signature,createdAt:new Date().toISOString()});
    window.SahroudSteelV3ReactionCombos=storedCombos;
+   const persisted=persistStoredCombos();
    comboList.textContent=storedCombos.map((x,i)=>(i+1)+") "+x.name+" | گره "+x.nodeId+" | "+x.detail.join("، ")).join("\n");
-   envelopeOut.textContent="ترکیب ثبت شد. برای پوش، حداقل دو ترکیب برای یک گره ثبت کنید.";
+   envelopeOut.textContent="ترکیب ثبت شد"+(persisted?" و در حافظه محلی همین پروژه ذخیره شد.":"؛ ذخیره پایدار مرورگر در دسترس نبود.")+" برای پوش، حداقل دو ترکیب برای یک گره ثبت کنید.";
   }catch(e){envelopeOut.textContent="ثبت ترکیب ناموفق: "+e.message;}
  });
  comboEnvelope?.addEventListener("click",()=>{
   try{
    const node=nodeSelect?.value;
-   const items=storedCombos.filter(x=>x.nodeId===node);
+   const signature=currentProjectSignature();
+   const items=storedCombos.filter(x=>x.nodeId===node&&x.projectSignature===signature);
    if(items.length<2)throw Error("برای محاسبه پوش، حداقل دو ترکیب ثبت‌شده برای گره انتخاب‌شده لازم است.");
    const labels=["Fx (kN)","Fy (kN)","Fz (kN)","Mx (kN.m)","My (kN.m)","Mz (kN.m)"];
    const lines=["پوش جبری ترکیبات ثبت‌شده — گره "+node];
@@ -142,6 +163,8 @@
  document.getElementById("reactionComboTransferN")?.addEventListener("click",()=>{
   try{
    const r=getCombo();
+   /* The manual seven-case calculator is deliberately unverified; never route it into SLS bearing inputs. */
+   assertVerifiedSlsTransfer({classification:"user-defined-unverified",status:"not-verified"});
    window.SahroudSteelV3CombinedReaction=r;
    const n=r.total[1]/1000;
    if(!(n>1e-9))throw Error("Fy ترکیبی فشاریِ مثبت نیست؛ انتقال برای جلوگیری از تبدیل کشش/بلندشدگی به فشار متوقف شد.");
@@ -323,10 +346,34 @@
    ].join("\n");
   }catch(e){if(flexOut)flexOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
+ const anchorageInput=document.getElementById("foundationAnchorageInput");
+ const anchorageList=document.getElementById("anchorageEditorList");
+ const anchorageRead=id=>{const el=document.getElementById(id);return el?el.value.trim():"";};
+ const anchorageNum=id=>{const raw=anchorageRead(id);return raw===""?null:Number(raw);};
+ const anchorageItems=()=>{if(!anchorageInput||!anchorageInput.value.trim())return [];const v=JSON.parse(anchorageInput.value);if(!Array.isArray(v))throw Error("پرونده مهاری باید آرایه JSON باشد.");return v;};
+ const anchorageRender=()=>{try{const items=anchorageItems();if(anchorageList)anchorageList.textContent=items.length?items.map((x,i)=>(i+1)+". "+(x.barMark||"بدون شناسه")+" | "+(x.type==="starter_bar"?"میلگرد انتظار":"میلگرد/آرماتور")).join("\\n"):"هنوز میلگردی به پرونده افزوده نشده است.";}catch(e){if(anchorageList)anchorageList.textContent="JSON نامعتبر: "+e.message;}};
+ document.getElementById("anchorageAddBar")?.addEventListener("click",()=>{
+  try{
+   const mark=anchorageRead("anchorageBarMark"),source=anchorageRead("anchorageSourceReference"),edition=anchorageRead("anchorageCodeEdition");
+   if(!mark||!source||!edition)throw Error("شناسه میلگرد، مرجع واقعی و ویرایش آیین‌نامه الزامی است.");
+   const flags={developmentRequired:"anchorageDevelopmentRequired",lapSpliceRequired:"anchorageLapRequired",bendRequired:"anchorageBendRequired",hookRequired:"anchorageHookRequired"};
+   const a={sourceReference:source,codeEdition:edition};for(const [key,id] of Object.entries(flags))a[key]=!!document.getElementById(id)?.checked;
+   const pairs=[["developmentLengthMm","requiredDevelopmentLengthMm","anchorageProvidedDevelopment","anchorageRequiredDevelopment","developmentRequired"],["lapSpliceLengthMm","requiredLapSpliceLengthMm","anchorageProvidedLap","anchorageRequiredLap","lapSpliceRequired"],["providedBendMandrelDiameterMm","requiredBendMandrelDiameterMm","anchorageProvidedMandrel","anchorageRequiredMandrel","bendRequired"],["providedHookAngleDeg","requiredHookAngleDeg","anchorageProvidedHook","anchorageRequiredHook","hookRequired"]];
+   for(const [provided,required,pid,rid,flag] of pairs){if(a[flag]){a[provided]=anchorageNum(pid);a[required]=anchorageNum(rid);if(a[provided]===null||a[required]===null||!Number.isFinite(a[provided])||!Number.isFinite(a[required])||a[provided]<=0||a[required]<=0)throw Error("برای کنترل‌های فعال، مقدار موردنیاز و تأمین‌شده باید هر دو مثبت و معتبر باشند.");}}
+   const items=anchorageItems();if(items.some(x=>String(x.barMark||x.name||"")===mark))throw Error("این شناسه قبلاً ثبت شده است.");
+   items.push({type:document.getElementById("anchorageBarType")?.value||"starter_bar",barMark:mark,anchorageReview:a});anchorageInput.value=JSON.stringify(items,null,2);anchorageRender();
+   if(anchorageList)anchorageList.textContent+="\\nمیلگرد افزوده شد؛ برای بررسی، دکمه اجرای ممیزی را بزنید.";
+  }catch(e){if(anchorageList)anchorageList.textContent="افزودن انجام نشد: "+e.message;}
+ });
+ document.getElementById("anchorageReviewNow")?.addEventListener("click",()=>{
+  try{const items=anchorageItems();if(!window.SahroudFoundationAnchorageReview)throw Error("ماژول ممیزی مهاری بارگذاری نشده است.");const r=window.SahroudFoundationAnchorageReview.review(items,null);if(anchorageList)anchorageList.textContent=[r.status,...r.reasons,...r.rows.map(x=>x.mark+": "+x.status+" — "+x.checks.join(" ")),"این فقط مقایسه ورودی است؛ بسته ULS معتبر موجود نیست و ready=false باقی می‌ماند."].join("\\n");}
+  catch(e){if(anchorageList)anchorageList.textContent="ممیزی انجام نشد: "+e.message;}
+ });
+ anchorageInput?.addEventListener("input",anchorageRender);anchorageRender();
  const rebarBtn=document.getElementById("foundationRebarCheckBtn");
  const rebarOut=document.getElementById("foundationRebarCheckResult");
  const printRebarBtn=document.getElementById("printFoundationRebarDrawing");
- printRebarBtn?.addEventListener("click",()=>{const drawing=document.getElementById("foundationRebarDrawing");if(drawing?.dataset.ready==="true")window.print();});
+ printRebarBtn?.addEventListener("click",()=>{const drawing=document.getElementById("foundationRebarDrawing");if(drawing?.dataset.ready==="true"&&drawing?.dataset.printReady==="true")window.print();else if(rebarOut)rebarOut.textContent+="\\nچاپ نقشه متوقف شد: ابتدا همه موارد بازدارنده چاپ را برطرف و کنترل آرماتور را دوباره اجرا کنید.";});
  rebarBtn?.addEventListener("click",()=>{
   try{
    const read=id=>{const e=document.getElementById(id);return e&&String(e.value).trim()!==""?Number(e.value):NaN;};
@@ -335,6 +382,12 @@
    if(obstacleText.trim()){
     try{planObstacles=JSON.parse(obstacleText);}catch(e){throw new Error("JSON موانع صفحه‌ای معتبر نیست: "+e.message);}
     if(!Array.isArray(planObstacles))throw new Error("موانع صفحه‌ای باید به‌صورت آرایه JSON وارد شوند.");
+   }
+   const anchorageText=(document.getElementById("foundationAnchorageInput")||{}).value||"";
+   let anchorageItems=[];
+   if(anchorageText.trim()){
+    try{anchorageItems=JSON.parse(anchorageText);}catch(e){throw new Error("JSON اطلاعات مهاری معتبر نیست: "+e.message);}
+    if(!Array.isArray(anchorageItems))throw new Error("اطلاعات مهاری باید به‌صورت آرایه JSON مستقل وارد شوند.");
    }
    const result=window.SahroudSteelFoundationRebar.calculate({
     B:value("footingWidth"),L:value("footingLength"),cover:read("footingRebarCover"),coverB:read("footingSideCoverB"),coverL:read("footingSideCoverL"),
@@ -483,6 +536,16 @@
    lines.push("پوشش‌های هندسی ورودی: زیر پی "+fmt(read("footingRebarCover"))+" mm | وجوه عمود بر B "+fmt(read("footingSideCoverB"))+" mm | وجوه عمود بر L "+fmt(read("footingSideCoverL"))+" mm | روی پی "+fmt(read("footingTopCover"))+" mm.");
    lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. در پی مستطیلی، آرایش سه‌نوار به راستای میلگردهای کوتاه‌تر منتقل می‌شود. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
+   const anchorageAudit=window.SahroudFoundationAnchorageReview.review(anchorageItems,null);
+   lines.push("ممیزی مهاری/وصله میلگرد انتظار: "+anchorageAudit.status+"؛ این نسخه فقط مقادیر دارای مرجع را مقایسه می‌کند و طول مهاری/وصله یا ظرفیت اتصال را محاسبه نمی‌کند.");
+   anchorageAudit.reasons.forEach(reason=>lines.push("هشدار مهاری: "+reason));
+   anchorageAudit.rows.forEach(row=>lines.push("میلگرد "+row.mark+" | وضعیت "+row.status+" | "+row.checks.join(" ؛ ")));
+   const anchorageStatus=document.getElementById("foundationAnchorageStatus");
+   if(anchorageStatus)anchorageStatus.textContent=anchorageAudit.status+" — "+(anchorageAudit.reasons.length?anchorageAudit.reasons.join(" | "):anchorageAudit.note);
+   lines.push(anchorageAudit.note);
+   const printReadiness=window.SahroudSteelFoundationRebar.assessPrintReadiness(result);
+   lines.push(printReadiness.ready?"وضعیت چاپ نقشه مقدماتی: کنترل‌های هندسی قائم، کفایت سطح فولاد ورودی و تداخل‌های ثبت‌شده مانع چاپ ندارند؛ این وضعیت تأیید آیین‌نامه‌ای یا نقشه اجرایی نیست.":"چاپ نقشه متوقف است؛ موارد زیر باید اصلاح شوند: "+printReadiness.reasons.join(" | "));
+   if(pc.status==="not_checked")lines.push("هشدار چاپ: موانع صفحه‌ای/انکربولت‌ها ثبت نشده‌اند؛ نبود تداخل تأیید نشده است.");
    rebarOut.textContent=lines.join("\\n");
    const drawing=document.getElementById("foundationRebarDrawing");
    if(drawing){
@@ -562,7 +625,19 @@
     const scheduleHtml='<section class="foundation-bar-schedule"><h3>لیستوفر مقدماتی میلگردها</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th>شناسه</th><th>نقش / راستا</th><th>قطر (mm)</th><th>تعداد</th><th>طول هندسی هر شاخه (mm)</th><th>طول برش ثبت‌شده (mm)</th><th>وزن نظری کل (kg)</th><th>کنترل شناسه</th></tr></thead><tbody>'+tableRows+'</tbody></table></div><p>طول هندسی مسیر، طول برش کارگاهی نیست. برای شبکه مستقیم و مسیر خم‌دار فاقد طول برش صریح، وزن لیستوفر محاسبه نشده است. وزن فقط با تعداد، قطر اسمی و طول برش معتبر ثبت‌شده محاسبه می‌شود. شناسه‌های تکراری دستی علامت‌گذاری می‌شوند و پیش از تهیه نقشه اجرایی باید اصلاح شوند.</p></section>';
     drawing.innerHTML=planSvg+'<h3>مقطع قائم و وضعیت تراز شبکه‌ها</h3>'+sectionSvg+scheduleHtml;
     drawing.dataset.ready="true";
-    if(printRebarBtn)printRebarBtn.disabled=false;
+    drawing.dataset.printReady=printReadiness.ready?"true":"false";
+    if(!printReadiness.ready){
+     const warning=document.createElement("p");
+     warning.className="hint";
+     warning.textContent="چاپ مسدود است: "+printReadiness.reasons.join(" | ");
+     drawing.prepend(warning);
+    }else if(pc.status==="not_checked"){
+     const warning=document.createElement("p");
+     warning.className="hint";
+     warning.textContent="هشدار: موانع/انکربولت‌ها کنترل نشده‌اند؛ این نقشه صرفاً جانمایی مقدماتی است.";
+     drawing.prepend(warning);
+    }
+    if(printRebarBtn)printRebarBtn.disabled=!printReadiness.ready;
    }
   }catch(e){if(rebarOut)rebarOut.textContent="کنترل انجام نشد: "+e.message;}
  });
@@ -572,14 +647,17 @@
  const isFootingInput=t=>!!t&&(
   String(t.name||"").startsWith("footing")||
   String(t.id||"").startsWith("footing")||
+  String(t.id||"")==="foundationAnchorageInput"||
   footingDependencyIds.has(String(t.name||""))||
   footingDependencyIds.has(String(t.id||""))
  );
  const clearFootingResults=()=>{
   footingResultIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="ورودی‌های پی تغییر کرده‌اند؛ برای به‌روزرسانی، محاسبه را دوباره اجرا کنید.";});
   const drawing=document.getElementById("foundationRebarDrawing");
-  if(drawing){drawing.dataset.ready="false";drawing.textContent="ورودی‌های پی تغییر کرده‌اند؛ نقشه قبلی منقضی است. کنترل آرماتور را دوباره اجرا کنید.";}
+  if(drawing){drawing.dataset.ready="false";drawing.dataset.printReady="false";drawing.textContent="ورودی‌های پی تغییر کرده‌اند؛ نقشه قبلی منقضی است. کنترل آرماتور را دوباره اجرا کنید.";}
   if(printRebarBtn)printRebarBtn.disabled=true;
+  const anchorageStatus=document.getElementById("foundationAnchorageStatus");
+  if(anchorageStatus)anchorageStatus.textContent="ورودی مهاری تغییر کرده است؛ ممیزی را دوباره اجرا کنید.";
  };
  form.addEventListener("input",e=>{if(isFootingInput(e.target))clearFootingResults();});
  form.addEventListener("change",e=>{if(isFootingInput(e.target))clearFootingResults();});

@@ -32,7 +32,16 @@
     addMissing(windFields.some(k => !present(k)), "چهار فشار خالص باد عرضی وارد نشده‌اند.");
     if (get("city") !== "shahroud") warnings.push("برای شهر انتخابی پروفایل اقلیمی تأییدشده داخلی وجود ندارد؛ همه داده‌های اقلیمی باید مستند و مستقل وارد شوند.");
     if (/اولیه|موقت|نیازمند تطبیق|نیازمند تأیید/i.test(get("climateSource"))) warnings.push("منبع اقلیم هنوز عبارت‌های هشدار/موقت دارد؛ مقادیر باد و برف برای طراحی نهایی تأیید نشده‌اند.");
-    if (get("crane") !== "none") blockers.push("جرثقیل انتخاب شده، اما بارهای چرخ، ضربه، ترمز و مسیر بار جرثقیل در مدل فعلی پیاده‌سازی نشده‌اند.");
+    if (get("crane") !== "none") {
+      const crane = window.SahroudCraneInputReview?.review?.(Object.fromEntries([...form.elements].filter(e => e.name).map(e => [e.name, e.value])));
+      if (!crane) blockers.push("ماژول ممیزی ورودی جرثقیل بارگذاری نشده است.");
+      else {
+        crane.blockers.forEach(x => blockers.push("جرثقیل: " + x));
+        crane.warnings.forEach(x => warnings.push("جرثقیل: " + x));
+        if (crane.ready) ready.push("داده‌های پایه جرثقیل از نظر ساختاری کامل‌اند؛ انتقال بار به حل‌گر و طراحی مسیر بار هنوز انجام نشده است.");
+        blockers.push("جرثقیل انتخاب شده، اما ریل، تیر حمال، بارهای چرخ و نیروهای افقی هنوز به مدل سه‌بعدی و فونداسیون متصل نشده‌اند؛ تأیید طراحی نهایی مسدود است.");
+      }
+    }
     if (get("openings") !== "none") blockers.push("بازشو انتخاب شده، اما جانمایی و اثر آن بر فشار داخلی و اعضای پیرامونی مدل نشده است.");
     if (get("longitudinalBracing") === "custom" || get("roofBracing") === "custom") blockers.push("آرایش سفارشی مهاربند انتخاب شده، اما انتخاب دهانه‌ها/مختصات سفارشی هنوز به رابط متصل نیست.");
     if (get("city") === "shahroud" && (num("windSpeed") !== 90 || num("windPressure") === null)) warnings.push("مقادیر مرجع اولیه باد شاهرود تغییر کرده یا ناقص است؛ منبع و مبنای آن را دوباره کنترل کنید.");

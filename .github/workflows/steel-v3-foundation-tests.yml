@@ -6,8 +6,28 @@ on:
       - main
     paths:
       - "steel2/v3/index.html"
+      - "steel2/v3/crane-input-review.js"
+      - "steel2/v3/crane-input-review.test.cjs"
+      - "steel2/v3/crane-wheel-actions.js"
+      - "steel2/v3/crane-wheel-actions.test.cjs"
+      - "steel2/v3/crane-runway-geometry.js"
+      - "steel2/v3/crane-runway-geometry.test.cjs"
+      - "steel2/v3/project-audit.js"
       - "steel2/v3/schematic-gallery.js"
+      - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
+      - "steel2/v3/load-generator.js"
+      - "steel2/v3/load-generator.test.cjs"
+      - "steel2/v3/load-combinations.js"
+      - "steel2/v3/load-combinations.test.cjs"
+      - "steel2/v3/member-demand-3d.js"
+      - "steel2/v3/member-demand-3d.test.cjs"
+      - "steel2/v3/member-design-readiness.js"
+      - "steel2/v3/member-design-readiness.test.cjs"
+      - "steel2/v3/engine-core.js"
+      - "steel2/v3/engine-core.test.cjs"
+      - "steel2/v3/section-catalog.js"
+      - "steel2/v3/section-catalog.test.cjs"
       - "steel2/v3/engine-geometry.js"
       - "steel2/v3/geometry-self-test.js"
       - "steel2/v3/foundation-tie-beams.js"
@@ -29,12 +49,33 @@ on:
       - "steel2/v3/foundation-bbs-ui.js"
       - "steel2/v3/foundation-rebar-self-test.js"
       - "steel2/v3/foundation-screen.js"
+      - "steel2/v3/reaction-combo-store.js"
+      - "steel2/v3/reaction-combo-store.test.cjs"
       - "steel2/v3/node-foundation-rebar.test.cjs"
       - ".github/workflows/steel-v3-foundation-tests.yml"
   pull_request:
     paths:
       - "steel2/v3/index.html"
+      - "steel2/v3/crane-input-review.js"
+      - "steel2/v3/crane-input-review.test.cjs"
+      - "steel2/v3/crane-wheel-actions.js"
+      - "steel2/v3/crane-wheel-actions.test.cjs"
+      - "steel2/v3/crane-runway-geometry.js"
+      - "steel2/v3/crane-runway-geometry.test.cjs"
+      - "steel2/v3/project-audit.js"
+      - "steel2/v3/schematic-gallery.js"
+      - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
+      - "steel2/v3/load-combinations.js"
+      - "steel2/v3/load-combinations.test.cjs"
+      - "steel2/v3/member-demand-3d.js"
+      - "steel2/v3/member-demand-3d.test.cjs"
+      - "steel2/v3/member-design-readiness.js"
+      - "steel2/v3/member-design-readiness.test.cjs"
+      - "steel2/v3/engine-core.js"
+      - "steel2/v3/engine-core.test.cjs"
+      - "steel2/v3/section-catalog.js"
+      - "steel2/v3/section-catalog.test.cjs"
       - "steel2/v3/engine-geometry.js"
       - "steel2/v3/foundation-tie-beams.js"
       - "steel2/v3/foundation-tie-beams-ui.js"
@@ -48,6 +89,8 @@ on:
       - "steel2/v3/foundation-one-way-shear.test.cjs"
       - "steel2/v3/foundation-rebar-self-test.js"
       - "steel2/v3/foundation-screen.js"
+      - "steel2/v3/reaction-combo-store.js"
+      - "steel2/v3/reaction-combo-store.test.cjs"
       - "steel2/v3/node-foundation-rebar.test.cjs"
       - ".github/workflows/steel-v3-foundation-tests.yml"
 
@@ -70,6 +113,23 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check steel2/v3/app.js
+          node --check steel2/v3/load-generator.js
+          node --check steel2/v3/crane-input-review.js
+          node --check steel2/v3/crane-wheel-actions.js
+          node --check steel2/v3/crane-runway-geometry.js
+          node --check steel2/v3/crane-runway-geometry.test.cjs
+          node --check steel2/v3/crane-wheel-actions.test.cjs
+          node --check steel2/v3/crane-input-review.test.cjs
+          node --check steel2/v3/load-generator.test.cjs
+          node --check steel2/v3/load-combinations.js
+          node --check steel2/v3/member-demand-3d.js
+          node --check steel2/v3/member-demand-3d.test.cjs
+          node --check steel2/v3/member-design-readiness.js
+          node --check steel2/v3/member-design-readiness.test.cjs
+          node --check steel2/v3/engine-core.js
+          node --check steel2/v3/engine-core.test.cjs
+          node --check steel2/v3/section-catalog.js
+          node --check steel2/v3/section-catalog.test.cjs
           node --check steel2/v3/schematic-gallery.js
           node --check steel2/v3/engine-geometry.js
           node --check steel2/v3/geometry-self-test.js
@@ -87,6 +147,8 @@ jobs:
           node --check steel2/v3/foundation-bbs-ui.js
           node --check steel2/v3/foundation-rebar-self-test.js
           node --check steel2/v3/foundation-screen.js
+          node --check steel2/v3/reaction-combo-store.js
+          node --check steel2/v3/reaction-combo-store.test.cjs
       - name: Check inline JavaScript in v3 page
         run: |
           python - <<'PY'
@@ -123,5 +185,25 @@ jobs:
                   subprocess.run(["node", "--check", str(target)], check=True)
           print(f"Syntax checked {len(parser.items)} inline script block(s)")
           PY
+      - name: Run schematic gallery regression tests
+        run: node --test steel2/v3/foundation-schematic-gallery.test.cjs
+      - name: Run overhead crane runway geometry tests
+        run: node --test steel2/v3/crane-runway-geometry.test.cjs
+      - name: Run overhead crane wheel action adapter tests
+        run: node --test steel2/v3/crane-wheel-actions.test.cjs
+      - name: Run overhead crane input completeness tests
+        run: node --test steel2/v3/crane-input-review.test.cjs
+      - name: Run traceable asymmetric snow load generator tests
+        run: node --test steel2/v3/load-generator.test.cjs
+      - name: Run traceable load-combination engine tests
+        run: node --test steel2/v3/load-combinations.test.cjs
+      - name: Run reaction combination persistence tests
+        run: node --test steel2/v3/reaction-combo-store.test.cjs
+      - name: Run 3D member demand recovery tests
+        run: node --test steel2/v3/member-demand-3d.test.cjs
+      - name: Run member design readiness gate tests
+        run: node --test steel2/v3/member-design-readiness.test.cjs
+      - name: Run section orientation and catalog metadata tests
+        run: node --test steel2/v3/engine-core.test.cjs steel2/v3/section-catalog.test.cjs
       - name: Run deterministic foundation geometry and ABA flexural checks
         run: node --test steel2/v3/node-foundation-rebar.test.cjs steel2/v3/foundation-flexure.test.cjs steel2/v3/foundation-punching.test.cjs steel2/v3/foundation-one-way-shear.test.cjs steel2/v3/foundation-tie-beams.test.cjs steel2/v3/foundation-tie-beam-section.test.cjs

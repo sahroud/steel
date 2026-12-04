@@ -287,9 +287,9 @@
     };
     const maxSpacing=field("gradeBeamStirrupMaxSpacing","حداکثر فاصله خاموت‌ها (mm) — ورودی صریح","مثلاً مطابق نقشه محاسباتی");
     const endOffset=field("gradeBeamStirrupEndOffset","فاصله محور اولین/آخرین خاموت از انتهای شناژ (mm)","مقدار واقعی از جزئیات");
-    const bendRadius=field("gradeBeamStirrupBendRadius","شعاع محور خم گوشه و قلاب (mm) — حداقل تابع قطر خاموت","برای خاموت Ø10 حداقل 25 mm");bendRadius.value="25";
-    const hookAngle=field("gradeBeamStirrupHookAngle","زاویه چرخش هر قلاب (درجه) — پیش‌فرض ۱۳۵","125");hookAngle.value="135";
-    const hookExtension=field("gradeBeamStirrupHookExtension","طول مستقیم هر قلاب (mm) — پیش‌فرض ۱۲۰","120");hookExtension.value="120";
+    const bendRadius=field("gradeBeamStirrupBendRadius","شعاع محور خم گوشه و قلاب (mm) — از جزئیات مصوب","بدون مقدار پیش‌فرض؛ از نقشه وارد کنید");
+    const hookAngle=field("gradeBeamStirrupHookAngle","زاویه چرخش هر قلاب (درجه) — طبق جزئیات مصوب","مثلاً ۱۳۵° فقط در صورت تأیید");
+    const hookExtension=field("gradeBeamStirrupHookExtension","طول مستقیم هر قلاب (mm) — طبق جزئیات مصوب","بدون مقدار پیش‌فرض؛ از نقشه وارد کنید");
     const addStirrups=document.createElement("button");
     addStirrups.type="button";addStirrups.id="gradeBeamStirrupsToBbs";
     addStirrups.className="secondary";addStirrups.textContent="تولید خاموت سه‌بعدی قلاب‌دار و افزودن به BBS";
@@ -355,7 +355,11 @@
         input.value=JSON.stringify(payload,null,2);
         input.dispatchEvent(new Event("input",{bubbles:true}));
         const detail=built.routes.map(x=>x.id+": "+x.stirrupCount+" عدد، فاصله واقعی "+fmt(x.actualSpacingMm)+" mm").join("؛ ")+"؛ حداقل فاصله محور دو قلاب: "+fmt(built.hookClearanceMm)+" mm";
-        stirrupStatus.textContent="خاموت‌های هندسی افزوده شدند: "+built.totalStirrups+" عدد. "+detail+". "+built.warning;
+        const closure=built.hookArrangement;
+        const closureNote=closure&&closure.closureVerified===true
+          ? "بسته‌شدن هندسی طبق آزمون مسیر تأیید شده است؛ این موضوع به‌تنهایی تأیید آیین‌نامه‌ای نیست."
+          : "هشدار مهم: دو انتهای قلاب باز هستند؛ هم‌پوشانی و بسته‌شدن قاب خاموت تأیید نشده است. این خروجی نقشه اجرایی نیست.";
+        stirrupStatus.textContent="خاموت‌های هندسی افزوده شدند: "+built.totalStirrups+" عدد. "+detail+". "+closureNote+" "+built.warning;
         result.textContent="خاموت‌های شناژ به پیش‌نویس BBS افزوده شدند؛ برای ساخت جدول نهایی محاسبه BBS را اجرا کنید.";
       }catch(error){
         stirrupStatus.textContent="تولید خاموت انجام نشد: "+(error&&error.message?error.message:String(error));

@@ -1,0 +1,95 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+
+const source = fs.readFileSync(path.join(__dirname, "schematic-gallery.js"), "utf8");
+
+function boot(values = {}) {
+  const makeSvg = () => ({
+    children: [],
+    replaceChildren() { this.children = []; },
+    appendChild(child) { this.children.push(child); }
+  });
+  const planSvg = makeSvg();
+  const sectionSvg = makeSvg();
+  const gradeSvg = makeSvg();
+  const statusPlan = { textContent: "" };
+  const statusSection = { textContent: "" };
+  const slides = Array.from({ length: 4 }, () => ({
+    classList: { toggle() {} },
+    setAttribute() {}
+  }));
+  const viewport = {
+    querySelectorAll() { return slides; },
+    addEventListener() {}
+  };
+  const projectForm = { elements: { namedItem() { return null; } } };
+  const elements = {
+    schematicViewport: viewport,
+    galleryFootingPlanPreview: planSvg,
+    galleryFootingSectionPreview: sectionSvg,
+    galleryGradeBeamPreview: gradeSvg,
+    galleryFootingStatus: statusPlan,
+    galleryFootingSectionStatus: statusSection,
+    projectForm
+  };
+  const document = {
+    getElementById(id) {
+      if (Object.prototype.hasOwnProperty.call(elements, id)) return elements[id];
+      if (Object.prototype.hasOwnProperty.call(values, id)) {
+        return { value: String(values[id]), addEventListener() {} };
+      }
+      return null;
+    },
+    querySelectorAll() { return []; },
+    createElementNS(_ns, tag) {
+      return {
+        tagName: tag,
+        attributes: {},
+        textContent: "",
+        setAttribute(name, value) { this.attributes[name] = String(value); }
+      };
+    }
+  };
+  vm.runInNewContext(source, { document });
+  return { planSvg, sectionSvg, gradeSvg, statusPlan, statusSection };
+}
+
+test("shows clearly labeled educational footing schematics when project inputs are incomplete", () => {
+  const result = boot();
+  assert.ok(result.planSvg.children.length > 0, "footing plan placeholder should not be blank");
+  assert.ok(result.sectionSvg.children.length > 0, "footing section placeholder should not be blank");
+  assert.ok(result.gradeSvg.children.length > 0, "grade-beam section placeholder should not be blank");
+  assert.match(result.statusPlan.textContent, /فقط برای آشنایی/);
+  assert.match(result.statusSection.textContent, /مبنای اجرا نیست/);
+  assert.ok(result.planSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
+  assert.ok(result.sectionSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
+  assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
+});
+
+test("uses project dimensions and reinforcement inputs when they are valid", () => {
+  const result = boot({
+    footingWidth: 1.5,
+    footingLength: 1.5,
+    footingSideCoverB: 75,
+    footingSideCoverL: 75,
+    footingBarDiaX: 16,
+    footingBarSpacingX: 150,
+    footingBarDiaZ: 16,
+    footingBarSpacingZ: 150,
+    footingThickness: 0.8,
+    footingRebarCover: 75,
+    footingLayerClearGap: 50,
+    footingTopCover: 50,
+    footingBottomLayerAxis: "X"
+  });
+  assert.ok(result.planSvg.children.length > 10);
+  assert.ok(result.sectionSvg.children.length > 10);
+  assert.match(result.statusPlan.textContent, /نمای صرفاً شماتیک بر اساس ورودی‌ها/);
+  assert.match(result.statusSection.textContent, /فاصله آزاد واردشده/);
+  assert.ok(!result.planSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
+  assert.ok(!result.sectionSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
+});

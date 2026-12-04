@@ -20,7 +20,7 @@
   const angle=P=>{const d=sub(P,center);let a=Math.atan2(dot(d,e2),dot(d,e1u));return a<0?a+2*Math.PI:a;};
   const am=angle(M),ac=angle(C),sweep=ac>am?ac:ac+2*Math.PI;
   if(!(sweep>1e-8&&sweep<2*Math.PI-1e-8))throw new Error("زاویه قوس خم معتبر نیست.");
-  return radiusMm*sweep;
+  return {lengthMm:radiusMm*sweep,sweepDeg:sweep*180/Math.PI};
  }
  function calculate(input){
   if(!input||!Array.isArray(input.bars)||!input.bars.length)throw new Error("فهرست میلگردهای BBS وارد نشده است.");
@@ -47,7 +47,11 @@
     const arc=byStart.get(index);
     if(arc){
      if(!finite(arc.bendRadiusMm)||arc.bendRadiusMm<=0)throw new Error(label+": شعاع محور خم باید مثبت باشد.");
-     path+=arcLength(pts[index],pts[index+1],pts[index+2],arc.bendRadiusMm);
+     const measured=arcLength(pts[index],pts[index+1],pts[index+2],arc.bendRadiusMm);
+     if(arc.expectedSweepDeg!==undefined&&
+        (!finite(arc.expectedSweepDeg)||Math.abs(measured.sweepDeg-arc.expectedSweepDeg)>1))
+      throw new Error(label+": زاویه قوس اندازه‌گیری‌شده با زاویه خم مورد انتظار سازگار نیست.");
+     path+=measured.lengthMm;
      index+=2;bends++;
     }else{
      const d=norm(sub(pts[index+1],pts[index]));
