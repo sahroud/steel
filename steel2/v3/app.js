@@ -329,7 +329,7 @@ document.getElementById("memberDemandRecoverBtn").addEventListener("click",()=>{
   const unverified=packageResult.members.some(m=>!m.sectionOrientationVerified||!m.sectionPropertyFingerprint);
   out.textContent="بازیابی تقاضا موفق: "+packageResult.memberCount+" عضو از "+packageResult.caseCount+" ترکیب بار.\n"+rows.join("\n")+
    "\n\n"+packageResult.note+
-   (unverified?"\nهشدار: جهت نصب مقطع هنوز تأیید نشده است؛ خروجی فقط تقاضای مقدماتی است.":"\nجهت نصب و شناسنامه مقطع در داده‌های تحلیل موجود است.")+\n\n"دروازه آمادگی طراحی اعضا: "+(readiness.complete?"ورودی‌ها کامل":"طراحی ظرفیت مسدود؛ داده‌های زیر باید تکمیل شوند")+"\n"+readinessLines.join("\n")+"\n"+readiness.limitation;
+   (unverified?"\nهشدار: جهت نصب مقطع هنوز تأیید نشده است؛ خروجی فقط تقاضای مقدماتی است.":"\nجهت نصب و شناسنامه مقطع در داده‌های تحلیل موجود است.")+"\n\nدروازه آمادگی طراحی اعضا: "+(readiness.complete?"ورودی‌ها کامل":"طراحی ظرفیت مسدود؛ داده‌های زیر باید تکمیل شوند")+"\n"+readinessLines.join("\n")+"\n"+readiness.limitation;
  }catch(error){window.SahroudSteelV3MemberDemand=null;out.textContent="بازیابی تقاضای اعضا متوقف شد: "+error.message;}
 });
 document.getElementById("saveBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(data(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sahroud-steel-project.json";a.click();URL.revokeObjectURL(url);setStatus("فایل پشتیبان پروژه آماده شد");});
