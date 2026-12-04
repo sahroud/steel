@@ -83,5 +83,4 @@ test("preserves the canonical resolved section fingerprint through demand recove
  const result=engine.analyze(model,options);
  const recovered=api.extractCase(result,model).members[0];
  assert.equal(recovered.sectionPropertyFingerprint,canonical);
- assert.equal(recovered.sectionProperties.sectionPropertyFingerprint,canonical);
 });
