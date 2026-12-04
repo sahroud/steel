@@ -16,6 +16,8 @@ on:
       - "steel2/v3/schematic-gallery.js"
       - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
+      - "steel2/v3/member-stability-input.js"
+      - "steel2/v3/member-stability-input.test.cjs"
       - "steel2/v3/load-generator.js"
       - "steel2/v3/load-generator.test.cjs"
       - "steel2/v3/load-combinations.js"
@@ -66,6 +68,8 @@ on:
       - "steel2/v3/schematic-gallery.js"
       - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
+      - "steel2/v3/member-stability-input.js"
+      - "steel2/v3/member-stability-input.test.cjs"
       - "steel2/v3/load-combinations.js"
       - "steel2/v3/load-combinations.test.cjs"
       - "steel2/v3/member-demand-3d.js"
@@ -126,6 +130,8 @@ jobs:
           node --check steel2/v3/member-demand-3d.test.cjs
           node --check steel2/v3/member-design-readiness.js
           node --check steel2/v3/member-design-readiness.test.cjs
+          node --check steel2/v3/member-stability-input.js
+          node --check steel2/v3/member-stability-input.test.cjs
           node --check steel2/v3/engine-core.js
           node --check steel2/v3/engine-core.test.cjs
           node --check steel2/v3/section-catalog.js
@@ -203,6 +209,8 @@ jobs:
         run: node --test steel2/v3/member-demand-3d.test.cjs
       - name: Run member design readiness gate tests
         run: node --test steel2/v3/member-design-readiness.test.cjs
+      - name: Run member stability input adapter tests
+        run: node --test steel2/v3/member-stability-input.test.cjs
       - name: Run section orientation and catalog metadata tests
         run: node --test steel2/v3/engine-core.test.cjs steel2/v3/section-catalog.test.cjs
       - name: Run deterministic foundation geometry and ABA flexural checks
