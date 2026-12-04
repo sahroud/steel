@@ -52,7 +52,8 @@ function validate(model,c){
   if(!(Number(p.Wel_z_cm3)>0&&Number.isFinite(Number(p.Wel_z_cm3))))warnings.push(GROUPS[k]+": Wel_z برای طراحی الاستیک ثبت نشده است.");
   if(!(Number(p.Wpl_y_cm3)>0&&Number.isFinite(Number(p.Wpl_y_cm3))))warnings.push(GROUPS[k]+": Wpl_y برای کنترل پلاستیک ثبت نشده است.");
   if(!(Number(p.Wpl_z_cm3)>0&&Number.isFinite(Number(p.Wpl_z_cm3))))warnings.push(GROUPS[k]+": Wpl_z برای کنترل پلاستیک ثبت نشده است.");
-  if(!p.geometryType&&!p.geometryDimensionsMm)warnings.push(GROUPS[k]+": شناسنامه هندسی کامل مقطع ثبت نشده است.");
+  const dims=p.geometryDimensionsMm&&typeof p.geometryDimensionsMm==="object"?Object.values(p.geometryDimensionsMm):[];
+  if(!String(p.geometryType||"").trim()||dims.length<3||dims.some(v=>!(Number(v)>0&&Number.isFinite(Number(v)))))warnings.push(GROUPS[k]+": نوع و ابعاد واقعی مقطع کامل/معتبر نیست.");
   if(p.orientationVerified!==true)warnings.push(GROUPS[k]+": جهت نصب مقطع هنوز تأیید نشده است.");
   else if(!String(p.orientationSource||"").trim())errors.push(GROUPS[k]+": برای تأیید جهت نصب، مرجع نقشه/دیتاشیت باید ثبت شود.");
   if(!String(p.profile||"").trim())warnings.push(GROUPS[k]+": نام/شناسه مقطع ثبت نشده است؛ مشخصات عددی موجود است اما قابلیت ردیابی مقطع ضعیف خواهد بود.");
