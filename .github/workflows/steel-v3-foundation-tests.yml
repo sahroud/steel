@@ -29,6 +29,8 @@ on:
       - "steel2/v3/foundation-bbs-ui.js"
       - "steel2/v3/foundation-rebar-self-test.js"
       - "steel2/v3/foundation-screen.js"
+      - "steel2/v3/reaction-combo-store.js"
+      - "steel2/v3/reaction-combo-store.test.cjs"
       - "steel2/v3/node-foundation-rebar.test.cjs"
       - ".github/workflows/steel-v3-foundation-tests.yml"
   pull_request:
@@ -48,6 +50,8 @@ on:
       - "steel2/v3/foundation-one-way-shear.test.cjs"
       - "steel2/v3/foundation-rebar-self-test.js"
       - "steel2/v3/foundation-screen.js"
+      - "steel2/v3/reaction-combo-store.js"
+      - "steel2/v3/reaction-combo-store.test.cjs"
       - "steel2/v3/node-foundation-rebar.test.cjs"
       - ".github/workflows/steel-v3-foundation-tests.yml"
 
@@ -87,6 +91,8 @@ jobs:
           node --check steel2/v3/foundation-bbs-ui.js
           node --check steel2/v3/foundation-rebar-self-test.js
           node --check steel2/v3/foundation-screen.js
+          node --check steel2/v3/reaction-combo-store.js
+          node --check steel2/v3/reaction-combo-store.test.cjs
       - name: Check inline JavaScript in v3 page
         run: |
           python - <<'PY'
@@ -123,5 +129,7 @@ jobs:
                   subprocess.run(["node", "--check", str(target)], check=True)
           print(f"Syntax checked {len(parser.items)} inline script block(s)")
           PY
+      - name: Run reaction combination persistence tests
+        run: node --test steel2/v3/reaction-combo-store.test.cjs
       - name: Run deterministic foundation geometry and ABA flexural checks
         run: node --test steel2/v3/node-foundation-rebar.test.cjs steel2/v3/foundation-flexure.test.cjs steel2/v3/foundation-punching.test.cjs steel2/v3/foundation-one-way-shear.test.cjs steel2/v3/foundation-tie-beams.test.cjs steel2/v3/foundation-tie-beam-section.test.cjs
