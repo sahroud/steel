@@ -81,6 +81,13 @@
     if(!String(item.applicabilitySource||"").trim())issues.push("مرجع تعیین عدم شمول کنترل "+check.label+" ثبت نشده است.");
    }
   });
+  const stabilityApi=root.SahroudMemberStabilityInput||
+   (typeof require==="function"?require("./member-stability-input.js"):null);
+  if(stabilityApi&&typeof stabilityApi.detailedIssues==="function"){
+   ["compression","lateralTorsional","torsional"].forEach(mode=>{
+    issues.push(...stabilityApi.detailedIssues(member,mode));
+   });
+  }
   return issues;
  }
  function audit(model,demandRun){
