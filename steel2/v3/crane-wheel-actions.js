@@ -28,6 +28,7 @@
    if(![member.start,member.end].map(String).includes(String(node.id)))throw Error(label+": گره چرخ باید دقیقاً یکی از گره‌های عضو حمال باشد؛ درون‌یابی بار مجاز نیست.");
    if(String(a.railId||"").trim()==="")throw Error(label+": شناسه ریل الزامی است.");
    const vertical=finite(a.vertical_kN,label+" نیروی قائم");
+   if(vertical<0)throw Error(label+": مقدار نیروی قائم باید قدرمطلق واکنش رو به پایین و نامنفی باشد؛ جهت آن در محور Y به‌صورت منفی اعمال می‌شود.");
    const longitudinal=finite(a.longitudinal_kN??0,label+" نیروی طولی");
    const transverse=finite(a.transverse_kN??0,label+" نیروی عرضی");
    const force=[transverse*1000,-vertical*1000,longitudinal*1000,0,0,0];
