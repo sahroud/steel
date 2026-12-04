@@ -19,6 +19,8 @@ function invalidateAnalysisResults(){
   window.SahroudSteelV3AnalysisResults=null;
   window.SahroudSteelV3LoadCases=null;
   window.SahroudSteelV3ReactionCombos=null;
+  window.SahroudSteelV3CombinationResults=null;
+  window.SahroudSteelV3MemberDemand=null;
   const ids=["roofGravityAnalysisResult","foundationReactionResult","reactionComboResult","reactionComboEnvelopeResult"];
   ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ تحلیل قبلی باطل شد. برای استفاده از واکنش‌ها، تحلیل را دوباره اجرا کنید.";});
   const node=document.getElementById("foundationReactionNode");
@@ -261,6 +263,7 @@ document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()
    solverOptions:{sectionResolver:resolver,supports,releasePurlinRafterRotation:true}
   });
   window.SahroudSteelV3CombinationResults=batch.results;
+  window.SahroudSteelV3MemberDemand=null;
   const lines=batch.results.map(r=>{
    const eq=r.equilibrium?.ok?"تعادل برقرار":"تعادل ناموفق";
    const status=r.combinationStatus==="verified"?"مرجع با تأیید بازبین واردکننده":"مرجع تأییدنشده";
@@ -285,6 +288,26 @@ document.getElementById("downloadCombinationReactionsBtn").addEventListener("cli
  if(!payload.length)return;
  const blob=new Blob([JSON.stringify({schema:"SAHROUD-V3-COMBINATION-REACTIONS-1.0",createdAt:new Date().toISOString(),results:payload},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sahroud-steel-combination-reactions.json";a.click();URL.revokeObjectURL(url);
+});
+document.getElementById("memberDemandRecoverBtn").addEventListener("click",()=>{
+ const out=document.getElementById("memberDemandResult");
+ try{
+  const results=window.SahroudSteelV3CombinationResults||[];
+  if(!window.SahroudMemberDemand3D)throw Error("موتور بازیابی تقاضای اعضا بارگذاری نشده است.");
+  if(!results.length)throw Error("ابتدا حداقل یک ترکیب بار را با حل‌گر تحلیل کنید.");
+  const referenceModel=results[0].combinationModel;
+  const packageResult=window.SahroudMemberDemand3D.envelope(results,referenceModel);
+  if(!packageResult.success||!packageResult.members.length)throw Error("بسته تقاضای داخلی اعضا کامل نیست.");
+  window.SahroudSteelV3MemberDemand=packageResult;
+  const rows=packageResult.members.map(m=>{
+   const c=m.components;
+   return m.id+" | N="+c.N.absolute.toFixed(2)+" N | Vy="+c.Vy.absolute.toFixed(2)+" N | Vz="+c.Vz.absolute.toFixed(2)+" N | T="+c.T.absolute.toFixed(2)+" N.m | My="+c.My.absolute.toFixed(2)+" N.m | Mz="+c.Mz.absolute.toFixed(2)+" N.m";
+  });
+  const unverified=packageResult.members.some(m=>!m.sectionOrientationVerified||!m.sectionPropertyFingerprint);
+  out.textContent="بازیابی تقاضا موفق: "+packageResult.memberCount+" عضو از "+packageResult.caseCount+" ترکیب بار.\n"+rows.join("\n")+
+   "\n\n"+packageResult.note+
+   (unverified?"\nهشدار: شناسنامه مقطع یا جهت نصب برخی اعضا تأیید نشده است؛ خروجی فقط تقاضای مقدماتی است و برای کنترل ظرفیت قابل استفاده نیست.":"\nجهت نصب و شناسنامه مقطع در داده‌های تحلیل موجود است؛ کنترل ظرفیت همچنان مرحله جداگانه است.");
+ }catch(error){window.SahroudSteelV3MemberDemand=null;out.textContent="بازیابی تقاضای اعضا متوقف شد: "+error.message;}
 });
 document.getElementById("saveBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(data(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sahroud-steel-project.json";a.click();URL.revokeObjectURL(url);setStatus("فایل پشتیبان پروژه آماده شد");});
 document.getElementById("openBtn").addEventListener("click",()=>document.getElementById("fileInput").click());
