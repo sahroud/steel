@@ -39,6 +39,7 @@
   return ids;
  }
  function createTemplate(model){
+  idsOf(model);
   const members={},memberLengths={};
   model.members.forEach(member=>{const id=String(member.id);members[id]=blank();memberLengths[id]=Number(member.length);});
   return {schema:SCHEMA,members,memberLengths};
