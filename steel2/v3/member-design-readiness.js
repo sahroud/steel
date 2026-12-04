@@ -60,6 +60,29 @@
     localAxesVerified:demand?.localAxesVerified===true};
   })};
  }
+ function stabilityIssues(member){
+  const issues=[],s=member?.stability;
+  if(!s||typeof s!=="object"){issues.push("داده‌های پایداری و مهاربندی عضو ثبت نشده است.");return issues;}
+  const checks=[
+   {key:"compression",label:"کمانش محوری",lengths:["effectiveLengthY_m","effectiveLengthZ_m"],evidence:["endConditionSource","restraintSource"]},
+   {key:"lateralTorsional",label:"کمانش پیچشی-جانبی",lengths:["unbracedLength_m"],evidence:["restraintSource"]},
+   {key:"torsional",label:"کمانش پیچشی/خمشی-پیچشی",lengths:["unbracedLength_m"],evidence:["restraintSource"]}
+  ];
+  checks.forEach(check=>{
+   const item=s[check.key];
+   if(!item||typeof item!=="object"){issues.push("وضعیت کاربرد و داده‌های "+check.label+" مشخص نشده است.");return;}
+   if(typeof item.applicable!=="boolean"){issues.push("قابلیت اعمال کنترل "+check.label+" صریحاً تعیین نشده است.");return;}
+   if(item.applicable){
+    check.lengths.forEach(field=>{if(!finitePositive(item[field])||Number(item[field])>Number(member.length)+1e-8)issues.push("طول/طول مؤثر "+field+" برای "+check.label+" نامعتبر یا بیش از طول عضو است.");});
+    if(item.restraintVerified!==true)issues.push("مهار/شرایط انتهایی "+check.label+" با جزئیات واقعی تأیید نشده است.");
+    check.evidence.forEach(field=>{if(!String(item[field]||"").trim())issues.push("مرجع مستند "+field+" برای "+check.label+" ثبت نشده است.");});
+   }else{
+    if(!String(item.applicabilityRationale||"").trim())issues.push("دلیل عدم شمول کنترل "+check.label+" ثبت نشده است.");
+    if(!String(item.applicabilitySource||"").trim())issues.push("مرجع تعیین عدم شمول کنترل "+check.label+" ثبت نشده است.");
+   }
+  });
+  return issues;
+ }
  function audit(model,demandRun){
   const errors=[],members=Array.isArray(model?.members)?model.members:[];
   if(!members.length)throw new Error("مدل اعضای فولادی خالی یا ناموجود است.");
@@ -135,6 +158,7 @@
    if(m.sectionOrientationVerified!==true)issues.push("جهت نصب مقطع با مرجع واقعی تأیید نشده است.");
    else if(!String(m.sectionOrientationSource||section?.sectionOrientationSource||"").trim())issues.push("مرجع تأیید جهت نصب مقطع ثبت نشده است.");
    if(!validAxes(m.localAxes)||m.localAxesVerified!==true)issues.push("محورهای محلی عضو باید یکه، متعامد و راست‌گرد و به مدل طراحی پیوندخورده باشند.");
+   issues.push(...stabilityIssues(m));
    const memberFingerprint=String(m.sectionPropertyFingerprint||"").trim();
    const sectionFingerprint=String(section?.sectionPropertyFingerprint||"").trim();
    const modelFingerprint=sectionFingerprint||memberFingerprint;
