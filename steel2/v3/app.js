@@ -310,6 +310,24 @@ document.getElementById("downloadCombinationReactionsBtn").addEventListener("cli
  const blob=new Blob([JSON.stringify({schema:"SAHROUD-V3-COMBINATION-REACTIONS-1.0",createdAt:new Date().toISOString(),results:payload},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sahroud-steel-combination-reactions.json";a.click();URL.revokeObjectURL(url);
 });
+document.getElementById("memberStabilityTemplateBtn").addEventListener("click",()=>{
+ const out=document.getElementById("memberStabilityTemplateResult");
+ try{
+  const built=buildProjectGeometry();
+  if(!built.validation.valid)throw Error("ابتدا هندسه معتبر پروژه را تولید کنید: "+built.validation.errors.join("؛ "));
+  const members={};
+  built.model.members.forEach(member=>{
+   members[String(member.id)]={
+    compression:{applicable:null,effectiveLengthY_m:"",effectiveLengthZ_m:"",restraintVerified:false,endConditionSource:"",restraintSource:"",applicabilityRationale:"",applicabilitySource:""},
+    lateralTorsional:{applicable:null,unbracedLength_m:"",restraintVerified:false,restraintSource:"",applicabilityRationale:"",applicabilitySource:""},
+    torsional:{applicable:null,unbracedLength_m:"",restraintVerified:false,restraintSource:"",applicabilityRationale:"",applicabilitySource:""}
+   };
+  });
+  field("memberStabilityInput").value=JSON.stringify({schema:"SAHROUD-V3-MEMBER-STABILITY-1.0",members},null,2);
+  schedule();
+  out.textContent="قالب برای "+built.model.members.length+" عضو با شناسه‌های واقعی مدل ساخته شد. برای هر مود، applicable را صریحاً true یا false کنید؛ طول‌ها، تأیید مهار و مراجع را با مدارک واقعی تکمیل کنید. مقادیر خالی عمداً پیش‌فرض مهندسی ندارند.";
+ }catch(error){out.textContent="ساخت قالب متوقف شد: "+error.message;}
+});
 document.getElementById("memberDemandRecoverBtn").addEventListener("click",()=>{
  const out=document.getElementById("memberDemandResult");
  try{
@@ -325,6 +343,13 @@ document.getElementById("memberDemandRecoverBtn").addEventListener("click",()=>{
   const currentCatalog=JSON.parse(document.getElementById("sectionCatalogInput").value);
   const currentSectionResolver=window.SahroudSteelSections.resolve(referenceModel,currentCatalog);
   const auditModel=window.SahroudMemberDesignReadiness.prepareAuditModel(referenceModel,packageResult,currentSectionResolver);
+  const stabilityPayload=JSON.parse(field("memberStabilityInput").value||"{}");
+  if(stabilityPayload.schema!=="SAHROUD-V3-MEMBER-STABILITY-1.0"||!stabilityPayload.members||typeof stabilityPayload.members!=="object"||Array.isArray(stabilityPayload.members))
+   throw Error("قالب ورودی پایداری معتبر نیست؛ ابتدا قالب را برای مدل فعلی بسازید و تکمیل کنید.");
+  const modelMemberIds=new Set(auditModel.members.map(member=>String(member.id)));
+  const unknownStabilityIds=Object.keys(stabilityPayload.members).filter(id=>!modelMemberIds.has(id));
+  if(unknownStabilityIds.length)throw Error("شناسه‌های عضو خارج از مدل فعلی در ورودی پایداری وجود دارند: "+unknownStabilityIds.join("، "));
+  auditModel.members=auditModel.members.map(member=>({...member,stability:stabilityPayload.members[String(member.id)]}));
   const readiness=window.SahroudMemberDesignReadiness.audit(auditModel,packageResult);
   window.SahroudSteelV3MemberReadiness=readiness;
   const readinessLines=readiness.rows.map(row=>row.memberId+": "+(row.issues.length?row.issues.join("؛ "):"داده‌های ورودی موجود است؛ کنترل ظرفیت هنوز اجرا نشده"));
