@@ -1,5 +1,5 @@
 (function(root){"use strict";
-const GROUPS={column:"ستون",rafter:"رفتر",roofPurlin:"پرلین سقف",wallGirt:"قید دیوار",endPost:"ستونک انتهایی",endGirt:"قید انتهایی",wallBrace:"مهاربند دیوار",roofBrace:"مهاربند سقف"};
+const GROUPS={column:"ستون",rafter:"رفتر",roofPurlin:"پرلین سقف",wallGirt:"قید دیوار",endPost:"ستونک انتهایی",endGirt:"قید انتهایی",wallBrace:"مهاربند دیوار",roofBrace:"مهاربند سقف",craneRunwayBeam:"تیر حمال جرثقیل"};
 const FIELDS=["A_cm2","Iy_cm4","Iz_cm4","J_cm4"];
 // Tabulated hot-rolled IPE properties. Source table: STALA full cross-section properties.
 // A in cm2; Iy/Iz/J in cm4; Wel/Wpl in cm3; dimensions in mm. Principal y-y/z-z remain explicit; sectionRollDeg maps them to member axes.
