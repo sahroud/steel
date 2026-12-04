@@ -21,6 +21,8 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto("http://127.0.0.1:8766/steel2/v3/index.html", { waitUntil: "load" });
+    // The analysis controls live on the final results step; navigate as a user would.
+    await page.locator('[data-step="results"]').click();
 
     const setup = await page.evaluate(() => {
       if (!window.SahroudSteelSections || !window.SahroudSteelCombinations ||
