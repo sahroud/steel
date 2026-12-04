@@ -39,7 +39,17 @@ test("member stability editor writes, autosaves, reloads and restores project JS
       catch { return false; }
     });
     await page.evaluate(() => window.SahroudMemberStabilityUI?.render());
-    await page.waitForFunction(() => { const host = document.querySelector("#memberStabilityGraphicalEditor"); return !!host && host.closest(".page")?.classList.contains("active") && getComputedStyle(host).display !== "none" && host.getClientRects().length > 0; });
+    const editorState = await page.evaluate(() => {
+      const host = document.querySelector("#memberStabilityGraphicalEditor");
+      const page = host?.closest(".page");
+      return { exists: !!host, page: page?.dataset.page, pageActive: page?.classList.contains("active"), display: host ? getComputedStyle(host).display : null, visibility: host ? getComputedStyle(host).visibility : null, rectCount: host?.getClientRects().length ?? 0, text: host?.innerText?.slice(0,160) ?? null, parentTag: host?.parentElement?.tagName, parentClass: host?.parentElement?.className };
+    });
+    console.log("STABILITY_EDITOR_STATE " + JSON.stringify(editorState));
+    assert.equal(editorState.exists, true, "graphical editor container was not created");
+    assert.equal(editorState.page, "results", "graphical editor was attached outside results page");
+    assert.equal(editorState.pageActive, true, "results page is not active");
+    assert.notEqual(editorState.display, "none", "graphical editor is display:none");
+    assert.ok(editorState.rectCount > 0, "graphical editor has no rendered layout box");
 
     const firstMember = await page.locator("#memberStabilityGraphicalEditor .stability-editor-toolbar select").first().inputValue();
     assert.ok(firstMember, "no model member was selected");
