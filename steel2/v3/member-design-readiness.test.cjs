@@ -242,3 +242,14 @@ test("v1.1 detailed stability schema fails closed until end conditions, K factor
  assert.equal(r.designComplete,false);
  assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
 });
+
+test("requires explicit verification of geometric purlin-piece continuity before readiness",()=>{
+ const {model,demand}=fixture();
+ model.members[0].sectionKey="roofPurlin";
+ model.members[0].pieceId="PURLIN-ROW-1";
+ model.members[0].pieceContinuityVerified=false;
+ model.members[0].pieceContinuitySource="geometric-row-continuity-assumption";
+ const r=api.audit(model,demand);
+ assert.equal(r.complete,false);
+ assert.ok(r.rows[0].issues.some(x=>x.includes("پیوستگی پرلین")));
+});
