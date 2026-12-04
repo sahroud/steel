@@ -20,7 +20,7 @@ test("complete manufacturer data is recorded but never marked design verified",(
  assert.equal(r.status,"input_complete_unverified");
  assert.equal(r.ready,true);
  assert.ok(r.warnings.some(x=>x.includes("منتقل نشده‌اند")));
- assert.equal(r.values.maxWheelReaction_kN,92);
+ assert.equal(r.values.craneMaxWheelReaction_kN,92);
 });
 test("missing manufacturer source blocks completeness",()=>{
  const r=review({...complete,craneSource:""});
