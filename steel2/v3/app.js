@@ -322,23 +322,9 @@ document.getElementById("memberDemandRecoverBtn").addEventListener("click",()=>{
   window.SahroudSteelV3MemberDemand=packageResult;
   if(!window.SahroudMemberDesignReadiness)throw Error("ممیزی آمادگی طراحی اعضا بارگذاری نشده است.");
   const demandById=new Map(packageResult.members.map(member=>[String(member.id),member]));
-  // Resolve the current catalog at the audit boundary. Combination models carry
-  // section keys, while the readiness audit requires the complete SI properties
-  // and their canonical fingerprint on each member.
   const currentCatalog=JSON.parse(document.getElementById("sectionCatalogInput").value);
   const currentSectionResolver=window.SahroudSteelSections.resolve(referenceModel,currentCatalog);
-  const auditModel={...referenceModel,members:referenceModel.members.map(member=>{
-   const demandMember=demandById.get(String(member.id));
-   const sectionProperties=currentSectionResolver(member);
-   if(!sectionProperties)throw Error("خواص مقطع عضو "+member.id+" در ممیزی آمادگی طراحی قابل بازیابی نیست.");
-   return {...member,sectionProperties,
-    sectionPropertyFingerprint:sectionProperties.sectionPropertyFingerprint,
-    sectionOrientationVerified:sectionProperties.sectionOrientationVerified===true,
-    sectionOrientationSource:sectionProperties.sectionOrientationSource||"",
-    sectionRollDeg:sectionProperties.sectionRollDeg??0,
-    localAxes:demandMember?.localAxes||null,
-    localAxesVerified:demandMember?.localAxesVerified===true};
-  })};
+  const auditModel=window.SahroudMemberDesignReadiness.prepareAuditModel(referenceModel,packageResult,currentSectionResolver);
   const readiness=window.SahroudMemberDesignReadiness.audit(auditModel,packageResult);
   window.SahroudSteelV3MemberReadiness=readiness;
   const readinessLines=readiness.rows.map(row=>row.memberId+": "+(row.issues.length?row.issues.join("؛ "):"داده‌های ورودی موجود است؛ کنترل ظرفیت هنوز اجرا نشده"));
