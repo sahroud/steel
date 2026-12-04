@@ -6,6 +6,9 @@ on:
       - main
     paths:
       - "steel2/v3/index.html"
+      - "steel2/v3/crane-input-review.js"
+      - "steel2/v3/crane-input-review.test.cjs"
+      - "steel2/v3/project-audit.js"
       - "steel2/v3/schematic-gallery.js"
       - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
@@ -49,6 +52,9 @@ on:
   pull_request:
     paths:
       - "steel2/v3/index.html"
+      - "steel2/v3/crane-input-review.js"
+      - "steel2/v3/crane-input-review.test.cjs"
+      - "steel2/v3/project-audit.js"
       - "steel2/v3/schematic-gallery.js"
       - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
