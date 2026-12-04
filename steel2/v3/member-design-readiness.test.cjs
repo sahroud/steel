@@ -212,6 +212,7 @@ test("does not accept candidate geometry braces as verified member restraint evi
 test("v1.1 detailed stability schema fails closed until end conditions, K factors, restraint stations and load position are documented",()=>{
  const {model,demand}=fixture(),s=model.members[0].stability;
  s.schemaVersion="SAHROUD-V3-MEMBER-STABILITY-1.1";
+ s.compression.endConditions={y:{start:{},end:{}},z:{start:{},end:{}}};
  s.compression.effectiveLengthMethod="effective-length-factor";
  s.compression.effectiveLengthMethodSource="approved calculation note";
  s.lateralTorsional={applicable:true,unbracedLength_m:6,restraintVerified:true,restraintSource:"approved drawing"};
