@@ -228,4 +228,4 @@
  }
  root.SahroudSteelLoads={generate};
  if(typeof module!=="undefined"&&module.exports)module.exports={generate};
-})(window);
+})(typeof window!=="undefined"?window:globalThis);
