@@ -189,3 +189,21 @@ test("allows effective buckling lengths above physical member length when explic
  assert.equal(r.rows[0].issues.some(x=>x.includes("effectiveLengthY_m")),false);
  assert.equal(r.rows[0].issues.some(x=>x.includes("effectiveLengthZ_m")),false);
 });
+
+test("does not accept candidate geometry braces as verified member restraint evidence",()=>{
+ const {model,demand}=fixture();
+ model.members[0].candidateBraces=[
+  {id:"BRACE-CANDIDATE-1",candidate:true,memberId:"C1",restraintDirection:"lateral"},
+  {id:"BRACE-CANDIDATE-2",candidate:true,memberId:"C1",restraintDirection:"torsional"}
+ ];
+ model.members[0].stability.compression.restraintVerified=false;
+ model.members[0].stability.lateralTorsional={applicable:true,unbracedLength_m:3,restraintVerified:false,restraintSource:""};
+ model.members[0].stability.torsional={applicable:true,unbracedLength_m:3,restraintVerified:false,restraintSource:""};
+ const r=api.audit(model,demand);
+ assert.equal(r.complete,false);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("مهار/شرایط انتهایی")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("با جزئیات واقعی تأیید نشده")));
+ assert.equal(r.designComplete,false);
+ assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
+});
