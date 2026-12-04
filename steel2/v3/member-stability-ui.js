@@ -143,7 +143,7 @@
     if(mode==="lateralTorsional"){
      const load=section(body,"محل اعمال بار نسبت به مرکز برش","برای روش انتخابی، محل اعمال بار و خروج از مرکزیت مستند شود.");
      field(load,"محل اعمال بار",base+".loadApplication.position",s.loadApplication?.position,{select:[["top-flange","بال فوقانی"],["bottom-flange","بال تحتانی"],["shear-center","مرکز برش"],["other","سایر"]].map(x=>x)});
-     field(load,"خروج از مرکزیت از مرکز برش (m)",base+".loadApplication.eccentricityFromShearCenter_m",s.loadApplication?.eccentricityFromShearCenter_m,{type:"number",min:0});
+     field(load,"خروج از مرکزیت از مرکز برش (m)",base+".loadApplication.eccentricityFromShearCenter_m",s.loadApplication?.eccentricityFromShearCenter_m,{type:"number"});
      field(load,"مرجع محل بار",base+".loadApplication.source",s.loadApplication?.source,{textarea:true});
     }else{
      const w=section(body,"ثابت تابیدگی","تعیین نیاز به Iw باید بر مبنای روش طراحی انتخابی باشد.");
