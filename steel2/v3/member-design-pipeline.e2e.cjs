@@ -54,14 +54,15 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     await page.waitForFunction(() => !!document.querySelector("#loadCombinationAnalysisResult")?.textContent?.trim());
     const combinationMessage = await page.locator("#loadCombinationAnalysisResult").textContent();
     await page.waitForFunction(() => Array.isArray(window.SahroudSteelV3CombinationResults) || window.SahroudSteelV3CombinationResults === null);
-    assert.ok(Array.isArray(window.SahroudSteelV3CombinationResults), `combination analysis did not produce results: ${combinationMessage}`);
     const combinationState = await page.evaluate(() => ({
+      resultsExist: Array.isArray(window.SahroudSteelV3CombinationResults),
       count: window.SahroudSteelV3CombinationResults?.length || 0,
       success: window.SahroudSteelV3CombinationResults?.every(x => x.success === true) || false,
       status: window.SahroudSteelV3CombinationResults?.[0]?.combinationStatus,
       modelMembers: window.SahroudSteelV3CombinationResults?.[0]?.combinationModel?.members?.length || 0,
       equilibrium: window.SahroudSteelV3CombinationResults?.[0]?.equilibrium?.ok === true
     }));
+    assert.ok(combinationState.resultsExist, `combination analysis did not produce results: ${combinationMessage}`);
     assert.equal(combinationState.count, 1, "one actual analyzed combination result expected");
     assert.equal(combinationState.success, true, "combination solver did not succeed");
     assert.equal(combinationState.status, "unverified", "test combination must remain explicitly unverified");
