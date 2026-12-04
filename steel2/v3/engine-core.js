@@ -56,12 +56,17 @@ function frameLocalStiffness(p,L){
  ]);
  return k;
 }
-function makeTransform(a,b,reference){
+function makeTransform(a,b,reference,rollDeg){
  const d=sub(b,a),L=norm(d);if(!(L>0))throw Error("عضو با طول صفر در مدل وجود دارد.");
  const ex=scale(d,1/L);let ref=reference||[0,0,1];
  if(Math.abs(dot(ex,ref)/norm(ref))>0.95)ref=[0,1,0];
- const ey=scale(cross(ref,ex),1/norm(cross(ref,ex)));
- const ez=cross(ex,ey);
+ const ey0=scale(cross(ref,ex),1/norm(cross(ref,ex))),ez0=cross(ex,ey0);
+ const rawRoll=rollDeg??0;
+ if(typeof rawRoll!=="number"&&!(typeof rawRoll==="string"&&rawRoll.trim()!==""))throw Error("زاویه چرخش مقطع باید عدد معتبر باشد.");
+ const angle=Number(rawRoll);if(!Number.isFinite(angle))throw Error("زاویه چرخش مقطع باید عدد متناهی باشد.");
+ const theta=angle*Math.PI/180,cs=Math.cos(theta),sn=Math.sin(theta);
+ const ey=add(scale(ey0,cs),scale(ez0,sn));
+ const ez=add(scale(ey0,-sn),scale(ez0,cs));
  const R=[ex,ey,ez],T=zeros(12,12);
  for(let block=0;block<4;block++)for(let i=0;i<3;i++)for(let j=0;j<3;j++)T[block*3+i][block*3+j]=R[i][j];
  return {T,L,axes:{x:ex,y:ey,z:ez}};
@@ -108,7 +113,7 @@ function analyze(model,options){
   const p=props(m);if(!p)throw Error("مقطع عضو "+m.id+" ("+m.type+") تخصیص نیافته است.");
   for(const key of ["E","G","A","Iy","Iz","J"])if(!(Number.isFinite(Number(p[key]))&&Number(p[key])>0))throw Error("خاصیت "+key+" برای عضو "+m.id+" ناقص یا نامعتبر است.");
   const a=[nodes[ia].x,nodes[ia].y,nodes[ia].z],b=[nodes[ib].x,nodes[ib].y,nodes[ib].z];
-  const tr=makeTransform(a,b,options.referenceAxis),kl=frameLocalStiffness(p,tr.L),kg=mul(transpose(tr.T),mul(kl,tr.T));
+  const tr=makeTransform(a,b,options.referenceAxis,m.sectionRollDeg),kl=frameLocalStiffness(p,tr.L),kg=mul(transpose(tr.T),mul(kl,tr.T));
   const ids=Array.from({length:6},(_,i)=>ia*6+i).concat(Array.from({length:6},(_,i)=>ib*6+i));
   if(options.releasePurlinRafterRotation===true&&(m.sectionKey||"")==="roofPurlin"){
    const ri=purlinEndRotationDof.get(String(m.id)+":i"),rj=purlinEndRotationDof.get(String(m.id)+":j");
