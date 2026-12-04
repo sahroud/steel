@@ -22,20 +22,53 @@
  viewport.addEventListener("touchstart",e=>{startX=e.changedTouches?.[0]?.clientX??null;},{passive:true});
  viewport.addEventListener("touchend",e=>{if(startX===null)return;const dx=(e.changedTouches?.[0]?.clientX??startX)-startX;if(Math.abs(dx)>45)show(index+(dx<0?1:-1));startX=null;},{passive:true});
  viewport.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")show(index+1);if(e.key==="ArrowRight")show(index-1);});
+ function drawPlanPlaceholder(svg,status,reason){
+  svg.replaceChildren();
+  const ns="http://www.w3.org/2000/svg";
+  const el=(tag,attrs,label)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(label)e.textContent=label;svg.appendChild(e);return e;};
+  el("rect",{x:175,y:72,width:290,height:270,rx:4,fill:"#eef2f4",stroke:"#405d6c","stroke-width":3});
+  for(let i=1;i<=5;i++){
+   const p=175+i*290/6;
+   el("line",{x1:p,y1:84,x2:p,y2:330,stroke:"#236eaa","stroke-width":2});
+   const q=72+i*270/6;
+   el("line",{x1:187,y1:q,x2:453,y2:q,stroke:"#c34b3f","stroke-width":2});
+  }
+  el("rect",{x:275,y:160,width:90,height:90,fill:"#f4c66a",stroke:"#81551b","stroke-width":3});
+  el("text",{x:320,y:35,"text-anchor":"middle",fill:"#294b5c","font-size":19,"font-weight":"bold"},"پلان شماتیک آموزشی پی");
+  el("text",{x:320,y:375,"text-anchor":"middle",fill:"#b23b32","font-size":15,"font-weight":"bold"},"نمونه مفهومی — بدون مقیاس — غیر اجرایی");
+  if(status)status.textContent=(reason||"اطلاعات ابعاد، پوشش و آرماتور هنوز کامل نیست.")+"؛ این شکل فقط برای آشنایی با اجزای پلان است و هیچ قطر، فاصله یا تعداد میلگردی را تعیین نمی‌کند.";
+ }
+ function drawSectionPlaceholder(svg,status,reason){
+  svg.replaceChildren();
+  const ns="http://www.w3.org/2000/svg";
+  const el=(tag,attrs,label)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(label)e.textContent=label;svg.appendChild(e);return e;};
+  el("rect",{x:155,y:82,width:330,height:220,fill:"#eef2f4",stroke:"#405d6c","stroke-width":3});
+  el("line",{x1:175,y1:255,x2:465,y2:255,stroke:"#236eaa","stroke-width":5});
+  el("line",{x1:175,y1:128,x2:465,y2:128,stroke:"#c34b3f","stroke-width":5});
+  for(let i=0;i<6;i++){
+   const x=190+i*52;
+   el("circle",{cx:x,cy:255,r:6,fill:"#236eaa",stroke:"#174d79","stroke-width":1});
+   el("circle",{cx:x,cy:128,r:6,fill:"#c34b3f",stroke:"#8d3029","stroke-width":1});
+  }
+  el("text",{x:320,y:42,"text-anchor":"middle",fill:"#294b5c","font-size":19,"font-weight":"bold"},"مقطع شماتیک آموزشی پی");
+  el("text",{x:320,y:335,"text-anchor":"middle",fill:"#236eaa","font-size":15},"نمای مفهومی دو شبکه آرماتور");
+  el("text",{x:320,y:375,"text-anchor":"middle",fill:"#b23b32","font-size":15,"font-weight":"bold"},"بدون مقیاس — غیر اجرایی");
+  if(status)status.textContent=(reason||"ضخامت، پوشش‌ها و آرایش دو لایه هنوز کامل نشده است.")+"؛ جایگاه واقعی میلگردها فقط پس از ورود داده‌های پروژه ترسیم می‌شود و این شکل مبنای اجرا نیست.";
+ }
  function drawFootingPlan(){
   const svg=document.getElementById("galleryFootingPlanPreview"),status=document.getElementById("galleryFootingStatus");
   if(!svg)return;
   const get=id=>{const e=document.getElementById(id);return e?String(e.value).trim():"";};
   const n={B:Number(get("footingWidth"))*1000,L:Number(get("footingLength"))*1000,cB:Number(get("footingSideCoverB")),cL:Number(get("footingSideCoverL")),dx:Number(get("footingBarDiaX")),sx:Number(get("footingBarSpacingX")),dz:Number(get("footingBarDiaZ")),sz:Number(get("footingBarSpacingZ"))};
-  if(!Object.values(n).every(Number.isFinite)||n.B<=0||n.L<=0||n.cB<0||n.cL<0||n.dx<=0||n.dz<=0||n.sx<=0||n.sz<=0||2*n.cB>=n.B||2*n.cL>=n.L){svg.replaceChildren();if(status)status.textContent="پلان پی آماده نیست؛ ابعاد پی، قطر و فاصله دو راستا و پوشش جانبی B و L را کامل و معتبر وارد کنید.";return;}
+  if(!Object.values(n).every(Number.isFinite)||n.B<=0||n.L<=0||n.cB<0||n.cL<0||n.dx<=0||n.dz<=0||n.sx<=0||n.sz<=0||2*n.cB>=n.B||2*n.cL>=n.L){drawPlanPlaceholder(svg,status);return;}
   const W=440,H=300,scale=Math.min(W/(n.B+100),H/(n.L+100)),bw=n.B*scale,lh=n.L*scale,x0=(640-bw)/2,y0=(350-lh)/2+22;
   const ns="http://www.w3.org/2000/svg";svg.replaceChildren();
   const el=(tag,attrs)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));svg.appendChild(e);return e;};
   el("rect",{x:x0,y:y0,width:bw,height:lh,rx:2,fill:"#e8edf0",stroke:"#405d6c","stroke-width":3});
   const spanX=n.L-2*(n.cL+n.dx/2),spanZ=n.B-2*(n.cB+n.dz/2);
-  if(spanX<=0||spanZ<=0){svg.replaceChildren();if(status)status.textContent="پوشش جانبی و قطر میلگرد با ابعاد پی سازگار نیست؛ جانمایی ترسیم نشد.";return;}
+  if(spanX<=0||spanZ<=0){drawPlanPlaceholder(svg,status,"پوشش جانبی و قطر میلگرد با ابعاد پی سازگار نیستند");return;}
   const countX=Math.ceil(spanX/n.sx)+1,countZ=Math.ceil(spanZ/n.sz)+1;
-  if(countX>250||countZ>250){svg.replaceChildren();if(status)status.textContent="تعداد میلگردها برای نمایش بیش از حد است؛ فاصله ورودی را بازبینی کنید.";return;}
+  if(countX>250||countZ>250){drawPlanPlaceholder(svg,status,"تعداد میلگردها برای نمایش بیش از حد است؛ فاصله ورودی را بازبینی کنید");return;}
   const xStart=x0+(n.cB+n.dz/2)*scale,xEnd=x0+bw-(n.cB+n.dz/2)*scale,zStart=y0+(n.cL+n.dx/2)*scale,zEnd=y0+lh-(n.cL+n.dx/2)*scale;
   for(let i=0;i<countX;i++){const y=zStart+(zEnd-zStart)*i/(countX-1);el("line",{x1:x0+(n.cB+n.dz/2)*scale,y1:y,x2:x0+bw-(n.cB+n.dz/2)*scale,y2:y,stroke:"#c34b3f","stroke-width":2.2});}
   for(let i=0;i<countZ;i++){const x=xStart+(xEnd-xStart)*i/(countZ-1);el("line",{x1:x,y1:y0+(n.cL+n.dx/2)*scale,x2:x,y2:y0+lh-(n.cL+n.dx/2)*scale,stroke:"#236eaa","stroke-width":2.2});}
@@ -52,7 +85,7 @@
   const svg=document.getElementById("galleryFootingSectionPreview"),status=document.getElementById("galleryFootingSectionStatus");if(!svg)return;
   const get=id=>{const e=document.getElementById(id);return e?String(e.value).trim():"";};
   const n={h:Number(get("footingThickness"))*1000,cover:Number(get("footingRebarCover")),gap:Number(get("footingLayerClearGap")),topCover:Number(get("footingTopCover")),dx:Number(get("footingBarDiaX")),dz:Number(get("footingBarDiaZ")),axis:get("footingBottomLayerAxis")};
-  if(![n.h,n.cover,n.gap,n.topCover,n.dx,n.dz].every(Number.isFinite)||n.h<=0||n.cover<0||n.gap<0||n.topCover<0||n.dx<=0||n.dz<=0||!["X","Z"].includes(n.axis)){svg.replaceChildren();if(status)status.textContent="مقطع دو لایه هنوز قابل ترسیم نیست؛ ضخامت پی، پوشش زیرین، قطرها، راستای لایه زیرین، فاصله آزاد قائم و پوشش رویی را کامل کنید.";return;}
+  if(![n.h,n.cover,n.gap,n.topCover,n.dx,n.dz].every(Number.isFinite)||n.h<=0||n.cover<0||n.gap<0||n.topCover<0||n.dx<=0||n.dz<=0||!["X","Z"].includes(n.axis)){drawSectionPlaceholder(svg,status);return;}
   const bottomDia=n.axis==="X"?n.dx:n.dz,topDia=n.axis==="X"?n.dz:n.dx;
   const bottomCenter=n.cover+bottomDia/2,topCenter=bottomCenter+bottomDia/2+n.gap+topDia/2,actualTopCover=n.h-(topCenter+topDia/2),fits=actualTopCover+1e-9>=n.topCover;
   svg.replaceChildren();const ns="http://www.w3.org/2000/svg";
@@ -76,6 +109,21 @@
  ["footingBottomLayerAxis"].forEach(id=>document.getElementById(id)?.addEventListener("change",drawFootingSection));
  document.getElementById("schematicNext")?.addEventListener("click",drawFootingSection);document.getElementById("schematicPrev")?.addEventListener("click",drawFootingSection);dots.forEach(d=>d.addEventListener("click",drawFootingSection));drawFootingSection();
 
+ function drawGradeBeamPlaceholder(svg,reason){
+  svg.replaceChildren();
+  const ns="http://www.w3.org/2000/svg";
+  const el=(tag,attrs,label)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(label)e.textContent=label;svg.appendChild(e);return e;};
+  el("rect",{x:170,y:70,width:300,height:270,rx:3,fill:"#eef2f4",stroke:"#405d6c","stroke-width":3});
+  el("rect",{x:205,y:105,width:230,height:200,fill:"none",stroke:"#147a55","stroke-width":4});
+  for(let i=0;i<4;i++){
+   const x=225+i*65;
+   el("circle",{cx:x,cy:125,r:7,fill:"#c34b3f",stroke:"#8d3029","stroke-width":1});
+   el("circle",{cx:x,cy:285,r:7,fill:"#236eaa",stroke:"#174d79","stroke-width":1});
+  }
+  el("text",{x:320,y:35,"text-anchor":"middle",fill:"#294b5c","font-size":19,"font-weight":"bold"},"مقطع شماتیک آموزشی شناژ");
+  el("text",{x:320,y:375,"text-anchor":"middle",fill:"#b23b32","font-size":15,"font-weight":"bold"},"بدون مقیاس — غیر اجرایی");
+  el("text",{x:320,y:405,"text-anchor":"middle",fill:"#526b77","font-size":13},reason||"ابعاد و آرایش میلگردها هنوز کامل نشده است");
+ }
  function drawGradeBeamSection(){
   const svg=document.getElementById("galleryGradeBeamPreview");
   if(!svg)return;
@@ -83,7 +131,8 @@
   const read=name=>{const el=form?.elements.namedItem(name);return el&&String(el.value).trim()!==""?Number(el.value):NaN;};
   const n={b:read("gradeBeamWidth")*1000,h:read("gradeBeamHeight")*1000,c:read("gradeBeamCover"),ds:read("gradeBeamStirrupDia"),nt:read("gradeBeamTopBars"),dt:read("gradeBeamTopBarDia"),nb:read("gradeBeamBottomBars"),db:read("gradeBeamBottomBarDia")};
   if(![n.b,n.h,n.c,n.ds,n.nt,n.dt,n.nb,n.db].every(Number.isFinite)||n.b<=0||n.h<=0||n.c<0||n.ds<=0||n.nt<1||n.nb<1||n.dt<=0||n.db<=0){
-   svg.replaceChildren();return;
+   drawGradeBeamPlaceholder(svg,"ورودی‌های ابعاد، پوشش و آرماتور شناژ را کامل کنید");
+   return;
   }
   const ns="http://www.w3.org/2000/svg";svg.replaceChildren();
   const el=(tag,attrs,parent=svg)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));parent.appendChild(e);return e;};
@@ -101,7 +150,8 @@
   const innerWidthMm=n.b-2*n.c-n.ds;
   const hx=innerWidthMm/2,yb=n.c+n.ds/2,yt=n.h-yb;
   if(!(hookAngleDeg>90&&hookAngleDeg<180&&hookExtensionMm>0&&bendRadiusMm>0&&bendRadiusMm<Math.min((n.b-2*n.c-n.ds)/2,(yt-yb)/2))){
-   svg.replaceChildren();text(320,210,"شعاع یا زاویه قلاب برای ترسیم معتبر نیست","middle","#b23b32",15);return;
+   drawGradeBeamPlaceholder(svg,"شعاع خم، زاویه قلاب یا طول دنباله معتبر نیست");
+   return;
   }
   const rad=Math.PI/180,polar=(cx,cy,a)=>[cx+bendRadiusMm*Math.cos(a*rad),cy+bendRadiusMm*Math.sin(a*rad)];
   const h1c=[-hx+6*bendRadiusMm,yb+bendRadiusMm];
