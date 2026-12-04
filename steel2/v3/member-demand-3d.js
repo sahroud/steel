@@ -132,7 +132,7 @@
           localAxesConvention:member.localAxesConvention,
           sectionOrientationVerified:member.sectionOrientationVerified,
           sectionPropertyFingerprint:member.sectionPropertyFingerprint,
-          sectionRollDeg:member.sectionRollDeg,units:member.units};
+          sectionRollDeg:member.sectionRollDeg,units:member.units,candidates:[]};
         COMPONENTS.forEach(k=>row.components[k]=null);
         map.set(member.id,row);
       }else{
@@ -147,8 +147,11 @@
         const candidate=member.extrema[k],old=row.components[k];
         if(!old||candidate.absolute>old.absolute)row.components[k]={...candidate,combination:result.caseLabel,caseId:result.caseId};
       });
+      member.samples.forEach(sample=>row.candidates.push({combinationId:result.caseId,combination:result.caseLabel,x:sample.x,values:Object.fromEntries(COMPONENTS.map(k=>[k,sample[k]]))}));
     }));
-    return {success:true,caseCount:recovered.length,memberCount:map.size,members:[...map.values()],
+    const caseIds=recovered.map(result=>result.caseId);
+    if(new Set(caseIds).size!==caseIds.length)throw new Error("شناسه ترکیب بار در پوش تقاضا تکراری است.");
+    return {success:true,caseCount:recovered.length,caseIds,memberCount:map.size,members:[...map.values()],
       cases:recovered,units:{force:"N",moment:"N.m",length:"m"},
       note:"پوش تقاضا مؤلفه‌به‌مؤلفه و بین ترکیبات بار است؛ مشخصات محور و جهت نصب مقطع نیز از همه ترکیبات کنترل و در خلاصه عضو حفظ شده‌اند. مؤلفه‌های حاکم ممکن است از ترکیبات متفاوت باشند و نباید به‌عنوان یک حالت هم‌زمان ترکیب شوند."};
   }
