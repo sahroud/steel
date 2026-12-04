@@ -180,3 +180,12 @@ test("requires documented applicability decisions when a stability mode is decla
  assert.ok(r.rows[0].issues.some(x=>x.includes("دلیل عدم شمول")));
  assert.ok(r.rows[0].issues.some(x=>x.includes("مرجع تعیین عدم شمول")));
 });
+
+test("allows effective buckling lengths above physical member length when explicitly specified",()=>{
+ const {model,demand}=fixture();
+ model.members[0].stability.compression.effectiveLengthY_m=7.2;
+ model.members[0].stability.compression.effectiveLengthZ_m=6.5;
+ const r=api.audit(model,demand);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("effectiveLengthY_m")),false);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("effectiveLengthZ_m")),false);
+});
