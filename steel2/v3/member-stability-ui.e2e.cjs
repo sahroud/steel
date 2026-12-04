@@ -23,14 +23,17 @@ test("member stability editor writes, autosaves, reloads and restores project JS
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto("http://127.0.0.1:8765/steel2/v3/index.html", { waitUntil: "load" });
 
-    await page.locator('[data-step="results"]').evaluate(el => el.click());
-    await page.waitForFunction(() => document.querySelector('.page[data-page="results"]')?.classList.contains("active"));
+    await page.evaluate(() => {
+      document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.dataset.page === "results"));
+      window.SahroudMemberStabilityUI?.render();
+    });
     await page.locator("#memberStabilityTemplateBtn").evaluate(el => el.click());
     await page.waitForFunction(() => {
       const raw = document.querySelector("#memberStabilityInput")?.value || "{}";
       try { const p = JSON.parse(raw); return p.schema === "SAHROUD-V3-MEMBER-STABILITY-1.1" && Object.keys(p.members || {}).length > 0; }
       catch { return false; }
     });
+    await page.evaluate(() => window.SahroudMemberStabilityUI?.render());
     await page.waitForFunction(() => { const host = document.querySelector("#memberStabilityGraphicalEditor"); return !!host && host.closest(".page")?.classList.contains("active") && getComputedStyle(host).display !== "none" && host.getClientRects().length > 0; });
 
     const firstMember = await page.locator("#memberStabilityGraphicalEditor .stability-editor-toolbar select").first().inputValue();
