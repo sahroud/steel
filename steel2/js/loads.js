@@ -417,6 +417,34 @@
         }
     }
 
+    // Validate the editable coefficients without upgrading the code status.
+    // These rows are deliberately gravity-only drafts; they are not code combinations.
+    function validateCombinationRows(rows) {
+        if (!Array.isArray(rows) || rows.length !== combinations.length) {
+            return "فهرست ترکیبات بار ناقص یا نامعتبر است.";
+        }
+        for (const [index, row] of rows.entries()) {
+            if (!row || [row.dead, row.live, row.snow].some(
+                value => !Number.isFinite(value) || value < 0
+            )) {
+                return "ضرایب ترکیب بار " + (index + 1) + " باید عددی و غیرمنفی باشند.";
+            }
+            if (row.dead === 0 && row.live === 0 && row.snow === 0) {
+                return "ترکیب بار " + (index + 1) + " نمی‌تواند همه ضرایب صفر داشته باشد.";
+            }
+            if (
+                row.classification !== "preliminary-gravity-only" ||
+                row.status !== "not-code-verified" ||
+                row.includesWind !== false ||
+                row.includesSeismic !== false ||
+                row.liveLoadKind !== "Lr"
+            ) {
+                return "وضعیت ترکیب بار " + (index + 1) + " نباید بدون بازبینی مستند از حالت مقدماتی تغییر کند.";
+            }
+        }
+        return "";
+    }
+
     function validate() {
         const data = readInputs();
 
@@ -447,13 +475,8 @@
             return "مقدار بار باد معتبر نیست.";
         }
 
-        for (const item of data.combinations || []) {
-            if ([item.dead, item.live, item.snow].some(
-                v => !Number.isFinite(v) || v < 0
-            )) {
-                return "ضرایب ترکیب بار باید عددی و غیرمنفی باشند.";
-            }
-        }
+        const combinationError = validateCombinationRows(data.combinations);
+        if (combinationError) return combinationError;
 
         return "";
     }
@@ -788,7 +811,8 @@
         setData,
         validate,
         check,
-        syncLegacyInputs
+        syncLegacyInputs,
+        validateCombinationRows
     };
 
     document.addEventListener("DOMContentLoaded", init);
