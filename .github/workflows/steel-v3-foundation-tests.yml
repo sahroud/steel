@@ -19,6 +19,7 @@ on:
       - "steel2/v3/member-stability-input.js"
       - "steel2/v3/member-stability-ui.js"
       - "steel2/v3/member-stability-ui.e2e.cjs"
+      - "steel2/v3/member-design-pipeline.e2e.cjs"
       - "steel2/v3/member-stability-input.test.cjs"
       - "steel2/v3/load-generator.js"
       - "steel2/v3/load-generator.test.cjs"
@@ -137,6 +138,7 @@ jobs:
           node --check steel2/v3/member-stability-input.js
           node --check steel2/v3/member-stability-ui.js
           node --check steel2/v3/member-stability-ui.e2e.cjs
+          node --check steel2/v3/member-design-pipeline.e2e.cjs
           node --check steel2/v3/member-stability-input.test.cjs
           node --check steel2/v3/engine-core.js
           node --check steel2/v3/engine-core.test.cjs
@@ -203,6 +205,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run member stability browser persistence test
         run: node --test steel2/v3/member-stability-ui.e2e.cjs
+      - name: Run member analysis-to-readiness browser pipeline test
+        run: node --test steel2/v3/member-design-pipeline.e2e.cjs
       - name: Run schematic gallery regression tests
         run: node --test steel2/v3/foundation-schematic-gallery.test.cjs
       - name: Run overhead crane runway geometry tests
