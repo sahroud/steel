@@ -269,6 +269,13 @@
 <button type="button" id="loadCombinationAnalyzeBtn" class="primary">تحلیل ترکیبات واردشده</button>
 <button type="button" id="downloadCombinationReactionsBtn" class="secondary" disabled>دریافت دفتر واکنش‌ها (JSON)</button>
 <div id="loadCombinationAnalysisResult" class="readiness" style="white-space:pre-wrap" aria-live="polite"></div></div>
+<div class="callout"><b>ورودی پایداری و مهاربندی اعضا</b>
+<p>پس از تولید هندسه، قالبی با شناسه واقعی تمام اعضا بسازید. برای کمانش محوری، کمانش پیچشی‌ـ‌جانبی و کمانش پیچشی/خمشی‌ـ‌پیچشی، شمول کنترل، طول‌های مؤثر/مهارنشده، تأیید مهار و منبع مستند باید برای هر عضو تعیین شود. هیچ طول یا وضعیت مهاری به‌صورت خودکار حدس زده نمی‌شود.</p>
+<button type="button" id="memberStabilityTemplateBtn" class="secondary">ساخت قالب ورودی پایداری اعضای مدل</button>
+<div id="memberStabilityTemplateResult" class="readiness" aria-live="polite"></div>
+<label class="wide">داده پایداری اعضا (JSON) — ذخیره خودکار و همراه فایل پروژه
+<textarea name="memberStabilityInput" id="memberStabilityInput" rows="10" spellcheck="false" placeholder='{"schema":"SAHROUD-V3-MEMBER-STABILITY-1.0","members":{}}'>{}</textarea></label>
+<p class="hint">اگر applicable برابر true باشد، طول‌ها و مدرک مهار الزامی است. اگر false باشد، دلیل و مرجع عدم شمول الزامی است. ورودی این بخش پس از بازیابی تقاضا به ممیزی اعضا منتقل می‌شود؛ تکمیل آن به‌تنهایی به معنی محاسبه ظرفیت نیست.</p></div>
 <div class="callout"><b>استخراج تقاضای داخلی اعضا</b>
 <p>پس از تحلیل ترکیبات، نیروی محوری، برش‌های محلی، پیچش و لنگرهای خمشی در طول اعضا از تعادل قطعه‌ای بازیابی می‌شوند. این خروجی تقاضاست، نه کنترل ظرفیت یا تأیید آیین‌نامه‌ای.</p>
 <button type="button" id="memberDemandRecoverBtn" class="secondary">بازیابی تقاضای داخلی اعضا</button>
@@ -290,7 +297,7 @@
 <script src="load-generator-self-test.js?v=20261201-2" defer></script>
 <script src="engine-adapter.js?v=20261201-2" defer></script>
 <script src="section-profile-generator.js?v=20261201-2" defer></script>
-<script src="section-geometry.js?v=20261201-2"></script><script src="app.js?v=20261204-2" defer></script><script src="climate-profile.js?v=20261201-2" defer></script><script src="crane-input-review.js?v=20261204-1" defer></script>
+<script src="section-geometry.js?v=20261201-2"></script><script src="app.js?v=20261204-3" defer></script><script src="climate-profile.js?v=20261201-2" defer></script><script src="crane-input-review.js?v=20261204-1" defer></script>
 <script src="crane-wheel-actions.js?v=20261204-1" defer></script><script src="project-audit.js?v=20261201-2" defer></script><script src="foundation-bbs.js?v=20261201-2" defer></script><script src="foundation-tie-beams.js?v=20261201-2" defer></script><script src="foundation-tie-beam-section.js?v=20261201-3" defer></script><script src="foundation-grade-beam-bars.js?v=20261201-1" defer></script><script src="foundation-grade-beam-stirrups.js?v=20261203-1" defer></script><script src="foundation-tie-beam-shear.js?v=20261201-2" defer></script><script src="foundation-tie-beam-section-ui.js?v=20261201-3" defer></script><script src="foundation-tie-beam-shear-ui.js?v=20261201-2" defer></script><script src="schematic-gallery.js?v=20261203-1" defer></script><script src="foundation-tie-beams-ui.js?v=20261201-2" defer></script><script src="foundation-bbs-ui.js?v=20261203-1" defer></script><script src="foundation-anchorage-review.js?v=20261202-1" defer></script><script src="foundation-rebar.js?v=20261202-1" defer></script><script src="foundation-flexure.js?v=20261201-7" defer></script><script src="foundation-punching.js?v=20261201-4" defer></script><script src="foundation-one-way-shear.js?v=20261201-4" defer></script><script src="foundation-rebar-self-test.js?v=20261201-2" defer></script><script src="reaction-combo-store.js?v=20261204-1" defer></script><script src="foundation-screen.js?v=20261204-1" defer></script><script src="foundation-settlement-review.js?v=20261202-1" defer></script>
 
 <script>
