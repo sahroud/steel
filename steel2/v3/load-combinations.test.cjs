@@ -65,3 +65,30 @@ test("real solver response obeys linear superposition for a cantilever reference
  const w=singleWind.displacements.find(x=>x.nodeId==="B").values;
  for(let i=0;i<6;i++)assert.ok(Math.abs(atB[i]-(1.2*d[i]+1.6*l[i]+0.5*w[i]))<1e-9,"DOF "+i+" failed linear superposition");
 });
+
+function ledgerEngine(rows){
+ return {analyze(){return {success:true,equilibrium:{ok:true},supportReactionsAll:rows};}};
+}
+const supportRow=(nodeId="A",fixedDofs=[0,1,2,3,4,5])=>({
+ nodeId,values:[0,0,1000,0,0,0],fixedDofs
+});
+test("reaction ledger rejects duplicate support rows instead of silently accepting the first",()=>{
+ const out=analyzeBatch({cases:cases(),combinations:[combo()],engine:ledgerEngine([supportRow(),supportRow()]),solverOptions:{supports:options.supports}});
+ assert.equal(out.results[0].supportReactionLedgerAudit.complete,false);
+ assert.ok(out.results[0].supportReactionLedgerAudit.issues.some(x=>x.includes("تکراری")));
+});
+test("reaction ledger rejects unknown or unexpected support nodes",()=>{
+ const out=analyzeBatch({cases:cases(),combinations:[combo()],engine:ledgerEngine([supportRow(),supportRow("NOT_A_SUPPORT")]),solverOptions:{supports:options.supports}});
+ assert.equal(out.results[0].supportReactionLedgerAudit.complete,false);
+ assert.ok(out.results[0].supportReactionLedgerAudit.issues.some(x=>x.includes("ناشناخته")||x.includes("مورد انتظار")));
+});
+test("reaction ledger requires the solver fixed DOFs to match the declared support",()=>{
+ const out=analyzeBatch({cases:cases(),combinations:[combo()],engine:ledgerEngine([supportRow("A",[0,1,2])]),solverOptions:{supports:options.supports}});
+ assert.equal(out.results[0].supportReactionLedgerAudit.complete,false);
+ assert.ok(out.results[0].supportReactionLedgerAudit.issues.some(x=>x.includes("درجات آزادی مقید")));
+});
+test("reaction ledger reports missing support records",()=>{
+ const out=analyzeBatch({cases:cases(),combinations:[combo()],engine:ledgerEngine([]),solverOptions:{supports:options.supports}});
+ assert.equal(out.results[0].supportReactionLedgerAudit.complete,false);
+ assert.ok(out.results[0].supportReactionLedgerAudit.issues.some(x=>x.includes("موجود نیست")));
+});
