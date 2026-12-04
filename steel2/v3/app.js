@@ -249,6 +249,8 @@ document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()
    deadLoad:field("deadLoad").value,liveLoad:field("liveLoad").value,snowLoad:field("snowLoad").value,
    snowRegion:field("snowRegion").value,snowImportance:field("snowImportance").value,snowExposure:field("snowExposure").value,
    snowThermal:field("snowThermal").value,roofSurface:field("roofSurface").value,roofSlope:field("roofSlope").value,
+   snowUnbalancedLeftFactor:field("snowUnbalancedLeftFactor").value,snowUnbalancedRightFactor:field("snowUnbalancedRightFactor").value,
+   snowUnbalancedEdition:field("snowUnbalancedEdition").value,snowUnbalancedReference:field("snowUnbalancedReference").value,
    windwardWallNet:field("windwardWallNet").value,leewardWallNet:field("leewardWallNet").value,
    windwardRoofNet:field("windwardRoofNet").value,leewardRoofNet:field("leewardRoofNet").value,
    windwardEndWallNet:field("windwardEndWallNet").value,leewardEndWallNet:field("leewardEndWallNet").value
