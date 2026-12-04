@@ -9,6 +9,8 @@ on:
       - "steel2/v3/schematic-gallery.js"
       - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
+      - "steel2/v3/load-generator.js"
+      - "steel2/v3/load-generator.test.cjs"
       - "steel2/v3/load-combinations.js"
       - "steel2/v3/load-combinations.test.cjs"
       - "steel2/v3/member-demand-3d.js"
@@ -97,6 +99,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check steel2/v3/app.js
+          node --check steel2/v3/load-generator.js
+          node --check steel2/v3/load-generator.test.cjs
           node --check steel2/v3/load-combinations.js
           node --check steel2/v3/member-demand-3d.js
           node --check steel2/v3/member-demand-3d.test.cjs
@@ -163,6 +167,8 @@ jobs:
           PY
       - name: Run schematic gallery regression tests
         run: node --test steel2/v3/foundation-schematic-gallery.test.cjs
+      - name: Run traceable asymmetric snow load generator tests
+        run: node --test steel2/v3/load-generator.test.cjs
       - name: Run traceable load-combination engine tests
         run: node --test steel2/v3/load-combinations.test.cjs
       - name: Run reaction combination persistence tests
