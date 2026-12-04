@@ -226,5 +226,6 @@
   makeEndWallWindCase("WIND_FROM_REAR",false);
   return {cases,rows:ordered.map((r,i)=>({row:r.key,tributaryWidth_m:tributary.get(r.key)})),snow:{ground_kN_m2:snowGround,importanceFactor:snowImportance,exposureFactor:snowExposure,thermalFactor:snowThermal,slopeAngle_deg:alpha,slopeFactor:snowSlope,balancedRoof_kN_m2:snowRoof,region:snowRegion},scope:"بار مرده، زنده و برف متوازن روی پرلین‌ها؛ در صورت ورود ضرایب و مرجع صریح کاربر، دو الگوی برف نامتوازن قابل تولید است؛ ضرایب آن از آیین‌نامه استخراج یا تأیید خودکار نمی‌شوند. باد عرضی روی ستون‌ها و رفترهای قاب‌های اصلی و باد طولی روی قیدها و تیر لبه دیوارهای انتهایی با فشار خالص ورودی کاربر. فشارها باید قبلاً طبق مبحث ششم تعیین شوند. باد طولی سقف، اثرات دینامیکی، پیچش کلی، اجزای فرعی و ترکیبات بار هنوز پوشش داده نشده‌اند."};
  }
- root.SahroudSteelLoads={generate};\n if(typeof module!=="undefined"&&module.exports)module.exports={generate};
+ root.SahroudSteelLoads={generate};
+ if(typeof module!=="undefined"&&module.exports)module.exports={generate};
 })(window);
