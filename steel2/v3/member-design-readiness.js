@@ -7,7 +7,7 @@
  "use strict";
  const ACTIONS=["N","Vy","Vz","T","My","Mz"];
  const POSITIVE_SECTION=["A","Iy","Iz","J","E","G"];
- const MODULI=["SxTop","SxBottom","Sy"];
+ const MODULI=["Wel_y","Wel_z"];
  const finitePositive=v=>((typeof v==="number"&&Number.isFinite(v))||
   (typeof v==="string"&&v.trim()!==""&&Number.isFinite(Number(v))))&&Number(v)>0;
  const finiteValue=v=>(typeof v==="number"&&Number.isFinite(v))||
