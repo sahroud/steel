@@ -7,7 +7,7 @@ let index=0,timer=null;
 const key="sahroudSteel.v3.project";
 const field=name=>form.elements.namedItem(name);
 function data(){const out={schema:"sahroud-steel-project",version:3,updatedAt:new Date().toISOString(),inputs:{}};for(const el of form.elements){if(!el.name)continue;out.inputs[el.name]=el.value;}if(window.SahroudEngineAdapter)out.engineBridge=window.SahroudEngineAdapter.toLegacyPayload(out);return out;}
-function buildProjectGeometry(){const result=buildProjectGeometry();if(String(field("crane").value||"none")!=="none"){if(!window.SahroudCraneRunwayGeometry)throw Error("ماژول هندسه تیر حمال جرثقیل بارگذاری نشده است.");const runway=window.SahroudCraneRunwayGeometry.attach(result.model,data().inputs);result.model=runway.model;result.craneRunway=runway;result.groups=result.model.members.reduce((o,m)=>(o[m.sectionKey]=(o[m.sectionKey]||0)+1,o),{});result.validation.nodeCount=result.model.nodes.length;result.validation.memberCount=result.model.members.length;result.validation.valid=result.validation.valid&&runway.status==="geometry_only_unverified";}return result;}
+function buildProjectGeometry(){const result=window.SahroudSteelGeometry.build(data());if(String(field("crane").value||"none")!=="none"){if(!window.SahroudCraneRunwayGeometry)throw Error("ماژول هندسه تیر حمال جرثقیل بارگذاری نشده است.");const runway=window.SahroudCraneRunwayGeometry.attach(result.model,data().inputs);result.model=runway.model;result.craneRunway=runway;result.groups=result.model.members.reduce((o,m)=>(o[m.sectionKey]=(o[m.sectionKey]||0)+1,o),{});result.validation.nodeCount=result.model.nodes.length;result.validation.memberCount=result.model.members.length;result.validation.valid=result.validation.valid&&runway.status==="geometry_only_unverified";}return result;}
 function setStatus(s){document.getElementById("saveState").textContent=s;}
 function saveLocal(){try{localStorage.setItem(key,JSON.stringify(data()));setStatus("ذخیره خودکار انجام شد");}catch(e){setStatus("ذخیره خودکار در این مرورگر در دسترس نیست؛ فایل JSON بگیرید");}}
 function schedule(){clearTimeout(timer);setStatus("در حال ذخیره…");timer=setTimeout(saveLocal,450);}
@@ -144,6 +144,7 @@ document.getElementById("stabilityScreenBtn").addEventListener("click",()=>{
   const catalog=JSON.parse(document.getElementById("sectionCatalogInput").value);
   const built=buildProjectGeometry();
   if(!built.validation.valid)throw Error("هندسه معتبر نیست: "+built.validation.errors.join("؛ "));
+  if(built.craneRunway)throw Error("تحلیل جرثقیل تا زمان مدل‌سازی ریل، خروج از محور/کنسول، مهار جانبی و آزادسازی واقعی اتصال تیر حمال مسدود است. هندسه فعلی فقط برای بازبینی سه‌بعدی است.");
   const model=built.model;
   const resolver=window.SahroudSteelSections.resolve(model,catalog);
   const supports=window.SahroudSteelSections.supports(model,field("baseCondition").value);
@@ -200,6 +201,7 @@ document.getElementById("roofGravityAnalyzeBtn").addEventListener("click",()=>{
   if(!window.SahroudSteel3D||!window.SahroudSteelSections||!window.SahroudSteelGeometry||!window.SahroudSteelLoads)throw Error("موتور تحلیل، بانک مقاطع، مولد هندسه یا مولد بارگذاری بارگذاری نشده است.");
   const built=buildProjectGeometry();
   if(!built.validation.valid)throw Error("هندسه معتبر نیست: "+built.validation.errors.join("؛ "));
+  if(built.craneRunway)throw Error("تحلیل بارگذاری جرثقیل تا تکمیل مدل ریل، اتصال، مهار جانبی و اثر خروج از محور مجاز نیست.");
   // Rebuild load cases from the current form values to prevent stale geometry or loads.
   const generated=window.SahroudSteelLoads.generate(built.model,{
    deadLoad:field("deadLoad").value,liveLoad:field("liveLoad").value,snowLoad:field("snowLoad").value,snowRegion:field("snowRegion").value,snowImportance:field("snowImportance").value,snowExposure:field("snowExposure").value,snowThermal:field("snowThermal").value,roofSurface:field("roofSurface").value,roofSlope:field("roofSlope").value,snowUnbalancedLeftFactor:field("snowUnbalancedLeftFactor").value,snowUnbalancedRightFactor:field("snowUnbalancedRightFactor").value,snowUnbalancedEdition:field("snowUnbalancedEdition").value,snowUnbalancedReference:field("snowUnbalancedReference").value,windwardWallNet:field("windwardWallNet").value,leewardWallNet:field("leewardWallNet").value,windwardRoofNet:field("windwardRoofNet").value,leewardRoofNet:field("leewardRoofNet").value,windwardEndWallNet:field("windwardEndWallNet").value,leewardEndWallNet:field("leewardEndWallNet").value
@@ -247,6 +249,7 @@ document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()
   if(!Array.isArray(payload.combinations)||!payload.combinations.length)throw Error("آرایه combinations را با حداقل یک ترکیب مستند وارد کنید.");
   const built=buildProjectGeometry();
   if(!built.validation.valid)throw Error("هندسه معتبر نیست: "+built.validation.errors.join("؛ "));
+  if(built.craneRunway)throw Error("تحلیل ترکیبات بار با جرثقیل تا تأیید مسیر بار، ریل و اتصالات مسدود است.");
   const generated=window.SahroudSteelLoads.generate(built.model,{
    deadLoad:field("deadLoad").value,liveLoad:field("liveLoad").value,snowLoad:field("snowLoad").value,
    snowRegion:field("snowRegion").value,snowImportance:field("snowImportance").value,snowExposure:field("snowExposure").value,
