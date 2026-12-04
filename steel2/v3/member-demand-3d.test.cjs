@@ -74,3 +74,14 @@ test("exports all six simultaneous force components for every combination and st
  assert.ok(member.candidates.some(x=>x.combinationId==="ULS-B"));
  assert.deepEqual(Object.keys(member.candidates[0].values),["N","Vy","Vz","T","My","Mz"]);
 });
+
+test("preserves the canonical resolved section fingerprint through demand recovery",()=>{
+ const model=makeModel();
+ const canonical='["SAHROUD-SECTION-SI-v1","IPE300",0.00524]';
+ model.members[0].sectionProperties={profile:"IPE300",A:0.00524,sectionPropertyFingerprint:canonical};
+ model.members[0].sectionPropertyFingerprint=canonical;
+ const result=engine.analyze(model,options);
+ const recovered=api.extractCase(result,model).members[0];
+ assert.equal(recovered.sectionPropertyFingerprint,canonical);
+ assert.equal(recovered.sectionProperties.sectionPropertyFingerprint,canonical);
+});
