@@ -207,3 +207,29 @@ test("does not accept candidate geometry braces as verified member restraint evi
  assert.equal(r.designComplete,false);
  assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
 });
+
+
+test("v1.1 detailed stability schema fails closed until end conditions, K factors, restraint stations and load position are documented",()=>{
+ const {model,demand}=fixture(),s=model.members[0].stability;
+ s.schemaVersion="SAHROUD-V3-MEMBER-STABILITY-1.1";
+ s.compression.effectiveLengthMethod="effective-length-factor";
+ s.compression.effectiveLengthMethodSource="approved calculation note";
+ s.lateralTorsional={applicable:true,unbracedLength_m:6,restraintVerified:true,restraintSource:"approved drawing"};
+ let r=api.audit(model,demand);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("ضریب طول مؤثر")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("بازه‌بندی طول مهارنشده")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("محل اعمال بار نسبت به مرکز برش")));
+ s.compression.effectiveLengthFactorY=1;s.compression.effectiveLengthFactorZ=1;
+ for(const axis of ["y","z"])for(const end of ["start","end"])
+  s.compression.endConditions[axis][end]={restraintType:"pinned",source:"connection drawing D-01"};
+ s.lateralTorsional.segments=[{startStation_m:0,endStation_m:6,source:"approved drawing D-02"}];
+ s.lateralTorsional.restraintPoints=[{station_m:3,direction:"lateral",restraintType:"brace",stiffnessValue:1000,stiffnessUnit:"N/m",connectionDetail:"brace-to-rafter connection D-02",verified:true,source:"approved drawing D-02"}];
+ s.lateralTorsional.loadApplication={position:"top-flange",eccentricityFromShearCenter_m:0.1,source:"load application detail D-03"};
+ r=api.audit(model,demand);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("ضریب طول مؤثر")),false);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("بازه‌بندی طول مهارنشده")),false);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("محل اعمال بار نسبت به مرکز برش")),false);
+ assert.equal(r.designComplete,false);
+ assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
+});
