@@ -61,7 +61,34 @@ function validate(model,c){
  });
  return {valid:errors.length===0,errors,warnings,groups:keys};
 }
-function resolve(model,c){const v=validate(model,c);if(!v.valid)throw Error(v.errors.join(" "));const E=Number(c.material.E_GPa)*1e9,G=Number(c.material.G_GPa)*1e9,map={};const cm3=v=>Number.isFinite(Number(v))&&Number(v)>0?Number(v)*1e-6:null;v.groups.forEach(k=>{const p=c.groups[k];map[k]={E,G,A:Number(p.A_cm2)*1e-4,Iy:Number(p.Iy_cm4)*1e-8,Iz:Number(p.Iz_cm4)*1e-8,J:Number(p.J_cm4)*1e-8,profile:String(p.profile||""),SxTop:cm3(p.SxTop_cm3),SxBottom:cm3(p.SxBottom_cm3),Sy:cm3(p.Sy_cm3),Wel_y:cm3(p.Wel_y_cm3),Wel_z:cm3(p.Wel_z_cm3),Wpl_y:cm3(p.Wpl_y_cm3),Wpl_z:cm3(p.Wpl_z_cm3),mass_kg_m:Number(p.mass_kg_m)||null,Av_over_V_1_m:Number(p.Av_over_V_1_m)||null,Iw_m6:Number(p.Iw_mm6_x1e6)>0?Number(p.Iw_mm6_x1e6)*1e-12:null,geometryType:String(p.geometryType||""),geometryDimensionsMm:p.geometryDimensionsMm||null,sectionRollDeg:Number(p.sectionRollDeg??0),sectionOrientationVerified:p.orientationVerified===true,sectionOrientationSource:String(p.orientationSource||""),sectionPropertySource:String(p.source||""),sectionPropertyRevision:String(p.sourceRevision||""),sectionPropertyUrl:String(p.sourceUrl||"")};});return m=>map[m.sectionKey]||null;}
+function resolve(model,c){
+ const v=validate(model,c);if(!v.valid)throw Error(v.errors.join(" "));
+ const E=Number(c.material.E_GPa)*1e9,G=Number(c.material.G_GPa)*1e9,map={};
+ const cm3=value=>Number.isFinite(Number(value))&&Number(value)>0?Number(value)*1e-6:null;
+ v.groups.forEach(k=>{
+  const p=c.groups[k],resolved={E,G,A:Number(p.A_cm2)*1e-4,Iy:Number(p.Iy_cm4)*1e-8,
+   Iz:Number(p.Iz_cm4)*1e-8,J:Number(p.J_cm4)*1e-8,profile:String(p.profile||""),
+   SxTop:cm3(p.SxTop_cm3),SxBottom:cm3(p.SxBottom_cm3),Sy:cm3(p.Sy_cm3),
+   Wel_y:cm3(p.Wel_y_cm3),Wel_z:cm3(p.Wel_z_cm3),Wpl_y:cm3(p.Wpl_y_cm3),Wpl_z:cm3(p.Wpl_z_cm3),
+   mass_kg_m:Number(p.mass_kg_m)||null,Av_over_V_1_m:Number(p.Av_over_V_1_m)||null,
+   Iw_m6:Number(p.Iw_mm6_x1e6)>0?Number(p.Iw_mm6_x1e6)*1e-12:null,
+   geometryType:String(p.geometryType||""),geometryDimensionsMm:p.geometryDimensionsMm||null,
+   sectionRollDeg:Number(p.sectionRollDeg??0),sectionOrientationVerified:p.orientationVerified===true,
+   sectionOrientationSource:String(p.orientationSource||""),sectionPropertySource:String(p.source||""),
+   sectionPropertyRevision:String(p.sourceRevision||""),sectionPropertyUrl:String(p.sourceUrl||"")};
+  // Canonical equality token, not a cryptographic integrity hash. It lets the demand
+  // audit detect stale section data without silently accepting changed properties.
+  const dimensions=Object.entries(resolved.geometryDimensionsMm||{}).sort((a,b)=>a[0].localeCompare(b[0]));
+  resolved.sectionPropertyFingerprint=JSON.stringify(["SAHROUD-SECTION-SI-v1",resolved.profile,
+   resolved.A,resolved.Iy,resolved.Iz,resolved.J,resolved.E,resolved.G,resolved.SxTop,
+   resolved.SxBottom,resolved.Sy,resolved.Wel_y,resolved.Wel_z,resolved.Wpl_y,resolved.Wpl_z,
+   resolved.mass_kg_m,resolved.Av_over_V_1_m,resolved.Iw_m6,resolved.geometryType,dimensions,
+   resolved.sectionRollDeg,resolved.sectionOrientationVerified,resolved.sectionOrientationSource,
+   resolved.sectionPropertySource,resolved.sectionPropertyRevision,resolved.sectionPropertyUrl]);
+  map[k]=resolved;
+ });
+ return m=>map[m.sectionKey]||null;
+}
 function supports(model,condition){const fixedDofs=condition==="fixed"?[0,1,2,3,4,5]:[0,1,2];return (model.supportNodes||[]).map(nodeId=>({nodeId,fixedDofs:[...fixedDofs]}));}
 function assignProfile(catalog,group,profileName){const p=IPE.find(x=>x.name===profileName);if(!p)throw Error("مقطع در بانک استاندارد IPE یافت نشد.");if(!GROUPS[group])throw Error("گروه عضو نامعتبر است.");catalog.groups[group]={profile:p.name,A_cm2:p.A_cm2,Iy_cm4:p.Iy_cm4,Iz_cm4:p.Iz_cm4,J_cm4:p.J_cm4,SxTop_cm3:null,SxBottom_cm3:null,Sy_cm3:null,Wel_y_cm3:p.Wel_y_cm3,Wel_z_cm3:p.Wel_z_cm3,Wpl_y_cm3:p.Wpl_y_cm3,Wpl_z_cm3:p.Wpl_z_cm3,mass_kg_m:p.mass_kg_m,Av_over_V_1_m:p.Av_over_V_1_m,Iw_mm6_x1e6:p.Iw_mm6_x1e6,geometryType:p.geometryType,geometryDimensionsMm:{h:p.H_mm,b:p.B_mm,tw:p.Tw_mm,tf:p.Tf_mm},sectionRollDeg:0,orientationVerified:false,orientationSource:"",source:p.source,sourceRevision:p.sourceRevision,sourceUrl:p.sourceUrl};return catalog;}
 root.SahroudSteelSections={groups:GROUPS,profiles:{IPE},template,validate,resolve,supports,assignProfile};
