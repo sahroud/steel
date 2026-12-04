@@ -21,6 +21,7 @@ function invalidateAnalysisResults(){
   window.SahroudSteelV3ReactionCombos=null;
   window.SahroudSteelV3CombinationResults=null;
   window.SahroudSteelV3MemberDemand=null;
+  window.SahroudSteelV3MemberReadiness=null;
   const ids=["roofGravityAnalysisResult","foundationReactionResult","reactionComboResult","reactionComboEnvelopeResult"];
   ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ تحلیل قبلی باطل شد. برای استفاده از واکنش‌ها، تحلیل را دوباره اجرا کنید.";});
   const node=document.getElementById("foundationReactionNode");
@@ -256,6 +257,17 @@ document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()
   const check=window.SahroudSteelSections.validate(built.model,catalog);
   if(!check.valid)throw Error("تحلیل ترکیبات به علت نقص مقاطع متوقف شد: "+check.errors.slice(0,8).join("؛ "));
   const resolver=window.SahroudSteelSections.resolve(built.model,catalog);
+  const fingerprint=properties=>JSON.stringify(Object.keys(properties).sort().map(key=>[key,properties[key]]));
+  Object.values(generated.cases).forEach(item=>{
+   if(!item?.model||!Array.isArray(item.model.members))throw Error("مدل عضو برای ثبت شناسنامه مقطع در حالت بار موجود نیست.");
+   item.model.members=item.model.members.map(member=>{
+    const properties=resolver(member);
+    if(!properties)throw Error("خواص مقطع برای عضو "+member.id+" قابل بازیابی نیست.");
+    const id=fingerprint(properties);
+    const sectionProperties={...properties,sectionPropertyFingerprint:id};
+    return {...member,sectionProperties,sectionPropertyFingerprint:id,sectionOrientationVerified:false,sectionRollDeg:0,sectionOrientationSource:"solver-default-roll-unverified"};
+   });
+  });
   const supports=window.SahroudSteelSections.supports(built.model,field("baseCondition").value);
   if(!supports.length||supports.length!==built.model.supportNodes.length)throw Error("تکیه‌گاه‌ها ناقص یا نامعتبرند.");
   const batch=window.SahroudSteelCombinations.analyzeBatch({
@@ -264,6 +276,7 @@ document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()
   });
   window.SahroudSteelV3CombinationResults=batch.results;
   window.SahroudSteelV3MemberDemand=null;
+  window.SahroudSteelV3MemberReadiness=null;
   const lines=batch.results.map(r=>{
    const eq=r.equilibrium?.ok?"تعادل برقرار":"تعادل ناموفق";
    const status=r.combinationStatus==="verified"?"مرجع با تأیید بازبین واردکننده":"مرجع تأییدنشده";
@@ -299,6 +312,15 @@ document.getElementById("memberDemandRecoverBtn").addEventListener("click",()=>{
   const packageResult=window.SahroudMemberDemand3D.envelope(results,referenceModel);
   if(!packageResult.success||!packageResult.members.length)throw Error("بسته تقاضای داخلی اعضا کامل نیست.");
   window.SahroudSteelV3MemberDemand=packageResult;
+  if(!window.SahroudMemberDesignReadiness)throw Error("ممیزی آمادگی طراحی اعضا بارگذاری نشده است.");
+  const demandById=new Map(packageResult.members.map(member=>[String(member.id),member]));
+  const auditModel={...referenceModel,members:referenceModel.members.map(member=>{
+   const demandMember=demandById.get(String(member.id));
+   return {...member,localAxes:demandMember?.localAxes||null,localAxesVerified:demandMember?.localAxesVerified===true};
+  })};
+  const readiness=window.SahroudMemberDesignReadiness.audit(auditModel,packageResult);
+  window.SahroudSteelV3MemberReadiness=readiness;
+  const readinessLines=readiness.rows.map(row=>row.memberId+": "+(row.issues.length?row.issues.join("؛ "):"داده‌های ورودی موجود است؛ کنترل ظرفیت هنوز اجرا نشده"));
   const rows=packageResult.members.map(m=>{
    const c=m.components;
    const show=(key,unit)=>key+"="+c[key].value.toFixed(2)+" "+unit+" @ "+c[key].combination+" (x="+c[key].x.toFixed(3)+" m)";
@@ -307,7 +329,7 @@ document.getElementById("memberDemandRecoverBtn").addEventListener("click",()=>{
   const unverified=packageResult.members.some(m=>!m.sectionOrientationVerified||!m.sectionPropertyFingerprint);
   out.textContent="بازیابی تقاضا موفق: "+packageResult.memberCount+" عضو از "+packageResult.caseCount+" ترکیب بار.\n"+rows.join("\n")+
    "\n\n"+packageResult.note+
-   (unverified?"\nهشدار: شناسنامه مقطع یا جهت نصب برخی اعضا تأیید نشده است؛ خروجی فقط تقاضای مقدماتی است و برای کنترل ظرفیت قابل استفاده نیست.":"\nجهت نصب و شناسنامه مقطع در داده‌های تحلیل موجود است؛ کنترل ظرفیت همچنان مرحله جداگانه است.");
+   (unverified?"\nهشدار: جهت نصب مقطع هنوز تأیید نشده است؛ خروجی فقط تقاضای مقدماتی است.":"\nجهت نصب و شناسنامه مقطع در داده‌های تحلیل موجود است.")+\n\n"دروازه آمادگی طراحی اعضا: "+(readiness.complete?"ورودی‌ها کامل":"طراحی ظرفیت مسدود؛ داده‌های زیر باید تکمیل شوند")+"\n"+readinessLines.join("\n")+"\n"+readiness.limitation;
  }catch(error){window.SahroudSteelV3MemberDemand=null;out.textContent="بازیابی تقاضای اعضا متوقف شد: "+error.message;}
 });
 document.getElementById("saveBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(data(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sahroud-steel-project.json";a.click();URL.revokeObjectURL(url);setStatus("فایل پشتیبان پروژه آماده شد");});
