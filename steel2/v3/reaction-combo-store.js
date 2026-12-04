@@ -11,7 +11,7 @@
   return !!item&&typeof item==="object"&&String(item.nodeId??"").length>0&&
    Array.isArray(item.total)&&item.total.length===6&&item.total.every(v=>Number.isFinite(Number(v)))&&
    item.factors&&typeof item.factors==="object"&&Object.values(item.factors).every(v=>Number.isFinite(Number(v)))&&
-   typeof item.name==="string"&&typeof item.projectSignature==="string";
+   typeof item.name==="string"&&typeof item.projectSignature==="string"&&Array.isArray(item.detail)&&item.detail.every(v=>typeof v==="string");
  }
  function load(storage,key,currentSignature){
   try{
