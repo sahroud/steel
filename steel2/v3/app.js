@@ -265,7 +265,7 @@ document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()
     if(!properties)throw Error("خواص مقطع برای عضو "+member.id+" قابل بازیابی نیست.");
     const id=fingerprint(properties);
     const sectionProperties={...properties,sectionPropertyFingerprint:id};
-    return {...member,sectionProperties,sectionPropertyFingerprint:id,sectionOrientationVerified:false,sectionRollDeg:0,sectionOrientationSource:"solver-default-roll-unverified"};
+    return {...member,sectionProperties,sectionPropertyFingerprint:id,sectionOrientationVerified:properties.sectionOrientationVerified===true,sectionRollDeg:properties.sectionRollDeg??0,sectionOrientationSource:properties.sectionOrientationSource||"not-confirmed"};
    });
   });
   const supports=window.SahroudSteelSections.supports(built.model,field("baseCondition").value);
