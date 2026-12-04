@@ -233,6 +233,59 @@ document.getElementById("roofGravityAnalyzeBtn").addEventListener("click",()=>{
    " kN است. نتایج خام در window.SahroudSteelV3AnalysisResults نگهداری شد. این تحلیل خطی اکنون هر چهار جهت باد عرضی و طولی را جداگانه حل می‌کند؛ با این حال بدون ترکیبات آیین‌نامه‌ای، برف نامتوازن/جزئی/انباشتگی/لغزش، باد طولی سقف و اثرات دینامیکی، جرثقیل، P-Delta، کمانش و طراحی مقاومت/اتصالات است و تأیید نهایی سازه محسوب نمی‌شود.";
  }catch(error){out.textContent="تحلیل بار سقف متوقف شد: "+error.message+" هیچ نتیجه طراحی یا تأیید سازه‌ای صادر نشد.";}
 });
+document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()=>{
+ const out=document.getElementById("loadCombinationAnalysisResult");
+ const download=document.getElementById("downloadCombinationReactionsBtn");
+ try{
+  if(!window.SahroudSteelCombinations||!window.SahroudSteelLoads||!window.SahroudSteel3D||!window.SahroudSteelSections)throw Error("موتور ترکیب بار یا یکی از موتورهای تحلیل بارگذاری نشده است.");
+  const payload=JSON.parse(document.getElementById("loadCombinationsInput").value||"{}");
+  if(!Array.isArray(payload.combinations)||!payload.combinations.length)throw Error("آرایه combinations را با حداقل یک ترکیب مستند وارد کنید.");
+  const built=window.SahroudSteelGeometry.build(data());
+  if(!built.validation.valid)throw Error("هندسه معتبر نیست: "+built.validation.errors.join("؛ "));
+  const generated=window.SahroudSteelLoads.generate(built.model,{
+   deadLoad:field("deadLoad").value,liveLoad:field("liveLoad").value,snowLoad:field("snowLoad").value,
+   snowRegion:field("snowRegion").value,snowImportance:field("snowImportance").value,snowExposure:field("snowExposure").value,
+   snowThermal:field("snowThermal").value,roofSurface:field("roofSurface").value,roofSlope:field("roofSlope").value,
+   windwardWallNet:field("windwardWallNet").value,leewardWallNet:field("leewardWallNet").value,
+   windwardRoofNet:field("windwardRoofNet").value,leewardRoofNet:field("leewardRoofNet").value,
+   windwardEndWallNet:field("windwardEndWallNet").value,leewardEndWallNet:field("leewardEndWallNet").value
+  },window.SahroudSteel3D);
+  const catalog=JSON.parse(document.getElementById("sectionCatalogInput").value);
+  const check=window.SahroudSteelSections.validate(built.model,catalog);
+  if(!check.valid)throw Error("تحلیل ترکیبات به علت نقص مقاطع متوقف شد: "+check.errors.slice(0,8).join("؛ "));
+  const resolver=window.SahroudSteelSections.resolve(built.model,catalog);
+  const supports=window.SahroudSteelSections.supports(built.model,field("baseCondition").value);
+  if(!supports.length||supports.length!==built.model.supportNodes.length)throw Error("تکیه‌گاه‌ها ناقص یا نامعتبرند.");
+  const batch=window.SahroudSteelCombinations.analyzeBatch({
+   cases:generated.cases,combinations:payload.combinations,engine:window.SahroudSteel3D,
+   solverOptions:{sectionResolver:resolver,supports,releasePurlinRafterRotation:true}
+  });
+  window.SahroudSteelV3CombinationResults=batch.results;
+  const lines=batch.results.map(r=>{
+   const eq=r.equilibrium?.ok?"تعادل برقرار":"تعادل ناموفق";
+   const status=r.combinationStatus==="verified"?"مرجع با تأیید بازبین واردکننده":"مرجع تأییدنشده";
+   const ledger=r.supportReactionLedgerAudit?.complete?"دفتر واکنش کامل":"دفتر واکنش ناقص";
+   return r.loadCase+" ("+r.combinationClassification+") — "+status+" — "+eq+" — "+ledger+" — "+r.supportReactionLedger.length+" پایه";
+  });
+  out.textContent=lines.join("\n")+"\n\n"+batch.scope+"\nتوجه: تأیید بازبین، اظهارنظر ثبت‌شده کاربر است؛ نرم‌افزار صحت مستقل ضرایب یا کفایت همه حالت‌های بار را گواهی نمی‌کند. دامنه فعلی مولد بار شامل مرده، زنده، برف متوازن و چهار جهت باد است؛ برف نامتوازن/جزئی، جرثقیل، زلزله، بارهای نصب و سایر حالات خارج از این مجموعه‌اند.";
+  download.disabled=!batch.results.some(r=>r.supportReactionLedgerAudit?.complete);
+ }catch(error){window.SahroudSteelV3CombinationResults=null;out.textContent="تحلیل ترکیبات متوقف شد: "+error.message+" هیچ نتیجه طراحی اجرایی صادر نشد.";download.disabled=true;}
+});
+document.getElementById("downloadCombinationReactionsBtn").addEventListener("click",()=>{
+ const results=window.SahroudSteelV3CombinationResults||[];
+ const payload=results.filter(r=>r.supportReactionLedgerAudit?.complete).map(r=>({
+  loadCase:r.loadCase,loadCaseLabel:r.loadCaseLabel,combinationClassification:r.combinationClassification,
+  combinationStatus:r.combinationStatus,verificationBasis:r.verificationBasis,sourceReference:r.sourceReference,
+  combinationFactors:r.combinationFactors,combinationReference:r.combinationReference,
+  combinationReviewer:r.combinationReviewer,combinationReviewedAt:r.combinationReviewedAt,
+  equilibrium:r.equilibrium,supportReactionLedger:r.supportReactionLedger,
+  supportReactionLedgerAudit:r.supportReactionLedgerAudit,
+  limitation:"دفتر واکنش ترکیب خطی با حل‌گر مرتبه اول؛ نه تأیید طراحی نهایی یا نقشه اجرایی."
+ }));
+ if(!payload.length)return;
+ const blob=new Blob([JSON.stringify({schema:"SAHROUD-V3-COMBINATION-REACTIONS-1.0",createdAt:new Date().toISOString(),results:payload},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sahroud-steel-combination-reactions.json";a.click();URL.revokeObjectURL(url);
+});
 document.getElementById("saveBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(data(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sahroud-steel-project.json";a.click();URL.revokeObjectURL(url);setStatus("فایل پشتیبان پروژه آماده شد");});
 document.getElementById("openBtn").addEventListener("click",()=>document.getElementById("fileInput").click());
 document.getElementById("fileInput").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{load(JSON.parse(await f.text()));setStatus("پروژه بارگذاری شد");}catch(err){setStatus("فایل پروژه معتبر نیست");}e.target.value="";});
