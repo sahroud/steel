@@ -109,6 +109,21 @@
  ["footingBottomLayerAxis"].forEach(id=>document.getElementById(id)?.addEventListener("change",drawFootingSection));
  document.getElementById("schematicNext")?.addEventListener("click",drawFootingSection);document.getElementById("schematicPrev")?.addEventListener("click",drawFootingSection);dots.forEach(d=>d.addEventListener("click",drawFootingSection));drawFootingSection();
 
+ function drawGradeBeamPlaceholder(svg,reason){
+  svg.replaceChildren();
+  const ns="http://www.w3.org/2000/svg";
+  const el=(tag,attrs,label)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(label)e.textContent=label;svg.appendChild(e);return e;};
+  el("rect",{x:170,y:70,width:300,height:270,rx:3,fill:"#eef2f4",stroke:"#405d6c","stroke-width":3});
+  el("rect",{x:205,y:105,width:230,height:200,fill:"none",stroke:"#147a55","stroke-width":4});
+  for(let i=0;i<4;i++){
+   const x=225+i*65;
+   el("circle",{cx:x,cy:125,r:7,fill:"#c34b3f",stroke:"#8d3029","stroke-width":1});
+   el("circle",{cx:x,cy:285,r:7,fill:"#236eaa",stroke:"#174d79","stroke-width":1});
+  }
+  el("text",{x:320,y:35,"text-anchor":"middle",fill:"#294b5c","font-size":19,"font-weight":"bold"},"مقطع شماتیک آموزشی شناژ");
+  el("text",{x:320,y:375,"text-anchor":"middle",fill:"#b23b32","font-size":15,"font-weight":"bold"},"بدون مقیاس — غیر اجرایی");
+  el("text",{x:320,y:405,"text-anchor":"middle",fill:"#526b77","font-size":13},reason||"ابعاد و آرایش میلگردها هنوز کامل نشده است");
+ }
  function drawGradeBeamSection(){
   const svg=document.getElementById("galleryGradeBeamPreview");
   if(!svg)return;
@@ -116,7 +131,8 @@
   const read=name=>{const el=form?.elements.namedItem(name);return el&&String(el.value).trim()!==""?Number(el.value):NaN;};
   const n={b:read("gradeBeamWidth")*1000,h:read("gradeBeamHeight")*1000,c:read("gradeBeamCover"),ds:read("gradeBeamStirrupDia"),nt:read("gradeBeamTopBars"),dt:read("gradeBeamTopBarDia"),nb:read("gradeBeamBottomBars"),db:read("gradeBeamBottomBarDia")};
   if(![n.b,n.h,n.c,n.ds,n.nt,n.dt,n.nb,n.db].every(Number.isFinite)||n.b<=0||n.h<=0||n.c<0||n.ds<=0||n.nt<1||n.nb<1||n.dt<=0||n.db<=0){
-   svg.replaceChildren();return;
+   drawGradeBeamPlaceholder(svg,"ورودی‌های ابعاد، پوشش و آرماتور شناژ را کامل کنید");
+   return;
   }
   const ns="http://www.w3.org/2000/svg";svg.replaceChildren();
   const el=(tag,attrs,parent=svg)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));parent.appendChild(e);return e;};
@@ -124,7 +140,7 @@
   const scale=Math.min(300/n.b,300/n.h),w=n.b*scale,h=n.h*scale,x=170,y=55;
   el("rect",{x,y,width:w,height:h,rx:2,fill:"#e8edf0",stroke:"#405d6c","stroke-width":3});
   const inset=n.c+n.ds/2,ix=x+inset*scale,iy=y+inset*scale,iw=w-2*inset*scale,ih=h-2*inset*scale;
-  if(iw<=0||ih<=0){svg.replaceChildren();return;}
+  if(iw<=0||ih<=0){drawGradeBeamPlaceholder(svg,"ابعاد داخلی خاموت برای ترسیم معتبر نیست");return;}
   const readOptional=(id,fallback)=>{const v=read(id);return Number.isFinite(v)&&v>0?v:fallback;};
   const bendRadiusMm=readOptional("gradeBeamStirrupBendRadius",25);
   const hookAngleDeg=readOptional("gradeBeamStirrupHookAngle",135);
@@ -134,7 +150,8 @@
   const innerWidthMm=n.b-2*n.c-n.ds;
   const hx=innerWidthMm/2,yb=n.c+n.ds/2,yt=n.h-yb;
   if(!(hookAngleDeg>90&&hookAngleDeg<180&&hookExtensionMm>0&&bendRadiusMm>0&&bendRadiusMm<Math.min((n.b-2*n.c-n.ds)/2,(yt-yb)/2))){
-   svg.replaceChildren();text(320,210,"شعاع یا زاویه قلاب برای ترسیم معتبر نیست","middle","#b23b32",15);return;
+   drawGradeBeamPlaceholder(svg,"شعاع خم، زاویه قلاب یا طول دنباله معتبر نیست");
+   return;
   }
   const rad=Math.PI/180,polar=(cx,cy,a)=>[cx+bendRadiusMm*Math.cos(a*rad),cy+bendRadiusMm*Math.sin(a*rad)];
   const h1c=[-hx+6*bendRadiusMm,yb+bendRadiusMm];
