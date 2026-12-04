@@ -113,25 +113,44 @@
    const solverResult=engine.analyze(built.model,{...solverOptions,nodalLoads:built.nodalLoads});
    if(!solverResult||solverResult.success!==true)throw new Error("حل‌گر برای ترکیب "+meta.id+" موفق نشد.");
    const nodeMap=new Map(built.model.nodes.map(n=>[String(n.id),n]));
-   const expected=Array.isArray(solverOptions.supports)?solverOptions.supports.map(s=>String(s.nodeId)):[];
+   const supports=Array.isArray(solverOptions.supports)?solverOptions.supports:[];
+   const expected=supports.map(s=>String(s.nodeId));
+   const expectedById=new Map(supports.map(s=>[String(s.nodeId),Array.isArray(s.fixedDofs)?s.fixedDofs.slice().sort((a,b)=>a-b):[]]));
    const rows=Array.isArray(solverResult.supportReactionsAll)?solverResult.supportReactionsAll:[];
-   const seen=new Set(),ledger=[];
-   rows.forEach(row=>{
-    const nodeId=String(row.nodeId),node=nodeMap.get(nodeId),v=row.values;
-    if(!node||!Array.isArray(v)||v.length!==6)return;
-    const values=v.map((x,i)=>finite(x,"واکنش "+nodeId+" مؤلفه "+i));
-    if(seen.has(nodeId))return;seen.add(nodeId);
-    ledger.push({nodeId,coordinatesM:{x:finite(node.x,"X "+nodeId),y:finite(node.y,"Y "+nodeId),z:finite(node.z,"Z "+nodeId)},
-     fixedDofs:Array.isArray(row.fixedDofs)?row.fixedDofs.slice():[],
+   const seen=new Set(),ledger=[],auditIssues=[];
+   if(!supports.length)auditIssues.push("فهرست تکیه‌گاه‌های مورد انتظار خالی است.");
+   if(new Set(expected).size!==expected.length)auditIssues.push("شناسه تکیه‌گاه در ورودی تکراری است.");
+   rows.forEach((row,index)=>{
+    const nodeId=String(row?.nodeId??"");
+    const node=nodeMap.get(nodeId),v=row?.values;
+    if(!node){auditIssues.push("رکورد "+(index+1)+" به گره ناشناخته یا بدون شناسه اشاره می‌کند.");return;}
+    if(!expectedById.has(nodeId)){auditIssues.push("واکنش گره "+nodeId+" در فهرست تکیه‌گاه‌های مورد انتظار نیست.");return;}
+    if(seen.has(nodeId)){auditIssues.push("رکورد واکنش تکراری برای گره "+nodeId+" دریافت شد.");return;}
+    if(!Array.isArray(v)||v.length!==6||v.some(x=>!Number.isFinite(Number(x)))){
+     auditIssues.push("شش مؤلفه واکنش گره "+nodeId+" ناقص یا غیرمتناهی است.");return;
+    }
+    const fixedDofs=Array.isArray(row.fixedDofs)?row.fixedDofs.slice().sort((a,b)=>a-b):[];
+    const expectedDofs=expectedById.get(nodeId);
+    if(fixedDofs.some(d=>!Number.isInteger(d)||d<0||d>5)||JSON.stringify(fixedDofs)!==JSON.stringify(expectedDofs)){
+     auditIssues.push("درجات آزادی مقید گره "+nodeId+" با تعریف تکیه‌گاه یکسان نیست.");return;
+    }
+    let coordinates,values;
+    try{
+     coordinates={x:finite(node.x,"X "+nodeId),y:finite(node.y,"Y "+nodeId),z:finite(node.z,"Z "+nodeId)};
+     values=v.map((x,i)=>finite(x,"واکنش "+nodeId+" مؤلفه "+i));
+    }catch(error){auditIssues.push(error.message);return;}
+    seen.add(nodeId);
+    ledger.push({nodeId,coordinatesM:coordinates,fixedDofs,
      reactionN:{Fx:values[0],Fy:values[1],Fz:values[2]},
      reactionNm:{Mx:values[3],My:values[4],Mz:values[5]},
      units:{force:"N",moment:"N.m",coordinates:"m"}});
    });
-   const allExpected=expected.length>0&&expected.every(id=>seen.has(id))&&expected.length===ledger.length;
+   expected.forEach(id=>{if(!seen.has(id))auditIssues.push("واکنش تکیه‌گاه "+id+" در دفتر موجود نیست.");});
+   const allExpected=expected.length>0&&expected.every(id=>seen.has(id))&&expected.length===ledger.length&&auditIssues.length===0;
    const equilibriumOK=solverResult.equilibrium&&solverResult.equilibrium.ok===true;
    const audit={complete:allExpected&&equilibriumOK,expectedSupportCount:expected.length,ledgerCount:ledger.length,
-    uniqueSupportCount:seen.size,equilibriumOK:!!equilibriumOK,units:"N,N.m,m",
-    note:allExpected&&equilibriumOK?"دفتر واکنش همه پایه‌های تعریف‌شده با تعادل حل‌گر کامل است.":"دفتر واکنش یا کنترل تعادل ناقص است."};
+    uniqueSupportCount:seen.size,equilibriumOK:!!equilibriumOK,issues:auditIssues,units:"N,N.m,m",
+    note:allExpected&&equilibriumOK?"دفتر واکنش همه پایه‌های تعریف‌شده، درجات آزادی مقید و تعادل حل‌گر کامل است.":"دفتر واکنش، تطبیق تکیه‌گاه‌ها یا کنترل تعادل ناقص است."};
    results.push({...solverResult,loadCase:meta.id,loadCaseLabel:meta.label,
     combinationClassification:meta.classification,combinationStatus:meta.combinationStatus,
     verificationBasis:meta.verificationBasis,sourceReference:meta.sourceReference,
