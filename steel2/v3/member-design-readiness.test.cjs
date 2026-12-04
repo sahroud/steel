@@ -10,7 +10,7 @@ function fixture(){
 }
 test("audits complete model-to-demand member coverage without claiming design approval",()=>{
  const {model,demand}=fixture(),r=api.audit(model,demand);
- assert.equal(r.success,true);assert.equal(r.complete,true);
+ assert.equal(r.success,true);assert.equal(r.complete,true,JSON.stringify({errors:r.errors,issues:r.rows[0]?.issues}));
  assert.equal(r.memberCount,1);assert.equal(r.inputReadyCount,1);
  assert.equal(r.designAssessableCount,0);assert.equal(r.designComplete,false);
  assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
