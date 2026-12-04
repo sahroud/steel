@@ -170,7 +170,7 @@ test("requires explicit verified effective lengths and restraint evidence for ap
  assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
  assert.ok(r.rows[0].issues.some(x=>x.includes("effectiveLengthY_m")));
  assert.ok(r.rows[0].issues.some(x=>x.includes("تأیید نشده")));
- assert.ok(r.rows[0].issues.some(x=>x.includes("بیش از طول عضو")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("طول فیزیکی عضو بیشتر است")));
 });
 test("requires documented applicability decisions when a stability mode is declared not applicable",()=>{
  const {model,demand}=fixture();
