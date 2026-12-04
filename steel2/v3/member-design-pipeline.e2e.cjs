@@ -1,0 +1,114 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { spawn } = require("node:child_process");
+const { chromium } = require("playwright");
+
+test("browser pipeline: real geometry -> analyzed combination -> six-action demand -> fail-closed readiness report", async () => {
+  const server = spawn("python3", ["-m", "http.server", "8766", "--bind", "127.0.0.1"], {
+    cwd: process.cwd(), stdio: "ignore"
+  });
+  let browser;
+  try {
+    let ready = false;
+    for (let i = 0; i < 40; i++) {
+      try { const response = await fetch("http://127.0.0.1:8766/steel2/v3/index.html"); if (response.ok) { ready = true; break; } } catch {}
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    assert.equal(ready, true, "static test server did not start");
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto("http://127.0.0.1:8766/steel2/v3/index.html", { waitUntil: "load" });
+
+    const setup = await page.evaluate(() => {
+      if (!window.SahroudSteelSections || !window.SahroudSteelCombinations ||
+          !window.SahroudMemberDemand3D || !window.SahroudMemberDesignReadiness ||
+          !window.SahroudMemberStabilityInput) throw new Error("pipeline module missing");
+      const catalog = window.SahroudSteelSections.template();
+      // Test-only catalog fixture: a known catalog profile is assigned to exercise
+      // the analysis/data path. It is deliberately NOT a project section schedule.
+      Object.keys(catalog.groups).forEach(group =>
+        window.SahroudSteelSections.assignProfile(catalog, group, "IPE600"));
+      document.querySelector("#sectionCatalogInput").value = JSON.stringify(catalog);
+      const combos = {
+        combinations: [{
+          id: "PIPELINE-TEST-UNVERIFIED",
+          label: "ترکیب آزمایشی صرفاً برای آزمون اتصال نرم‌افزار",
+          classification: "SLS",
+          factors: { DEAD_ROOF: 1 },
+          reference: {},
+          review: { status: "pending", reviewer: "", reviewedAt: "" }
+        }]
+      };
+      document.querySelector("#loadCombinationsInput").value = JSON.stringify(combos);
+      return { groups: Object.keys(catalog.groups), profile: catalog.groups[Object.keys(catalog.groups)[0]]?.profile };
+    });
+    assert.ok(setup.groups.length > 0, "section catalog fixture has no groups");
+    assert.equal(setup.profile, "IPE600");
+
+    await page.locator("#loadCombinationAnalyzeBtn").click();
+    await page.waitForFunction(() => Array.isArray(window.SahroudSteelV3CombinationResults));
+    const combinationState = await page.evaluate(() => ({
+      count: window.SahroudSteelV3CombinationResults?.length || 0,
+      success: window.SahroudSteelV3CombinationResults?.every(x => x.success === true) || false,
+      status: window.SahroudSteelV3CombinationResults?.[0]?.combinationStatus,
+      modelMembers: window.SahroudSteelV3CombinationResults?.[0]?.combinationModel?.members?.length || 0,
+      equilibrium: window.SahroudSteelV3CombinationResults?.[0]?.equilibrium?.ok === true
+    }));
+    assert.equal(combinationState.count, 1, "one actual analyzed combination result expected");
+    assert.equal(combinationState.success, true, "combination solver did not succeed");
+    assert.equal(combinationState.status, "unverified", "test combination must remain explicitly unverified");
+    assert.ok(combinationState.modelMembers > 0, "analyzed combination model has no members");
+    assert.equal(combinationState.equilibrium, true, "solver equilibrium check failed");
+
+    await page.locator("#memberStabilityTemplateBtn").click();
+    await page.waitForFunction(() => {
+      try { return JSON.parse(document.querySelector("#memberStabilityInput").value).schema === "SAHROUD-V3-MEMBER-STABILITY-1.1"; }
+      catch { return false; }
+    });
+    await page.locator("#memberDemandRecoverBtn").click();
+    await page.waitForFunction(() => !!window.SahroudSteelV3MemberReadiness);
+    const report = await page.evaluate(() => {
+      const demand = window.SahroudSteelV3MemberDemand;
+      const readiness = window.SahroudSteelV3MemberReadiness;
+      const sample = demand?.members?.[0];
+      return {
+        demandSuccess: demand?.success === true,
+        demandCaseCount: demand?.caseCount,
+        demandMemberCount: demand?.memberCount,
+        demandComponents: sample ? Object.keys(sample.components || {}).sort() : [],
+        candidateCount: sample?.candidates?.length || 0,
+        readinessSuccess: readiness?.success === true,
+        complete: readiness?.complete,
+        designComplete: readiness?.designComplete,
+        inputIncompleteCount: readiness?.inputIncompleteCount,
+        designAssessableCount: readiness?.designAssessableCount,
+        designNotAssessableCount: readiness?.designNotAssessableCount,
+        rowCount: readiness?.rows?.length || 0,
+        allRowsBlocked: readiness?.rows?.every(row => row.inputStatus === "INCOMPLETE" && row.designStatus === "NOT_ASSESSABLE") || false,
+        missingStabilityReported: readiness?.rows?.some(row => row.issues.some(issue => issue.includes("پایداری"))) || false,
+        reportText: document.querySelector("#memberDemandResult")?.textContent || ""
+      };
+    });
+    assert.equal(report.demandSuccess, true, "six-action demand package was not created");
+    assert.equal(report.demandCaseCount, 1, "demand package lost combination identity");
+    assert.ok(report.demandMemberCount > 0, "demand package contains no members");
+    assert.deepEqual(report.demandComponents, ["My", "Mz", "N", "T", "Vy", "Vz"]);
+    assert.ok(report.candidateCount > 0, "no simultaneous six-component demand vectors were recovered");
+    assert.equal(report.readinessSuccess, true, "readiness audit did not return a report");
+    assert.equal(report.complete, false, "incomplete fixture must not be reported input-complete");
+    assert.equal(report.designComplete, false, "pipeline must never claim a completed code design");
+    assert.equal(report.designAssessableCount, 0, "no code-capacity engine is connected");
+    assert.equal(report.designNotAssessableCount, report.rowCount);
+    assert.equal(report.inputIncompleteCount, report.rowCount);
+    assert.equal(report.allRowsBlocked, true, "missing verified orientation/stability must block every fixture member");
+    assert.equal(report.missingStabilityReported, true, "stability gaps were not propagated into the audit");
+    assert.match(report.reportText, /طراحی ظرفیت مسدود/);
+    assert.deepEqual(pageErrors, [], "browser runtime raised JavaScript errors");
+  } finally {
+    if (browser) await browser.close();
+    server.kill("SIGTERM");
+  }
+});
