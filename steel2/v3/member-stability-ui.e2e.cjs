@@ -42,6 +42,20 @@ test("member stability editor writes, autosaves, reloads and restores project JS
     await kFactor.fill("1.0");
     await kFactor.dispatchEvent("change");
 
+    const modeSelect = page.locator("#memberStabilityGraphicalEditor .stability-editor-toolbar select").nth(1);
+    await modeSelect.selectOption("lateralTorsional");
+    await page.getByRole("button", { name: "افزودن نقطه مهار" }).click();
+    const direction = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "راستا" }).locator("select");
+    const directionLabels = await direction.locator("option").allTextContents();
+    assert.ok(directionLabels.includes("جانبی") && directionLabels.includes("پیچشی"), "restraint direction options must have readable Persian labels");
+    await direction.selectOption("lateral");
+    const restraintType = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "نوع مهار" }).locator("select");
+    const restraintLabels = await restraintType.locator("option").allTextContents();
+    assert.ok(restraintLabels.includes("پیوسته") && restraintLabels.includes("گسسته"), "restraint type options must have readable Persian labels");
+    await page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "ایستگاه (m)" }).locator("input").fill("3");
+    await page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "ایستگاه (m)" }).locator("input").dispatchEvent("change");
+    await page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "سختی" }).locator("input").fill("1500");
+    await page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "سختی" }).locator("input").dispatchEvent("change");
     await page.waitForTimeout(700);
     const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem("sahroudSteel.v3.project") || "{}"));
     assert.ok(persisted.inputs?.memberStabilityInput, "autosave did not include stability JSON");
