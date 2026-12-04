@@ -39,8 +39,9 @@
   return ids;
  }
  function createTemplate(model){
-  const members={};idsOf(model).forEach(id=>{members[id]=blank();});
-  return {schema:SCHEMA,members};
+  const members={},memberLengths={};
+  model.members.forEach(member=>{const id=String(member.id);members[id]=blank();memberLengths[id]=Number(member.length);});
+  return {schema:SCHEMA,members,memberLengths};
  }
  function attach(model,payload){
   const ids=idsOf(model);
