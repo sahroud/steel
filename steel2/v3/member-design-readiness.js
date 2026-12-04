@@ -23,6 +23,20 @@
    Math.abs(dot(a[0],a[1]))<=1e-6&&Math.abs(dot(a[0],a[2]))<=1e-6&&
    Math.abs(dot(a[1],a[2]))<=1e-6&&cross(a[0],a[1]).every((x,i)=>Math.abs(x-a[2][i])<=1e-6);
  }
+ function validSectionGeometry(section){
+  if(!section||!String(section.geometryType||"").trim())return false;
+  const dims=section.geometryDimensionsMm;
+  if(dims&&typeof dims==="object"&&!Array.isArray(dims)){
+   const values=Object.values(dims);
+   if(values.length>=3&&values.every(finitePositive))return true;
+  }
+  const geo=section.geometricProperties;
+  if(geo&&typeof geo==="object"&&!Array.isArray(geo)){
+   const values=Object.values(geo);
+   if(values.length>=3&&values.every(finitePositive))return true;
+  }
+  return false;
+ }
  function sameAxes(a,b){
   if(!validAxes(a)||!validAxes(b))return false;
   return ["x","y","z"].every(k=>a[k].every((v,i)=>Math.abs(Number(v)-Number(b[k][i]))<=1e-8));
@@ -65,8 +79,7 @@
     POSITIVE_SECTION.forEach(k=>{if(!finitePositive(section[k]))issues.push("خاصیت مقطع "+k+" ناموجود یا نامعتبر است.");});
     MODULI.forEach(k=>{if(!finitePositive(section[k]))issues.push("مدول مقطع "+k+" ناموجود یا نامعتبر است.");});
     if(!section.profile&&!section.designation&&!section.name)issues.push("شناسه/نام مقطع ثبت نشده است.");
-   if(!section.geometryType&&!section.geometryDimensionsMm&&!section.geometricProperties)
-     issues.push("شناسنامه هندسی مقطع ثبت نشده است.");
+   if(!validSectionGeometry(section))issues.push("شناسنامه هندسی/ابعاد واقعی مقطع ناقص یا نامعتبر است.");
    if(!String(section.sectionPropertySource||"").trim())issues.push("منبع خواص مقطع ثبت نشده است.");
    if(!String(section.sectionPropertyRevision||"").trim())issues.push("ویرایش/تاریخ منبع خواص مقطع ثبت نشده است.");
    }
