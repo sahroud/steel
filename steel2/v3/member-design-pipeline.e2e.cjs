@@ -51,7 +51,10 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.equal(setup.profile, "IPE600");
 
     await page.locator("#loadCombinationAnalyzeBtn").click();
-    await page.waitForFunction(() => Array.isArray(window.SahroudSteelV3CombinationResults));
+    await page.waitForFunction(() => !!document.querySelector("#loadCombinationAnalysisResult")?.textContent?.trim());
+    const combinationMessage = await page.locator("#loadCombinationAnalysisResult").textContent();
+    await page.waitForFunction(() => Array.isArray(window.SahroudSteelV3CombinationResults) || window.SahroudSteelV3CombinationResults === null);
+    assert.ok(Array.isArray(window.SahroudSteelV3CombinationResults), `combination analysis did not produce results: ${combinationMessage}`);
     const combinationState = await page.evaluate(() => ({
       count: window.SahroudSteelV3CombinationResults?.length || 0,
       success: window.SahroudSteelV3CombinationResults?.every(x => x.success === true) || false,
