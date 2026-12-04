@@ -74,3 +74,10 @@ test("IPE300 tabulated geometry and elastic plastic moduli match the source tabl
  assert.equal(p.sectionPropertySource,"STALAtube Full Cross Section Properties");
  assert.equal(p.sectionPropertyRevision,"2019");
 });
+
+test("profile label alone is not accepted as complete section geometry",()=>{
+ const c=api.template();
+ Object.assign(c.groups.column,{profile:"IPE300",A_cm2:52.4,Iy_cm4:7773.47,Iz_cm4:563.69,J_cm4:14.78,geometryType:"rolled-I"});
+ const v=api.validate(model,c);
+ assert.ok(v.warnings.some(x=>x.includes("ابعاد واقعی")));
+});
