@@ -52,7 +52,7 @@
  }
  function detailedIssues(member,mode){
   const issues=[],s=member?.stability?.[mode],length=Number(member?.length);
-  if(!s||s.schemaVersion!==SCHEMA)return issues;
+  if(!s||member?.stability?.schemaVersion!==SCHEMA)return issues;
   if(mode==="compression"){
    if(s.applicable===true){
     if(!String(s.effectiveLengthMethod||"").trim()||!String(s.effectiveLengthMethodSource||"").trim())issues.push("روش تعیین طول مؤثر و مرجع آن ثبت نشده است.");
