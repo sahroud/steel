@@ -89,6 +89,10 @@ test("member stability editor writes, autosaves, reloads and restores project JS
     assert.equal(savedPayload.members[firstMember].compression.applicable, true);
     assert.equal(savedPayload.members[firstMember].compression.effectiveLengthY_m, 6.4);
     assert.equal(savedPayload.members[firstMember].compression.effectiveLengthFactorY, 1);
+    assert.equal(savedPayload.members[firstMember].lateralTorsional.applicable, true);
+    assert.equal(savedPayload.members[firstMember].lateralTorsional.restraintPoints[0].direction, "lateral");
+    assert.equal(savedPayload.members[firstMember].lateralTorsional.restraintPoints[0].station_m, 3);
+    assert.equal(savedPayload.members[firstMember].lateralTorsional.restraintPoints[0].stiffnessValue, 1500);
 
     await page.reload({ waitUntil: "load" });
     const afterReload = JSON.parse(await page.locator("#memberStabilityInput").inputValue());
