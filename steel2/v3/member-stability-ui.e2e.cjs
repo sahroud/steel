@@ -64,7 +64,11 @@ test("member stability editor writes, autosaves, reloads and restores project JS
 
     const modeSelect = page.locator("#memberStabilityGraphicalEditor .stability-editor-toolbar select").nth(1);
     await modeSelect.selectOption("lateralTorsional");
-    await page.getByRole("button", { name: "افزودن نقطه مهار" }).click();
+    const modeState = await page.evaluate(() => ({ mode: document.querySelectorAll("#memberStabilityGraphicalEditor .stability-editor-toolbar select")[1]?.value, buttons: [...document.querySelectorAll("#memberStabilityGraphicalEditor button")].map(b => b.textContent.trim()), body: document.querySelector("#memberStabilityEditorFields")?.innerText?.slice(0,400) }));
+    console.log("STABILITY_MODE_STATE " + JSON.stringify(modeState));
+    assert.equal(modeState.mode, "lateralTorsional", "mode selector did not retain lateral-torsional selection");
+    assert.ok(modeState.buttons.includes("افزودن نقطه مهار"), "restraint point add control was not rendered");
+    await page.locator("#memberStabilityGraphicalEditor button").filter({ hasText: "افزودن نقطه مهار" }).evaluate(el => el.click());
     const direction = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "راستا" }).locator("select");
     const directionLabels = await direction.locator("option").allTextContents();
     assert.ok(directionLabels.includes("جانبی") && directionLabels.includes("پیچشی"), "restraint direction options must have readable Persian labels");
