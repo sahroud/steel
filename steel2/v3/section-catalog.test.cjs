@@ -13,18 +13,25 @@ test("section catalog template carries explicit design and orientation metadata 
  assert.equal(p.SxTop_cm3,null);
  assert.equal(p.SxBottom_cm3,null);
  assert.equal(p.Sy_cm3,null);
+ assert.equal(p.Wel_y_cm3,null);
+ assert.equal(p.Wel_z_cm3,null);
+ assert.equal(p.Wpl_y_cm3,null);
  assert.equal(c.units.sectionModulus,"cm3");
 });
 test("resolver converts section moduli to SI and carries source and orientation provenance",()=>{
  const c=api.template();
  c.groups.column={profile:"Built-up I test",A_cm2:50,Iy_cm4:7000,Iz_cm4:500,J_cm4:20,
-  SxTop_cm3:450,SxBottom_cm3:420,Sy_cm3:75,geometryType:"built-up-I",
+   SxTop_cm3:450,SxBottom_cm3:420,Sy_cm3:75,Wel_y_cm3:450,Wel_z_cm3:75,Wpl_y_cm3:500,Wpl_z_cm3:90,geometryType:"built-up-I",
   geometryDimensionsMm:{h:500,b:200,tw:8,tf:12},sectionRollDeg:90,orientationVerified:true,
   orientationSource:"checked-against-shop-drawing",source:"test-source",sourceRevision:"R1",sourceUrl:"https://example.invalid/section"};
  const p=api.resolve(model,c)(model.members[0]);
  assert.ok(Math.abs(p.SxTop-450e-6)<1e-12);
  assert.ok(Math.abs(p.SxBottom-420e-6)<1e-12);
  assert.ok(Math.abs(p.Sy-75e-6)<1e-12);
+ assert.ok(Math.abs(p.Wel_y-450e-6)<1e-12);
+ assert.ok(Math.abs(p.Wel_z-75e-6)<1e-12);
+ assert.ok(Math.abs(p.Wpl_y-500e-6)<1e-12);
+ assert.ok(Math.abs(p.Wpl_z-90e-6)<1e-12);
  assert.equal(p.sectionRollDeg,90);
  assert.equal(p.sectionOrientationVerified,true);
  assert.equal(p.sectionOrientationSource,"checked-against-shop-drawing");
@@ -36,13 +43,32 @@ test("missing design moduli and orientation produce warnings without blocking el
  Object.assign(c.groups.column,{profile:"IPE300",A_cm2:52.4,Iy_cm4:7773.47,Iz_cm4:563.69,J_cm4:14.78});
  const v=api.validate(model,c);
  assert.equal(v.valid,true);
- assert.ok(v.warnings.some(x=>x.includes("SxTop")));
+ assert.ok(v.warnings.some(x=>x.includes("Wel_y")));
  assert.ok(v.warnings.some(x=>x.includes("جهت نصب")));
 });
 test("assignProfile never invents strength moduli or verified orientation",()=>{
  const c=api.template();
  api.assignProfile(c,"column","IPE300");
  assert.equal(c.groups.column.SxTop_cm3,null);
+ assert.ok(c.groups.column.Wel_y_cm3>0);
+ assert.ok(c.groups.column.Wel_z_cm3>0);
+ assert.ok(c.groups.column.Wpl_y_cm3>0);
+ assert.ok(c.groups.column.Wpl_z_cm3>0);
+ assert.deepEqual(c.groups.column.geometryDimensionsMm,{h:300,b:150,tw:8,tf:10});
+ assert.ok(c.groups.column.sourceUrl.includes("Stalatube"));
  assert.equal(c.groups.column.orientationVerified,false);
  assert.equal(c.groups.column.sectionRollDeg,0);
+});
+
+test("IPE300 tabulated geometry and elastic plastic moduli match the source table",()=>{
+ const c=api.template();api.assignProfile(c,"column","IPE300");
+ const p=api.resolve(model,c)(model.members[0]);
+ assert.equal(p.profile,"IPE300");
+ assert.ok(Math.abs(p.Wel_y-518.23e-6)<1e-12);
+ assert.ok(Math.abs(p.Wel_z-75.16e-6)<1e-12);
+ assert.ok(Math.abs(p.Wpl_y-591.80e-6)<1e-12);
+ assert.ok(Math.abs(p.Wpl_z-116.98e-6)<1e-12);
+ assert.deepEqual(p.geometryDimensionsMm,{h:300,b:150,tw:8,tf:10});
+ assert.equal(p.sectionPropertySource,"STALAtube Full Cross Section Properties");
+ assert.equal(p.sectionPropertyRevision,"2019");
 });
