@@ -70,7 +70,7 @@
   if(!ids.length){host.appendChild(node("p",{},"هنوز عضوی در قالب ثبت نشده است."));return;}
   const top=node("div",{class:"stability-editor-toolbar"});
   const memberSelect=node("select",{"aria-label":"انتخاب عضو"});
-  ids.forEach(id=>memberSelect.appendChild(node("option",{value:id},id+" | L="+esc(data.members[id]?.length_m??data.members[id]?.length??"؟")+" m")));
+  ids.forEach(id=>memberSelect.appendChild(node("option",{value:id},id+" | طول عضو: "+esc(data.memberLengths?.[id]??"نامشخص")+" m")));
   const modeSelect=node("select",{"aria-label":"نوع کنترل"});
   MODES.forEach(m=>modeSelect.appendChild(node("option",{value:m.key},m.label)));
   top.append(memberSelect,modeSelect);host.appendChild(top);
@@ -81,7 +81,7 @@
    if(!member)return;
    const s=member[mode]||(member[mode]={});
    const base="members."+memberId+"."+mode;
-   const applicability=section(body,"وضعیت شمول کنترل","اگر کنترل قابل اعمال نیست، دلیل و مرجع عدم شمول باید ثبت شود.");
+   const applicability=section(body,"وضعیت شمول کنترل","عضو واقعی مدل: "+memberId+" | طول هندسی: "+esc(data.memberLengths?.[memberId]??"ثبت‌نشده")+" متر. اگر کنترل قابل اعمال نیست، دلیل و مرجع عدم شمول باید ثبت شود.");
    field(applicability,"آیا این کنترل قابل اعمال است؟",base+".applicable",s.applicable,{select:[["true","بله — قابل اعمال"],["false","خیر — عدم شمول مستند"]].map(([v,t])=>[v,t])});
    if(s.applicable===false){
     field(applicability,"دلیل عدم شمول",base+".applicabilityRationale",s.applicabilityRationale,{textarea:true});
@@ -106,7 +106,8 @@
     field(c,"مرجع شرایط انتهایی",base+".endConditionSource",s.endConditionSource,{textarea:true});
     field(c,"مرجع مهار",base+".restraintSource",s.restraintSource,{textarea:true});
    }else{
-    const c=section(body,"بازه‌های طول مهارنشده","بازه‌ها باید از ایستگاه صفر تا طول کامل عضو، پیوسته و بدون هم‌پوشانی باشند.");
+    const c=section(body,"بازه‌های طول مهارنشده","طول عضو: "+esc(data.memberLengths?.[memberId]??"ثبت‌نشده")+" متر. بازه‌ها باید از ایستگاه صفر تا طول کامل عضو، پیوسته و بدون هم‌پوشانی باشند.");
+    field(c,"طول مهارنشده کلی (m)",base+".unbracedLength_m",s.unbracedLength_m,{type:"number",min:0});
     const segs=Array.isArray(s.segments)?s.segments:[];
     segs.forEach((seg,i)=>{
      const row=node("div",{class:"stability-array-row"});
