@@ -231,6 +231,14 @@ test("v1.1 detailed stability schema fails closed until end conditions, K factor
  assert.equal(r.rows[0].issues.some(x=>x.includes("ضریب طول مؤثر")),false);
  assert.equal(r.rows[0].issues.some(x=>x.includes("بازه‌بندی طول مهارنشده")),false);
  assert.equal(r.rows[0].issues.some(x=>x.includes("محل اعمال بار نسبت به مرکز برش")),false);
+ s.torsional={applicable:true,unbracedLength_m:6,restraintVerified:true,restraintSource:"approved torsional restraint drawing",
+  requiresWarpingConstant:true,segments:[{startStation_m:0,endStation_m:6,source:"approved torsional restraint drawing"}],
+  restraintPoints:[{station_m:0,direction:"torsional",restraintType:"diaphragm",stiffnessValue:2000,stiffnessUnit:"N.m/rad",connectionDetail:"diaphragm detail D-04",verified:true,source:"approved torsional restraint drawing"}]};
+ r=api.audit(model,demand);
+ assert.ok(r.rows[0].issues.some(x=>x.includes("ثابت تابیدگی Iw")));
+ model.members[0].sectionProperties.Iw_m6=1e-8;
+ r=api.audit(model,demand);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("ثابت تابیدگی Iw")),false);
  assert.equal(r.designComplete,false);
  assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
 });
