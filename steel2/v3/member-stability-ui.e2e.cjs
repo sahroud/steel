@@ -23,6 +23,7 @@ test("member stability editor writes, autosaves, reloads and restores project JS
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto("http://127.0.0.1:8765/steel2/v3/index.html", { waitUntil: "load" });
 
+    await page.locator('[data-step="results"]').click();
     await page.locator("#memberStabilityTemplateBtn").click();
     await page.waitForFunction(() => {
       const raw = document.querySelector("#memberStabilityInput")?.value || "{}";
