@@ -168,6 +168,11 @@
      }
     }
    }
+   if(m.sectionKey==="roofPurlin"){
+    if(!String(m.pieceId||"").trim())issues.push("شناسه قطعه پیوسته پرلین برای مونتاژ صحیح دوران در تکیه‌گاه ثبت نشده است.");
+    if(m.pieceContinuityVerified!==true)issues.push("پیوستگی پرلین/وصله‌های آن در تکیه‌گاه با جزئیات واقعی تأیید نشده است.");
+    if(!String(m.pieceContinuitySource||"").trim())issues.push("مرجع مستند پیوستگی قطعه پرلین ثبت نشده است.");
+   }
    if(m.sectionOrientationVerified!==true)issues.push("جهت نصب مقطع با مرجع واقعی تأیید نشده است.");
    else if(!String(m.sectionOrientationSource||section?.sectionOrientationSource||"").trim())issues.push("مرجع تأیید جهت نصب مقطع ثبت نشده است.");
    if(!validAxes(m.localAxes)||m.localAxesVerified!==true)issues.push("محورهای محلی عضو باید یکه، متعامد و راست‌گرد و به مدل طراحی پیوندخورده باشند.");
