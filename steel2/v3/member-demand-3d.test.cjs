@@ -59,3 +59,18 @@ test("rejects invalid local axes instead of silently publishing member demand",(
  const bad={...result,members:result.members.map(m=>({...m,localAxes:{x:[1,0,0],y:[0,1,0],z:[0,0,-1]}}))};
  assert.throws(()=>api.extractCase(bad,model),/محورهای محلی/);
 });
+
+test("exports all six simultaneous force components for every combination and station",()=>{
+ const modelA=makeModel([0,-250,0]),modelB=makeModel([0,-500,0]);
+ const a=engine.analyze(modelA,options),b=engine.analyze(modelB,options);
+ const result=api.envelope([
+  {...a,loadCase:"SLS-A",combinationModel:modelA},
+  {...b,loadCase:"ULS-B",combinationModel:modelB}
+ ],modelA);
+ assert.deepEqual(result.caseIds,["SLS-A","ULS-B"]);
+ const member=result.members[0];
+ assert.ok(member.candidates.length>=42);
+ assert.ok(member.candidates.some(x=>x.combinationId==="SLS-A"));
+ assert.ok(member.candidates.some(x=>x.combinationId==="ULS-B"));
+ assert.deepEqual(Object.keys(member.candidates[0].values),["N","Vy","Vz","T","My","Mz"]);
+});
