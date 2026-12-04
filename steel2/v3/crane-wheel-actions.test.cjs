@@ -28,3 +28,7 @@ test("requires manufacturer source and edition",()=>{
 test("rejects missing/non-finite wheel force values",()=>{
  assert.throws(()=>buildCases(model,[{caseId:"A",wheelId:"W1",railId:"L",memberId:"rb1",nodeId:"r1",vertical_kN:""}],meta),/نیروی قائم/);
 });
+
+test("rejects negative downward wheel reaction magnitude",()=>{
+ assert.throws(()=>buildCases(model,[{caseId:"A",wheelId:"W1",railId:"L",memberId:"rb1",nodeId:"r1",vertical_kN:-80}],meta),/نامنفی باشد/);
+});
