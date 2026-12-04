@@ -105,7 +105,7 @@
  const storedCombos=comboStoreApi?comboStoreApi.load(window.localStorage,comboStorageKey,currentProjectSignature()):[];
  const persistStoredCombos=()=>comboStoreApi?comboStoreApi.save(window.localStorage,comboStorageKey,currentProjectSignature(),storedCombos):false;
  if(storedCombos.length&&comboList){
-  comboList.textContent=storedCombos.map((x,i)=>(i+1)+") "+x.name+" | گره "+x.nodeId+" | "+x.detail.join("، ")+" | بازیابی‌شده از ذخیره محلی").join("\\n");
+  comboList.textContent=storedCombos.map((x,i)=>(i+1)+") "+x.name+" | گره "+x.nodeId+" | "+x.detail.join("، ")+" | بازیابی‌شده از ذخیره محلی").join("\n");
   if(envelopeOut)envelopeOut.textContent="ترکیبات قبلی همین پروژه بازیابی شدند؛ برای پوش، حداقل دو ترکیب هم‌گره لازم است.";
  }
  comboStore?.addEventListener("click",()=>{
@@ -118,7 +118,7 @@
    window.SahroudSteelV3ReactionCombos=storedCombos;
    const persisted=persistStoredCombos();
    comboList.textContent=storedCombos.map((x,i)=>(i+1)+") "+x.name+" | گره "+x.nodeId+" | "+x.detail.join("، ")).join("\n");
-   envelopeOut.textContent="ترکیب ثبت شد. برای پوش، حداقل دو ترکیب برای یک گره ثبت کنید.";
+   envelopeOut.textContent="ترکیب ثبت شد"+(persisted?" و در حافظه محلی همین پروژه ذخیره شد.":"؛ ذخیره پایدار مرورگر در دسترس نبود.")+" برای پوش، حداقل دو ترکیب برای یک گره ثبت کنید.";
   }catch(e){envelopeOut.textContent="ثبت ترکیب ناموفق: "+e.message;}
  });
  comboEnvelope?.addEventListener("click",()=>{
