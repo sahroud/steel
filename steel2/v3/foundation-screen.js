@@ -99,13 +99,24 @@
  const comboEnvelope=document.getElementById("reactionComboEnvelope");
  const comboList=document.getElementById("reactionComboList");
  const envelopeOut=document.getElementById("reactionComboEnvelopeResult");
- const storedCombos=[];
+ const comboStorageKey="sahroudSteel.v3.reactionCombos";
+ const comboStoreApi=window.SahroudSteelReactionComboStore;
+ const currentProjectSignature=()=>comboStoreApi?comboStoreApi.signature(form.elements):"";
+ const storedCombos=comboStoreApi?comboStoreApi.load(window.localStorage,comboStorageKey,currentProjectSignature()):[];
+ const persistStoredCombos=()=>comboStoreApi?comboStoreApi.save(window.localStorage,comboStorageKey,currentProjectSignature(),storedCombos):false;
+ if(storedCombos.length&&comboList){
+  comboList.textContent=storedCombos.map((x,i)=>(i+1)+") "+x.name+" | گره "+x.nodeId+" | "+x.detail.join("، ")+" | بازیابی‌شده از ذخیره محلی").join("\\n");
+  if(envelopeOut)envelopeOut.textContent="ترکیبات قبلی همین پروژه بازیابی شدند؛ برای پوش، حداقل دو ترکیب هم‌گره لازم است.";
+ }
  comboStore?.addEventListener("click",()=>{
   try{
    const r=getCombo();
    if(storedCombos.some(x=>x.nodeId===r.nodeId&&x.name===r.name))throw Error("ترکیبی با همین نام برای این گره قبلاً ثبت شده است.");
-   storedCombos.push({...r,total:[...r.total],createdAt:new Date().toISOString()});
+   const signature=currentProjectSignature();
+   if(storedCombos.length&&storedCombos.some(x=>x.projectSignature!==signature))storedCombos.length=0;
+   storedCombos.push({...r,total:[...r.total],projectSignature:signature,createdAt:new Date().toISOString()});
    window.SahroudSteelV3ReactionCombos=storedCombos;
+   const persisted=persistStoredCombos();
    comboList.textContent=storedCombos.map((x,i)=>(i+1)+") "+x.name+" | گره "+x.nodeId+" | "+x.detail.join("، ")).join("\n");
    envelopeOut.textContent="ترکیب ثبت شد. برای پوش، حداقل دو ترکیب برای یک گره ثبت کنید.";
   }catch(e){envelopeOut.textContent="ثبت ترکیب ناموفق: "+e.message;}
@@ -113,7 +124,8 @@
  comboEnvelope?.addEventListener("click",()=>{
   try{
    const node=nodeSelect?.value;
-   const items=storedCombos.filter(x=>x.nodeId===node);
+   const signature=currentProjectSignature();
+   const items=storedCombos.filter(x=>x.nodeId===node&&x.projectSignature===signature);
    if(items.length<2)throw Error("برای محاسبه پوش، حداقل دو ترکیب ثبت‌شده برای گره انتخاب‌شده لازم است.");
    const labels=["Fx (kN)","Fy (kN)","Fz (kN)","Mx (kN.m)","My (kN.m)","Mz (kN.m)"];
    const lines=["پوش جبری ترکیبات ثبت‌شده — گره "+node];
