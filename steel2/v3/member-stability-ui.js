@@ -24,7 +24,7 @@
  }
  function node(tag,attrs={},text){
   const el=document.createElement(tag);
-  Object.entries(attrs).forEach(([k,v])=>{if(k==="class")el.className=v;else if(k==="type"||k==="value"||k==="min"||k==="step"||k==="placeholder")el.setAttribute(k,String(v));else if(k.startsWith("aria-"))el.setAttribute(k,String(v));});
+  Object.entries(attrs).forEach(([k,v])=>{if(k==="class")el.className=v;else if(k==="id")el.id=String(v);else if(k==="type"||k==="value"||k==="min"||k==="step"||k==="placeholder")el.setAttribute(k,String(v));else if(k.startsWith("aria-"))el.setAttribute(k,String(v));});
   if(text!==undefined)el.textContent=text;return el;
  }
  function field(host,title,path,value,opts={}){
