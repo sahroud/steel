@@ -107,6 +107,8 @@ jobs:
           node --check steel2/v3/app.js
           node --check steel2/v3/load-generator.js
           node --check steel2/v3/crane-input-review.js
+          node --check steel2/v3/crane-wheel-actions.js
+          node --check steel2/v3/crane-wheel-actions.test.cjs
           node --check steel2/v3/crane-input-review.test.cjs
           node --check steel2/v3/load-generator.test.cjs
           node --check steel2/v3/load-combinations.js
@@ -175,6 +177,8 @@ jobs:
           PY
       - name: Run schematic gallery regression tests
         run: node --test steel2/v3/foundation-schematic-gallery.test.cjs
+      - name: Run overhead crane wheel action adapter tests
+        run: node --test steel2/v3/crane-wheel-actions.test.cjs
       - name: Run overhead crane input completeness tests
         run: node --test steel2/v3/crane-input-review.test.cjs
       - name: Run traceable asymmetric snow load generator tests
