@@ -40,7 +40,7 @@ test("keeps the result unverified unless documentary reference and reviewer atte
  const pending=combo({review:{status:"pending"}});
  const out=combine({cases:cases(),combination:pending});
  assert.equal(out.combination.combinationStatus,"unverified");
- assert.equal(out.combination.sourceReference,"");
+ assert.ok(out.combination.sourceReference.includes("مبحث ششم"));
 });
 test("analyzes a documented combination and creates a complete support reaction ledger",()=>{
  const out=analyzeBatch({cases:cases(),combinations:[combo()],engine,solverOptions:options});
