@@ -111,9 +111,9 @@
  comboStore?.addEventListener("click",()=>{
   try{
    const r=getCombo();
-   if(storedCombos.some(x=>x.nodeId===r.nodeId&&x.name===r.name))throw Error("ترکیبی با همین نام برای این گره قبلاً ثبت شده است.");
    const signature=currentProjectSignature();
    if(storedCombos.length&&storedCombos.some(x=>x.projectSignature!==signature))storedCombos.length=0;
+   if(storedCombos.some(x=>x.nodeId===r.nodeId&&x.name===r.name))throw Error("ترکیبی با همین نام برای این گره قبلاً ثبت شده است.");
    storedCombos.push({...r,total:[...r.total],projectSignature:signature,createdAt:new Date().toISOString()});
    window.SahroudSteelV3ReactionCombos=storedCombos;
    const persisted=persistStoredCombos();
