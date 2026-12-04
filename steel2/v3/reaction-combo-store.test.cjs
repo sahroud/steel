@@ -2,7 +2,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const store=require("./reaction-combo-store.js");
 function memory(){const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};}
-function combo(signature,nodeId="N1"){return {nodeId,name:"SLS-1",factors:{DEAD_ROOF:1,LIVE_ROOF:1,BALANCED_SNOW_ROOF:0,WIND_FROM_LEFT:0,WIND_FROM_RIGHT:0,WIND_FROM_FRONT:0,WIND_FROM_REAR:0},total:[1,2,3,4,5,6],projectSignature:signature,createdAt:"2026-12-04T00:00:00.000Z"};}
+function combo(signature,nodeId="N1"){return {nodeId,name:"SLS-1",factors:{DEAD_ROOF:1,LIVE_ROOF:1,BALANCED_SNOW_ROOF:0,WIND_FROM_LEFT:0,WIND_FROM_RIGHT:0,WIND_FROM_FRONT:0,WIND_FROM_REAR:0},total:[1,2,3,4,5,6],projectSignature:signature,detail:[],createdAt:"2026-12-04T00:00:00.000Z"};}
 test("signature is stable and excludes combination coefficients and label",()=>{
  const a=[{name:"span",value:"12"},{name:"factorDEAD_ROOF",value:"1.2"},{name:"reactionComboName",value:"SLS"}];
  const b=[{name:"reactionComboName",value:"ULS"},{name:"span",value:"12"},{name:"factorDEAD_ROOF",value:"1.4"}];
