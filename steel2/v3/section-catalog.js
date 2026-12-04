@@ -39,12 +39,15 @@ function validate(model,c){
   const p=c?.groups?.[k];
   if(!p){errors.push("مقطع "+GROUPS[k]+" تعریف نشده است.");return;}
   FIELDS.forEach(f=>{if(!(Number(p[f])>0&&Number.isFinite(Number(p[f]))))errors.push(GROUPS[k]+": "+f+" ناقص یا نامعتبر است.");});
-  if(!Number.isFinite(Number(p.sectionRollDeg??0)))errors.push(GROUPS[k]+": زاویه چرخش مقطع معتبر نیست.");
+  const rawRoll=p.sectionRollDeg??0;
+  const validRoll=(typeof rawRoll==="number"&&Number.isFinite(rawRoll))||(typeof rawRoll==="string"&&rawRoll.trim()!==""&&Number.isFinite(Number(rawRoll)));
+  if(!validRoll)errors.push(GROUPS[k]+": زاویه چرخش مقطع معتبر نیست.");
   if(!(Number(p.SxTop_cm3)>0&&Number.isFinite(Number(p.SxTop_cm3))))warnings.push(GROUPS[k]+": SxTop برای طراحی مقاومت ثبت نشده است.");
   if(!(Number(p.SxBottom_cm3)>0&&Number.isFinite(Number(p.SxBottom_cm3))))warnings.push(GROUPS[k]+": SxBottom برای طراحی مقاومت ثبت نشده است.");
   if(!(Number(p.Sy_cm3)>0&&Number.isFinite(Number(p.Sy_cm3))))warnings.push(GROUPS[k]+": Sy برای طراحی مقاومت ثبت نشده است.");
   if(!p.geometryType&&!p.geometryDimensionsMm)warnings.push(GROUPS[k]+": شناسنامه هندسی کامل مقطع ثبت نشده است.");
   if(p.orientationVerified!==true)warnings.push(GROUPS[k]+": جهت نصب مقطع هنوز تأیید نشده است.");
+  else if(!String(p.orientationSource||"").trim())errors.push(GROUPS[k]+": برای تأیید جهت نصب، مرجع نقشه/دیتاشیت باید ثبت شود.");
   if(!String(p.profile||"").trim())warnings.push(GROUPS[k]+": نام/شناسه مقطع ثبت نشده است؛ مشخصات عددی موجود است اما قابلیت ردیابی مقطع ضعیف خواهد بود.");
   if(p.advancedColdFormed===true)errors.push(GROUPS[k]+": مقطع سردنورد Z/C تا پیاده‌سازی مرکز برش، پیچش خارج از مرکز، محورهای اصلی در دستگاه عضو و کمانش موضعی/اعوجاجی، برای تحلیل خودکار مجاز نیست.");
  });
