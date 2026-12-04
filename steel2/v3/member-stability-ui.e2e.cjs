@@ -64,6 +64,8 @@ test("member stability editor writes, autosaves, reloads and restores project JS
 
     const modeSelect = page.locator("#memberStabilityGraphicalEditor .stability-editor-toolbar select").nth(1);
     await modeSelect.selectOption("lateralTorsional");
+    const ltbApplicability = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "آیا این کنترل قابل اعمال است؟" }).locator("select");
+    await ltbApplicability.selectOption("true");
     const modeState = await page.evaluate(() => ({ mode: document.querySelectorAll("#memberStabilityGraphicalEditor .stability-editor-toolbar select")[1]?.value, buttons: [...document.querySelectorAll("#memberStabilityGraphicalEditor button")].map(b => b.textContent.trim()), body: document.querySelector("#memberStabilityEditorFields")?.innerText?.slice(0,400) }));
     console.log("STABILITY_MODE_STATE " + JSON.stringify(modeState));
     assert.equal(modeState.mode, "lateralTorsional", "mode selector did not retain lateral-torsional selection");
