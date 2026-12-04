@@ -7,6 +7,7 @@ test("template follows actual member IDs and leaves every engineering choice bla
  const p=api.createTemplate(model());
  assert.equal(p.schema,api.SCHEMA);
  assert.deepEqual(Object.keys(p.members),["M1","M2"]);
+ assert.deepEqual(p.memberLengths,{M1:6,M2:4});
  assert.equal(p.members.M1.compression.applicable,null);
  assert.equal(p.members.M1.compression.effectiveLengthY_m,"");
  assert.equal(p.members.M1.lateralTorsional.unbracedLength_m,"");
