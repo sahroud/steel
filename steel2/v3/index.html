@@ -65,6 +65,11 @@
 <label>ضریب برف‌گیری Ce<input name="snowExposure" type="number" min=".1" step=".01" value="1.0" required></label>
 <label>ضریب شرایط دمایی Ct<select name="snowThermal"><option value="1" selected>1.0 — ساختمان معمولی</option><option value="1.1">1.1 — کمی بالاتر از صفر</option><option value="1.2">1.2 — بدون گرمایش / زیر بام باز</option><option value="1.3">1.3 — همواره زیر صفر</option></select></label>
 <label>نوع سطح پوشش سقف<select name="roofSurface"><option value="">انتخاب کنید</option><option value="slippery">لغزنده و صاف (مانند ورق فلزی صاف)</option><option value="nonSlippery">غیرلغزنده یا دارای مانع لغزش</option></select></label>
+<label>ضریب برف نامتوازن شیب چپ (اختیاری)<input name="snowUnbalancedLeftFactor" type="number" min="0" step=".01" placeholder="از مرجع پروژه"></label>
+<label>ضریب برف نامتوازن شیب راست (اختیاری)<input name="snowUnbalancedRightFactor" type="number" min="0" step=".01" placeholder="از مرجع پروژه"></label>
+<label>ویرایش مرجع برف نامتوازن (اختیاری)<input name="snowUnbalancedEdition" type="text" placeholder="مثلاً ویرایش ۱۳۹۸"></label>
+<label>بند/منبع ضرایب برف نامتوازن (اختیاری)<input name="snowUnbalancedReference" type="text" placeholder="بند، صفحه یا URL رسمی"></label>
+<div class="wide callout warning">در صورت ورود ضرایب، هر دو شیب و مرجع/ویرایش باید تکمیل شوند. این ضرایب صرفاً ورودی مستند کاربر و ضریب نسبیِ بار برف متوازن‌اند؛ نرم‌افزار مقدار آیین‌نامه‌ای را حدس نمی‌زند. الگوی نامتوازن دوشیب برای سقف تک‌شیب فعال نیست.</div>
 <label>سرعت مبنای باد (km/h)<input name="windSpeed" type="number" min="0" step="1" value="90"></label>
 <label>فشار خالص دیوار بادگیر (kN/m²)<input name="windwardWallNet" type="number" step=".01" required placeholder="ورود طبق مبحث ۶"></label>
 <label>فشار خالص دیوار پشت‌به‌باد (kN/m²)<input name="leewardWallNet" type="number" step=".01" required placeholder="ورود طبق مبحث ۶"></label>
@@ -193,7 +198,7 @@
 <div class="wide callout"><b>محدودیت کنترل نیروهای افقی و پیچش</b><p>نسبت μN/H فقط مقایسه مقدماتی اصطکاک با برآیند نیروی افقی است؛ وزن پی و خاک، فشار جانبی/پسیو، آب، ضرایب بار و معیار آیین‌نامه‌ای در آن منظور نشده‌اند. کنترل واژگونی به ارتفاع و محل اعمال نیرو و هندسه تراز پی نیاز دارد و فعلاً انجام نمی‌شود. My پیچش حول محور قائم است و در فشار زیر پی یا ظرفیت پیچشی منظور نشده؛ برای تأیید نهایی باید جداگانه تحلیل شود.</p></div>
 <div class="wide callout"><b>غربال مقدماتی فشار زیر پی</b><p>با واردکردن واکنش‌های خدمت N و Mx و Mz، فشارهای تقریبی زیر پی و خروج از مرکزیت محاسبه می‌شوند. بارها باید از ترکیب خدمت معتبر و متناسب با مبنای خالص/ناخالص ظرفیت خاک باشند. این ابزار جایگزین طراحی کامل فونداسیون نیست.</p><button type="button" id="foundationScreenBtn" class="secondary">کنترل مقدماتی فشار زیر پی</button>
 <div class="field-grid" style="margin-top:12px">
-<label>حالت تحلیل<select id="foundationReactionCase"><option value="DEAD_ROOF">بار مرده سقف</option><option value="LIVE_ROOF">بار زنده سقف</option><option value="BALANCED_SNOW_ROOF">برف متوازن</option><option value="WIND_FROM_LEFT">باد از چپ</option><option value="WIND_FROM_RIGHT">باد از راست</option><option value="WIND_FROM_FRONT">باد از پیشانی</option><option value="WIND_FROM_REAR">باد از انتها</option></select></label>
+<label>حالت تحلیل<select id="foundationReactionCase"><option value="DEAD_ROOF">بار مرده سقف</option><option value="LIVE_ROOF">بار زنده سقف</option><option value="BALANCED_SNOW_ROOF">برف متوازن</option><option value="SNOW_UNBALANCED_LEFT">برف نامتوازن - الگوی چپ</option><option value="SNOW_UNBALANCED_RIGHT">برف نامتوازن - الگوی راست</option><option value="WIND_FROM_LEFT">باد از چپ</option><option value="WIND_FROM_RIGHT">باد از راست</option><option value="WIND_FROM_FRONT">باد از پیشانی</option><option value="WIND_FROM_REAR">باد از انتها</option></select></label>
 <label>گره تکیه‌گاهی<select id="foundationReactionNode"><option value="">ابتدا تحلیل بار را اجرا کنید</option></select></label>
 </div>
 <button type="button" id="foundationReactionRefresh" class="secondary">خواندن واکنش‌های تحلیل موجود</button>
@@ -244,7 +249,7 @@
 <p>ضرایب ترکیب را فقط از مرجع رسمی پروژه استخراج و وارد کنید. نرم‌افزار هیچ ضریب آیین‌نامه‌ای را حدس نمی‌زند. در نبود مرجع کامل و ثبت بازبینی، نتایج با وضعیت «تأییدنشده» می‌مانند و برای انتقال به فونداسیون پذیرفته نمی‌شوند.</p>
 <label for="loadCombinationsInput">تعریف ترکیبات به قالب JSON</label>
 <textarea id="loadCombinationsInput" rows="9" spellcheck="false" placeholder='{"combinations":[{"id":"SLS-01","label":"ترکیب بهره‌برداری","classification":"SLS","factors":{"DEAD_ROOF":1,"LIVE_ROOF":1},"reference":{"code":"مبحث ششم","edition":"۱۳۹۸","clause":"شماره بند","page":"شماره صفحه","sourceUrl":"نشانی منبع رسمی"},"review":{"status":"pending","reviewer":"","reviewedAt":""}}]}'></textarea>
-<p class="hint">حالت‌های موجود: DEAD_ROOF، LIVE_ROOF، BALANCED_SNOW_ROOF، WIND_FROM_LEFT، WIND_FROM_RIGHT، WIND_FROM_FRONT و WIND_FROM_REAR. نمونه بالا صرفاً قالب ورود است و ضرایب آن تأیید آیین‌نامه‌ای نیستند. برای هر ترکیب، نوع SLS یا ULS، بند/صفحه منبع و بازبین باید مشخص شود.</p>
+<p class="hint">حالت‌های موجود: DEAD_ROOF، LIVE_ROOF، BALANCED_SNOW_ROOF، در صورت ورود ضرایب و مرجع، SNOW_UNBALANCED_LEFT و SNOW_UNBALANCED_RIGHT، WIND_FROM_LEFT، WIND_FROM_RIGHT، WIND_FROM_FRONT و WIND_FROM_REAR. نمونه بالا صرفاً قالب ورود است و ضرایب آن تأیید آیین‌نامه‌ای نیستند. برای هر ترکیب، نوع SLS یا ULS، بند/صفحه منبع و بازبین باید مشخص شود.</p>
 <button type="button" id="loadCombinationAnalyzeBtn" class="primary">تحلیل ترکیبات واردشده</button>
 <button type="button" id="downloadCombinationReactionsBtn" class="secondary" disabled>دریافت دفتر واکنش‌ها (JSON)</button>
 <div id="loadCombinationAnalysisResult" class="readiness" style="white-space:pre-wrap" aria-live="polite"></div></div>
