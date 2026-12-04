@@ -65,8 +65,10 @@
     POSITIVE_SECTION.forEach(k=>{if(!finitePositive(section[k]))issues.push("خاصیت مقطع "+k+" ناموجود یا نامعتبر است.");});
     MODULI.forEach(k=>{if(!finitePositive(section[k]))issues.push("مدول مقطع "+k+" ناموجود یا نامعتبر است.");});
     if(!section.profile&&!section.designation&&!section.name)issues.push("شناسه/نام مقطع ثبت نشده است.");
-    if(!section.geometryType&&!section.geometryDimensionsMm&&!section.geometricProperties)
+   if(!section.geometryType&&!section.geometryDimensionsMm&&!section.geometricProperties)
      issues.push("شناسنامه هندسی مقطع ثبت نشده است.");
+   if(!String(section.sectionPropertySource||"").trim())issues.push("منبع خواص مقطع ثبت نشده است.");
+   if(!String(section.sectionPropertyRevision||"").trim())issues.push("ویرایش/تاریخ منبع خواص مقطع ثبت نشده است.");
    }
    const demand=demandById.get(id);
    if(!demand)issues.push("بسته تقاضای شش‌مؤلفه‌ای عضو وجود ندارد.");
@@ -99,6 +101,7 @@
     }
    }
    if(m.sectionOrientationVerified!==true)issues.push("جهت نصب مقطع با مرجع واقعی تأیید نشده است.");
+   else if(!String(m.sectionOrientationSource||section?.sectionOrientationSource||"").trim())issues.push("مرجع تأیید جهت نصب مقطع ثبت نشده است.");
    if(!validAxes(m.localAxes)||m.localAxesVerified!==true)issues.push("محورهای محلی عضو باید یکه، متعامد و راست‌گرد و به مدل طراحی پیوندخورده باشند.");
    const memberFingerprint=String(m.sectionPropertyFingerprint||"").trim();
    const sectionFingerprint=String(section?.sectionPropertyFingerprint||"").trim();
@@ -112,6 +115,7 @@
     issues.push("مشخصات مقطع پس از تحلیل تغییر کرده است؛ تقاضای قدیمی با مقطع فعلی قابل استفاده نیست.");
    if(demand){
     if(demand.sectionOrientationVerified!==true)issues.push("تأیید جهت نصب مقطع در بسته تقاضای تحلیل موجود نیست.");
+    else if(!String(demand.sectionOrientationSource||"").trim())issues.push("مرجع تأیید جهت نصب در زمان تحلیل ثبت نشده است.");
     if(!validAxes(demand.localAxes)||!demand.localAxesVerified)issues.push("محورهای محلی زمان تحلیل در بسته تقاضا موجود نیست یا معتبر نیست.");
     else if(validAxes(m.localAxes)&&!sameAxes(demand.localAxes,m.localAxes))
      issues.push("محورهای محلی مدل فعلی با دستگاه مختصات زمان تحلیل یکسان نیستند.");
