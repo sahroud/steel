@@ -44,7 +44,7 @@
   input.dataset.path=path;
   input.addEventListener("change",()=>{
    const data=parse();if(!data)return;
-   const val=opts.type==="number"?(input.value.trim()===""?null:Number(input.value)):input.value;
+   const val=opts.type==="number"?(input.value.trim()===""?null:Number(input.value)):(["applicable","restraintVerified","verified","requiresWarpingConstant"].includes(path.split(".").pop())?(input.value===""?null:input.value==="true"):input.value);
    pathSet(data,path,val);write(data);
   });
   wrap.appendChild(input);host.appendChild(wrap);
