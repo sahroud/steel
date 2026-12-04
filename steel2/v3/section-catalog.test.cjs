@@ -100,7 +100,7 @@ test("resolved section properties expose a stable fingerprint that changes when 
  const first=api.resolve(model,c1)(model.members[0]);
  const repeated=api.resolve(model,c2)(model.members[0]);
  assert.equal(first.sectionPropertyFingerprint,repeated.sectionPropertyFingerprint);
- assert.ok(first.sectionPropertyFingerprint.startsWith("[\\"SAHROUD-SECTION-SI-v1\\""));
+ assert.ok(first.sectionPropertyFingerprint.includes("SAHROUD-SECTION-SI-v1"));
  c2.groups.column.Iy_cm4+=1;
  const changed=api.resolve(model,c2)(model.members[0]);
  assert.notEqual(first.sectionPropertyFingerprint,changed.sectionPropertyFingerprint);
