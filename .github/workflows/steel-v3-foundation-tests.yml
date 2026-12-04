@@ -9,6 +9,8 @@ on:
       - "steel2/v3/schematic-gallery.js"
       - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
+      - "steel2/v3/load-combinations.js"
+      - "steel2/v3/load-combinations.test.cjs"
       - "steel2/v3/engine-geometry.js"
       - "steel2/v3/geometry-self-test.js"
       - "steel2/v3/foundation-tie-beams.js"
@@ -38,6 +40,8 @@ on:
       - "steel2/v3/schematic-gallery.js"
       - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
+      - "steel2/v3/load-combinations.js"
+      - "steel2/v3/load-combinations.test.cjs"
       - "steel2/v3/engine-geometry.js"
       - "steel2/v3/foundation-tie-beams.js"
       - "steel2/v3/foundation-tie-beams-ui.js"
@@ -73,6 +77,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check steel2/v3/app.js
+          node --check steel2/v3/load-combinations.js
           node --check steel2/v3/schematic-gallery.js
           node --check steel2/v3/engine-geometry.js
           node --check steel2/v3/geometry-self-test.js
@@ -128,5 +133,7 @@ jobs:
           PY
       - name: Run schematic gallery regression tests
         run: node --test steel2/v3/foundation-schematic-gallery.test.cjs
+      - name: Run traceable load-combination engine tests
+        run: node --test steel2/v3/load-combinations.test.cjs
       - name: Run deterministic foundation geometry and ABA flexural checks
         run: node --test steel2/v3/node-foundation-rebar.test.cjs steel2/v3/foundation-flexure.test.cjs steel2/v3/foundation-punching.test.cjs steel2/v3/foundation-one-way-shear.test.cjs steel2/v3/foundation-tie-beams.test.cjs steel2/v3/foundation-tie-beam-section.test.cjs
