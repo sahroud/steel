@@ -41,6 +41,25 @@
   if(!validAxes(a)||!validAxes(b))return false;
   return ["x","y","z"].every(k=>a[k].every((v,i)=>Math.abs(Number(v)-Number(b[k][i]))<=1e-8));
  }
+ function prepareAuditModel(model,demandRun,sectionResolver){
+  if(!model||!Array.isArray(model.members)||typeof sectionResolver!=="function")
+   throw new Error("مدل اعضا و resolver معتبر مقاطع برای آماده‌سازی ممیزی لازم است.");
+  if(!demandRun||!Array.isArray(demandRun.members))
+   throw new Error("بسته تقاضای عضو برای اتصال محورهای زمان تحلیل موجود نیست.");
+  const demandById=new Map(demandRun.members.map(row=>[String(row?.id??""),row]));
+  return {...model,members:model.members.map(member=>{
+   const sectionProperties=sectionResolver(member);
+   if(!sectionProperties)throw new Error("خواص مقطع عضو "+String(member?.id??"")+" برای ممیزی قابل بازیابی نیست.");
+   const demand=demandById.get(String(member?.id??""));
+   return {...member,sectionProperties,
+    sectionPropertyFingerprint:sectionProperties.sectionPropertyFingerprint||member.sectionPropertyFingerprint||"",
+    sectionOrientationVerified:sectionProperties.sectionOrientationVerified===true,
+    sectionOrientationSource:sectionProperties.sectionOrientationSource||"",
+    sectionRollDeg:sectionProperties.sectionRollDeg??0,
+    localAxes:demand?.localAxes||null,
+    localAxesVerified:demand?.localAxesVerified===true};
+  })};
+ }
  function audit(model,demandRun){
   const errors=[],members=Array.isArray(model?.members)?model.members:[];
   if(!members.length)throw new Error("مدل اعضای فولادی خالی یا ناموجود است.");
@@ -155,7 +174,7 @@
    expectedCaseCount:caseCountValid?expectedCaseCount:null,errors,rows,units:{force:"N",moment:"N.m",length:"m"},
    limitation:"وجود داده ورودی کافی به معنی انجام کنترل ظرفیت نیست. تا اتصال موتورهای ظرفیت آیین‌نامه‌ای برای همه گروه‌های عضو، designStatus عمداً NOT_ASSESSABLE باقی می‌ماند."};
  }
- const api={actions:ACTIONS.slice(),audit};
+ const api={actions:ACTIONS.slice(),audit,prepareAuditModel};
  root.SahroudMemberDesignReadiness=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
