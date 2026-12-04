@@ -70,6 +70,7 @@ on:
       - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
       - "steel2/v3/member-stability-input.js"
+      - "steel2/v3/member-stability-ui.js"
       - "steel2/v3/member-stability-input.test.cjs"
       - "steel2/v3/load-combinations.js"
       - "steel2/v3/load-combinations.test.cjs"
