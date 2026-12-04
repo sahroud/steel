@@ -8,6 +8,7 @@
   {key:"lateralTorsional",label:"کمانش پیچشی-جانبی"},
   {key:"torsional",label:"کمانش پیچشی / خمشی-پیچشی"}
  ];
+ let selectedMemberId="",selectedModeKey="compression";
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??"");
  function parse(){try{return JSON.parse($("memberStabilityInput")?.value||"{}");}catch(e){return null;}}
@@ -71,8 +72,12 @@
   const top=node("div",{class:"stability-editor-toolbar"});
   const memberSelect=node("select",{"aria-label":"انتخاب عضو"});
   ids.forEach(id=>memberSelect.appendChild(node("option",{value:id},id+" | طول عضو: "+esc(data.memberLengths?.[id]??"نامشخص")+" m")));
+  selectedMemberId=ids.includes(selectedMemberId)?selectedMemberId:ids[0];
+  memberSelect.value=selectedMemberId;
   const modeSelect=node("select",{"aria-label":"نوع کنترل"});
   MODES.forEach(m=>modeSelect.appendChild(node("option",{value:m.key},m.label)));
+  selectedModeKey=MODES.some(m=>m.key===selectedModeKey)?selectedModeKey:"compression";
+  modeSelect.value=selectedModeKey;
   top.append(memberSelect,modeSelect);host.appendChild(top);
   const body=node("div",{id:"memberStabilityEditorFields"});host.appendChild(body);
   function paint(){
@@ -156,7 +161,9 @@
    const note=node("p",{class:"hint"},"تغییرات این فرم بلافاصله در JSON پروژه ثبت و در ذخیره خودکار/فایل پشتیبان حفظ می‌شود. تکمیل فرم به معنی محاسبه ظرفیت یا PASS نیست.");
    body.appendChild(note);
   }
-  memberSelect.addEventListener("change",paint);modeSelect.addEventListener("change",paint);paint();
+  memberSelect.addEventListener("change",()=>{selectedMemberId=memberSelect.value;paint();});
+  modeSelect.addEventListener("change",()=>{selectedModeKey=modeSelect.value;paint();});
+  paint();
  }
  $("memberStabilityTemplateBtn")?.addEventListener("click",()=>setTimeout(render,0));
  $("memberStabilityInput")?.addEventListener("change",render);
