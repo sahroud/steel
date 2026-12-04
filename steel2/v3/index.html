@@ -59,6 +59,8 @@
 <label>تعداد چرخ روی هر ریل<input name="craneWheelsPerRail" type="number" min="1" step="1" placeholder="عدد صحیح"></label>
 <label>فاصله طولی چرخ‌ها (m)<input name="craneWheelSpacing_m" type="number" min=".01" step=".01" placeholder="طبق نقشه ارابه"></label>
 <label>فاصله محور دو ریل (m)<input name="craneRailGauge_m" type="number" min=".01" step=".01" placeholder="طبق نقشه سازه/جرثقیل"></label>
+<label>تراز محور تیر حمال از کف (m)<input name="craneRunwayAxisElevation_m" type="number" min=".1" step=".01" placeholder="طبق نقشه ستون و ریل"></label>
+<div class="wide callout warning">مدل هندسی فعلی تیر حمال فقط روی محور ستون‌ها و با فاصله ریل برابر دهانه ستون‌ها ساخته می‌شود. ریل، کنسول، خروج از محور و اتصال واقعی هنوز مدل نشده‌اند؛ بنابراین این هندسه به‌تنهایی مجوز تحلیل جرثقیل نیست.</div>
 <label>نیروی طولی ترمز/حرکت (kN)<input name="craneLongitudinalForce_kN" type="number" min="0" step=".1" placeholder="طبق سازنده/ضابطه"></label>
 <label>نیروی عرضی جانبی (kN)<input name="craneTransverseForce_kN" type="number" min="0" step=".1" placeholder="طبق سازنده/ضابطه"></label>
 <label>اثر دینامیکی در واکنش چرخ<select name="craneDynamicIncluded"><option value="">تعیین نشده</option><option value="yes">در واکنش اعلامی لحاظ شده</option><option value="no">لحاظ نشده</option></select></label>
@@ -282,7 +284,7 @@
 <footer>SAHROUD STEEL · ابزار کمکی مهندس محاسب · خروجی اجرایی فقط پس از تکمیل کنترل‌ها و تأیید مهندس مسئول</footer>
 </main>
 <script src="engine-core.js?v=20261201-2" defer></script><script src="load-generator.js?v=20261204-1" defer></script><script src="load-combinations.js?v=20261204-1" defer></script><script src="member-demand-3d.js?v=20261204-1" defer></script><script src="member-design-readiness.js?v=20261204-1" defer></script><script src="section-catalog.js?v=20261201-2" defer></script>
-<script src="engine-geometry.js?v=20261201-2" defer></script>
+<script src="engine-geometry.js?v=20261201-2" defer></script><script src="crane-runway-geometry.js?v=20261204-1" defer></script>
 <script src="engine-self-test.js?v=20261201-2" defer></script>
 <script src="geometry-self-test.js?v=20261201-2" defer></script>
 <script src="load-generator-self-test.js?v=20261201-2" defer></script>
