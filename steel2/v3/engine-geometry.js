@@ -55,12 +55,12 @@ function build(project,options){
  // Longitudinal roof purlins; all intersections share node IDs with the portal frames.
  uniqueXs.forEach((xx,ri)=>{
   const line=frames.map(z=>node(xx,roofY(xx),z,"roof-purlin-joint"));
-  for(let i=0;i<line.length-1;i++)member(line[i],line[i+1],"پرلین طولی سقف","roofPurlin",{row:ri+1,side:xx<span/2?"left":(roofType==="gable"&&Math.abs(xx-span/2)<EPS?"ridge":"right"),bay:i+1,tributaryWidth:purlinSpacing});
+  for(let i=0;i<line.length-1;i++)member(line[i],line[i+1],"پرلین طولی سقف","roofPurlin",{row:ri+1,pieceId:"PURLIN-ROW-"+(ri+1),pieceContinuityVerified:false,pieceContinuitySource:"geometric-row-continuity-assumption",side:xx<span/2?"left":(roofType==="gable"&&Math.abs(xx-span/2)<EPS?"ridge":"right"),bay:i+1,tributaryWidth:purlinSpacing});
   if(endOverhang>EPS){
    const front=node(xx,roofY(xx),-endOverhang,"roof-purlin-tail");
    const rear=node(xx,roofY(xx),length+endOverhang,"roof-purlin-tail");
-   member(front,line[0],"امتداد پرلین پیشانی","roofPurlin",{row:ri+1,overhang:true});
-   member(line[line.length-1],rear,"امتداد پرلین انتهایی","roofPurlin",{row:ri+1,overhang:true});
+   member(front,line[0],"امتداد پرلین پیشانی","roofPurlin",{row:ri+1,pieceId:"PURLIN-ROW-"+(ri+1),pieceContinuityVerified:false,pieceContinuitySource:"geometric-row-continuity-assumption",overhang:true});
+   member(line[line.length-1],rear,"امتداد پرلین انتهایی","roofPurlin",{row:ri+1,pieceId:"PURLIN-ROW-"+(ri+1),pieceContinuityVerified:false,pieceContinuitySource:"geometric-row-continuity-assumption",overhang:true});
   }
  });
  // Side-wall girts.
@@ -106,7 +106,7 @@ function build(project,options){
  });
  const supportNodes=nodes.filter(n=>n.kind==="support").map(n=>n.id);
  const foundationSupports=supportNodes.map(id=>{const n=nodes.find(q=>q.id===id);const frameIndex=frames.findIndex(z=>Math.abs(z-n.z)<EPS)+1;return {nodeId:id,x:n.x,y:n.y,z:n.z,frameIndex,side:Math.abs(n.x)<EPS?"left":(Math.abs(n.x-span)<EPS?"right":"intermediate")};});
- const model={schema:"sahroud-steel-geometry",version:1,geometry:{roofType,span,length,frameSpacing:spacing,height,rise,roofSlopePercent:slope,frames,frameCount:frames.length,bayCount:frames.length-1,roofStations:uniqueXs,roofPurlinSpacing:purlinSpacing,wallGirtSpacing:girtSpacing,endPostSpacing,sideOverhang,endOverhang,braceBays},nodes,members,supportNodes,foundation:{supports:foundationSupports,tieBeamPaths:[],tieBeamPathsDefined:false,note:"مختصات تکیه‌گاه‌ها مستقیماً از گره‌های پای ستون استخراج شده‌اند؛ مسیر شناژها باید جداگانه از نقشه یا ورودی مهندس تعریف شود."},generatedAt:new Date().toISOString(),scope:"مدل هندسی اولیه؛ هنوز بارگذاری، آزادسازی اتصالات، مقاطع و تحلیل سازه‌ای به آن تخصیص نیافته است."};
+ const model={schema:"sahroud-steel-geometry",version:1,geometry:{roofType,span,length,frameSpacing:spacing,height,rise,roofSlopePercent:slope,frames,frameCount:frames.length,bayCount:frames.length-1,roofStations:uniqueXs,roofPurlinSpacing:purlinSpacing,wallGirtSpacing:girtSpacing,endPostSpacing,sideOverhang,endOverhang,braceBays},nodes,members,supportNodes,foundation:{supports:foundationSupports,tieBeamPaths:[],tieBeamPathsDefined:false,note:"مختصات تکیه‌گاه‌ها مستقیماً از گره‌های پای ستون استخراج شده‌اند؛ مسیر شناژها باید جداگانه از نقشه یا ورودی مهندس تعریف شود."},generatedAt:new Date().toISOString(),scope:"مدل هندسی اولیه؛ پیوستگی هر ردیف پرلین فقط فرض هندسی برای مونتاژ دوران‌های مشترک است و تا ثبت وصله‌ها/جزئیات اتصال تأیید نشده؛ هنوز بارگذاری، آزادسازی اتصالات، مقاطع و تحلیل سازه‌ای به آن تخصیص نیافته است."};
  const missing=[];
  if(nodes.length===0||members.length===0)missing.push("مدل خالی تولید شده است.");
  if(!supportNodes.length)missing.push("گره تکیه‌گاهی تولید نشده است.");
