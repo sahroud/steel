@@ -28,6 +28,21 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
       if (!window.SahroudSteelSections || !window.SahroudSteelCombinations ||
           !window.SahroudMemberDemand3D || !window.SahroudMemberDesignReadiness ||
           !window.SahroudMemberStabilityInput) throw new Error("pipeline module missing");
+      // Explicit synthetic inputs copied from the load-generator self-test.
+      // These are software fixtures only, never project or engineering design values.
+      const loadFixture = {
+        deadLoad: 0.35, liveLoad: 0.6, snowLoad: 1.2, snowRegion: 6,
+        snowImportance: 1, snowExposure: 0.9, snowThermal: 1,
+        roofSurface: "nonSlippery", roofSlope: 20,
+        windwardWallNet: 0.8, leewardWallNet: 0.35,
+        windwardRoofNet: -0.9, leewardRoofNet: -0.55,
+        windwardEndWallNet: 0.75, leewardEndWallNet: -0.25
+      };
+      for (const [name, value] of Object.entries(loadFixture)) {
+        const input = document.querySelector('[name="' + name + '"]');
+        if (!input) throw new Error("pipeline fixture input missing: " + name);
+        input.value = String(value);
+      }
       const catalog = window.SahroudSteelSections.template();
       // Test-only catalog fixture: a known catalog profile is assigned to exercise
       // the analysis/data path. It is deliberately NOT a project section schedule.
