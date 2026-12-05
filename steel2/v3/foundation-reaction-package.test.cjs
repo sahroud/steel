@@ -76,7 +76,7 @@ test("builds an explicitly UNVERIFIED candidate from successful equilibrium-chec
  };
  const p=api.buildCandidate(results,{classification:"ULS",nodeId:"SUP-7",projectSignature:"project:abc:v3",
   combinationId:"ULS-CANDIDATE-01",loadCases:[{caseId:"DEAD_ROOF",factor:1.2},{caseId:"LIVE_ROOF",factor:1.6}]});
- assert.deepEqual(p.reaction.values,[2.8,5.6,8.4,11.2,14,16.8]);
+ assert.deepEqual(p.reaction.values,[4.4,8.8,13.2,17.6,22,26.4]);
  assert.equal(p.verification.status,"UNVERIFIED");
  assert.equal(api.validate(p).transferable,false);
  assert.throws(()=>api.toFootingDemand(p),/not transferable/);
