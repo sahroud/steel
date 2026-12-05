@@ -25,6 +25,8 @@ on:
       - "steel2/v3/load-generator.test.cjs"
       - "steel2/v3/load-combinations.js"
       - "steel2/v3/load-combinations.test.cjs"
+      - "steel2/v3/code-equation-registry.js"
+      - "steel2/v3/code-equation-registry.test.cjs"
       - "steel2/v3/member-demand-3d.js"
       - "steel2/v3/member-demand-3d.test.cjs"
       - "steel2/v3/member-design-readiness.js"
@@ -79,6 +81,8 @@ on:
       - "steel2/v3/member-stability-input.test.cjs"
       - "steel2/v3/load-combinations.js"
       - "steel2/v3/load-combinations.test.cjs"
+      - "steel2/v3/code-equation-registry.js"
+      - "steel2/v3/code-equation-registry.test.cjs"
       - "steel2/v3/member-demand-3d.js"
       - "steel2/v3/member-demand-3d.test.cjs"
       - "steel2/v3/member-design-readiness.js"
@@ -133,6 +137,8 @@ jobs:
           node --check steel2/v3/crane-input-review.test.cjs
           node --check steel2/v3/load-generator.test.cjs
           node --check steel2/v3/load-combinations.js
+          node --check steel2/v3/code-equation-registry.js
+          node --check steel2/v3/code-equation-registry.test.cjs
           node --check steel2/v3/member-demand-3d.js
           node --check steel2/v3/member-demand-3d.test.cjs
           node --check steel2/v3/member-design-readiness.js
@@ -223,6 +229,8 @@ jobs:
         run: node --test steel2/v3/load-combinations.test.cjs
       - name: Run reaction combination persistence tests
         run: node --test steel2/v3/reaction-combo-store.test.cjs
+      - name: Run code equation provenance authorization tests
+        run: node --test steel2/v3/code-equation-registry.test.cjs
       - name: Run 3D member demand recovery tests
         run: node --test steel2/v3/member-demand-3d.test.cjs
       - name: Run member design readiness gate tests
