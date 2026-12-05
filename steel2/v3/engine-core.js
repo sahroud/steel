@@ -7,6 +7,8 @@
 (function(root){
 "use strict";
 const EPS=1e-10;
+const isFiniteScalar=v=>(typeof v==="number"&&Number.isFinite(v))||(typeof v==="string"&&v.trim()!==""&&Number.isFinite(Number(v)));
+const requireFinite=(v,label)=>{if(!isFiniteScalar(v))throw Error(label+" باید عدد متناهی باشد؛ مقدار تهی، بولی یا رشته خالی پذیرفته نیست.");return Number(v);};
 const zeros=(r,c)=>Array.from({length:r},()=>Array(c).fill(0));
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -82,8 +84,22 @@ function equivalentUniformLoad(q,L){
 function analyze(model,options){
  options=options||{};
  if(!model||!Array.isArray(model.nodes)||!Array.isArray(model.members))throw Error("مدل هندسی معتبر ارائه نشده است.");
- const nodes=model.nodes, members=model.members, nodeMap=new Map(nodes.map((n,i)=>[n.id,i]));
- if(nodeMap.size!==nodes.length)throw Error("شناسه گره تکراری است.");
+ const nodes=model.nodes, members=model.members;
+ const nodeIds=new Set(),memberIds=new Set();
+ nodes.forEach((node,i)=>{
+  if(!node||node.id===undefined||node.id===null||String(node.id).trim()==="")throw Error("شناسه گره شماره "+(i+1)+" خالی یا نامعتبر است.");
+  const key=String(node.id);
+  if(nodeIds.has(key))throw Error("شناسه گره تکراری است: "+key);
+  nodeIds.add(key);
+  for(const axis of ["x","y","z"])requireFinite(node[axis],"مختصات "+axis+" گره "+key);
+ });
+ members.forEach((member,i)=>{
+  if(!member||member.id===undefined||member.id===null||String(member.id).trim()==="")throw Error("شناسه عضو شماره "+(i+1)+" خالی یا نامعتبر است.");
+  const key=String(member.id);
+  if(memberIds.has(key))throw Error("شناسه عضو تکراری است: "+key);
+  memberIds.add(key);
+ });
+ const nodeMap=new Map(nodes.map((n,i)=>[n.id,i]));
  let nDof=nodes.length*6;
  const purlinEndRotationDof=new Map();
  if(options.releasePurlinRafterRotation===true){
@@ -112,7 +128,7 @@ function analyze(model,options){
  for(const m of members){
   const ia=nodeMap.get(m.start),ib=nodeMap.get(m.end);if(ia===undefined||ib===undefined)throw Error("گره ابتدا یا انتهای عضو "+m.id+" یافت نشد.");
   const p=props(m);if(!p)throw Error("مقطع عضو "+m.id+" ("+m.type+") تخصیص نیافته است.");
-  for(const key of ["E","G","A","Iy","Iz","J"])if(!(Number.isFinite(Number(p[key]))&&Number(p[key])>0))throw Error("خاصیت "+key+" برای عضو "+m.id+" ناقص یا نامعتبر است.");
+  for(const key of ["E","G","A","Iy","Iz","J"])if(!isFiniteScalar(p[key])||Number(p[key])<=0)throw Error("خاصیت "+key+" برای عضو "+m.id+" ناقص یا نامعتبر است.");
   const a=[nodes[ia].x,nodes[ia].y,nodes[ia].z],b=[nodes[ib].x,nodes[ib].y,nodes[ib].z];
   const tr=makeTransform(a,b,options.referenceAxis,m.sectionRollDeg),kl=frameLocalStiffness(p,tr.L),kg=mul(transpose(tr.T),mul(kl,tr.T));
   const ids=Array.from({length:6},(_,i)=>ia*6+i).concat(Array.from({length:6},(_,i)=>ib*6+i));
@@ -131,12 +147,21 @@ function analyze(model,options){
  (options.nodalLoads||[]).forEach(load=>{
   const ni=nodeMap.get(load.nodeId);if(ni===undefined)throw Error("گره بارگذاری‌شده یافت نشد: "+load.nodeId);
   const v=load.values||[];if(v.length!==6)throw Error("بار گره‌ای باید شش مؤلفه داشته باشد.");
-  v.forEach((x,j)=>{if(!Number.isFinite(Number(x)))throw Error("بار گره‌ای نامعتبر است.");F[ni*6+j]+=Number(x);});
+  v.forEach((x,j)=>{F[ni*6+j]+=requireFinite(x,"مؤلفه "+(j+1)+" بار گره "+load.nodeId);});
  });
- const fixed=new Set();
+ const fixed=new Set(),supportNodeIds=new Set();
  (options.supports||[]).forEach(s=>{
   const ni=nodeMap.get(s.nodeId);if(ni===undefined)throw Error("گره تکیه‌گاهی یافت نشد: "+s.nodeId);
-  (s.fixedDofs||[]).forEach(d=>{if(!Number.isInteger(d)||d<0||d>5)throw Error("درجه آزادی تکیه‌گاه نامعتبر است.");fixed.add(ni*6+d);});
+  const supportKey=String(s.nodeId);
+  if(supportNodeIds.has(supportKey))throw Error("تعریف تکیه‌گاه برای گره "+supportKey+" تکراری است؛ درجات آزادی هر گره را در یک رکورد ثبت کنید.");
+  supportNodeIds.add(supportKey);
+  if(!Array.isArray(s.fixedDofs))throw Error("فهرست درجات آزادی مقید برای گره "+supportKey+" باید آرایه باشد.");
+  const localDofs=new Set();
+  s.fixedDofs.forEach(d=>{
+   if(!Number.isInteger(d)||d<0||d>5)throw Error("درجه آزادی تکیه‌گاه نامعتبر است.");
+   if(localDofs.has(d))throw Error("درجه آزادی "+d+" در تکیه‌گاه گره "+supportKey+" تکراری است.");
+   localDofs.add(d);fixed.add(ni*6+d);
+  });
  });
  const free=Array.from({length:nDof},(_,i)=>i).filter(i=>!fixed.has(i));
  if(!free.length)throw Error("تمام درجات آزادی مقید شده‌اند.");
