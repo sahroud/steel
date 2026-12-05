@@ -78,6 +78,7 @@
  function assertCandidate(pkg){
   if(!pkg||typeof pkg!=="object"||Array.isArray(pkg))throw Error("candidate package must be an object");
   if(pkg.schema!==SCHEMA||pkg.classification!=="ULS")throw Error("only a V3 ULS candidate package can be archived");
+  if(pkg.signConvention!==SIGN_CONVENTION)throw Error("candidate sign convention is missing or unsupported");
   if(!pkg.verification||pkg.verification.status!=="UNVERIFIED"||pkg.verification.independentReview!==false)
    throw Error("only explicitly UNVERIFIED candidates can be archived or imported");
   if(!nonBlank(pkg.projectSignature)||!nonBlank(pkg.combinationId)||!nonBlank(pkg.nodeId)||!nonBlank(pkg.sourceReference)||!nonBlank(pkg.createdAt))
