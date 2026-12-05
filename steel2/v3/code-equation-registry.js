@@ -11,7 +11,7 @@
   if(!record||typeof record!=="object"||Array.isArray(record))return {valid:false,issues:["رکورد رابطه آیین‌نامه‌ای باید شیء معتبر باشد."]};
   REQUIRED.forEach(key=>{if(record[key]===undefined||record[key]===null||record[key]==="")issues.push("فیلد اجباری "+key+" ثبت نشده است.");});
   if(!STATUSES.includes(record.verificationStatus))issues.push("وضعیت بررسی رابطه آیین‌نامه‌ای معتبر نیست.");
-  if(record.publicationYear!==undefined&&(!Number.isInteger(Number(record.publicationYear))||Number(record.publicationYear)<1900))issues.push("سال انتشار منبع معتبر نیست.");
+  if(record.publicationYear!==undefined&&(!Number.isInteger(Number(record.publicationYear))||Number(record.publicationYear)<1200))issues.push("سال انتشار منبع معتبر نیست.");
   if(record.page!==undefined&&(!Number.isInteger(Number(record.page))||Number(record.page)<1))issues.push("شماره صفحه منبع باید عدد صحیح مثبت باشد.");
   if(record.verificationStatus==="APPROVED_FOR_IMPLEMENTATION"){
    ["primarySourceVerified","independentReview","implementationId","reviewer","reviewDate"].forEach(key=>{
