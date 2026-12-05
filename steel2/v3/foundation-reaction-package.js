@@ -1,0 +1,54 @@
+/* SAHROUD STEEL V3 - traceable foundation reaction package contract.
+ * Validation only: this module does not create load combinations or verify code compliance.
+ */
+(function(root){
+ "use strict";
+ const SCHEMA="SAHROUD-V3-FOUNDATION-REACTION-1.0";
+ const CLASSES=["SLS","ULS"];
+ const UNITS={force:"kN",moment:"kN.m"};
+ const COMPONENTS=["Fx","Fy","Fz","Mx","My","Mz"];
+ const nonBlank=v=>typeof v==="string"&&v.trim().length>0;
+ const finite=v=>typeof v==="number"&&Number.isFinite(v);
+ function validate(pkg,expected){
+  const issues=[];
+  if(!pkg||typeof pkg!=="object"||Array.isArray(pkg))return {valid:false,transferable:false,issues:["package must be an object"]};
+  if(pkg.schema!==SCHEMA)issues.push("schema mismatch");
+  if(!CLASSES.includes(pkg.classification))issues.push("classification must be SLS or ULS");
+  for(const key of ["projectSignature","combinationId","nodeId","sourceReference","createdAt"])
+   if(!nonBlank(pkg[key]))issues.push(key+" is required");
+  if(!pkg.units||pkg.units.force!==UNITS.force||pkg.units.moment!==UNITS.moment)issues.push("units must be kN and kN.m");
+  if(!pkg.reaction||typeof pkg.reaction!=="object"||Array.isArray(pkg.reaction))issues.push("reaction is required");
+  else{
+   if(!Array.isArray(pkg.reaction.values)||pkg.reaction.values.length!==6||!pkg.reaction.values.every(finite))
+    issues.push("reaction.values must contain six finite numeric components");
+   if(pkg.reaction.components&&(!Array.isArray(pkg.reaction.components)||pkg.reaction.components.length!==6||pkg.reaction.components.some((x,i)=>x!==COMPONENTS[i])))
+    issues.push("reaction component order is invalid");
+  }
+  if(!Array.isArray(pkg.loadCases)||pkg.loadCases.length===0)issues.push("loadCases must be non-empty");
+  else pkg.loadCases.forEach((item,i)=>{
+   if(!item||!nonBlank(item.caseId)||!finite(item.factor))issues.push("loadCases["+i+"] requires caseId and numeric factor");
+  });
+  if(!pkg.provenance||typeof pkg.provenance!=="object"||
+    !nonBlank(pkg.provenance.analysisId)||!nonBlank(pkg.provenance.analysisVersion)||
+    !nonBlank(pkg.provenance.combinationBasis))issues.push("analysis and combination provenance are required");
+  const verification=pkg.verification;
+  if(!verification||verification.status!=="VERIFIED"||
+    !nonBlank(verification.reviewer)||!nonBlank(verification.reviewReference)||
+    verification.independentReview!==true)
+    issues.push("independent VERIFIED review evidence is required");
+  if(expected){
+   if(expected.classification&&pkg.classification!==expected.classification)issues.push("classification mismatch");
+   if(expected.projectSignature&&pkg.projectSignature!==expected.projectSignature)issues.push("project signature mismatch");
+   if(expected.nodeId&&pkg.nodeId!==expected.nodeId)issues.push("support node mismatch");
+  }
+  return {valid:issues.length===0,transferable:issues.length===0,issues};
+ }
+ function assertTransferable(pkg,expected){
+  const result=validate(pkg,expected);
+  if(!result.transferable)throw new Error("foundation reaction package is not transferable: "+result.issues.join("; "));
+  return pkg;
+ }
+ const api={SCHEMA,COMPONENTS,validate,assertTransferable};
+ root.SahroudFoundationReactionPackage=api;
+ if(typeof module!=="undefined"&&module.exports)module.exports=api;
+})(typeof window!=="undefined"?window:globalThis);
