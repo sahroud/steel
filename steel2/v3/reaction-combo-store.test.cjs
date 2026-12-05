@@ -30,6 +30,7 @@ test("stored reactions reject numeric strings, blanks, and empty provenance",()=
   {...good,total:["",2,3,4,5,6]},
   {...good,total:["1",2,3,4,5,6]},
   {...good,factors:{DEAD_ROOF:"1"}},
+  {...good,factors:{DEAD_ROOF:1}},
   {...good,nodeId:"   "},
   {...good,name:" "},
   {...good,projectSignature:""},
