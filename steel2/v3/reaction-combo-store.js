@@ -2,6 +2,7 @@
 (function(root){
  "use strict";
  const EXCLUDED=/^(?:reactionComboName|factor[A-Z0-9_]+)$/;
+ const REQUIRED_FACTORS=["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT","WIND_FROM_FRONT","WIND_FROM_REAR"];
  function signature(elements){
   const values=Array.from(elements||[]).filter(el=>el&&el.name&&!EXCLUDED.test(el.name))
    .map(el=>[String(el.name),String(el.value??"")]).sort((a,b)=>a[0].localeCompare(b[0]));
@@ -13,7 +14,8 @@
   return !!item&&typeof item==="object"&&nonBlank(item.nodeId)&&
    Array.isArray(item.total)&&item.total.length===6&&item.total.every(finiteNumber)&&
    item.factors&&typeof item.factors==="object"&&!Array.isArray(item.factors)&&
-   Object.keys(item.factors).length>0&&Object.values(item.factors).every(finiteNumber)&&
+   Object.keys(item.factors).length===REQUIRED_FACTORS.length&&
+   REQUIRED_FACTORS.every(key=>Object.prototype.hasOwnProperty.call(item.factors,key)&&finiteNumber(item.factors[key]))&&
    nonBlank(item.name)&&nonBlank(item.projectSignature)&&Array.isArray(item.detail)&&
    item.detail.length>0&&item.detail.every(nonBlank);
  }
