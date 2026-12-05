@@ -87,3 +87,23 @@ test("candidate builder rejects failed, unbalanced, missing-node, and invalid an
  assert.throws(()=>api.buildCandidate({DEAD_ROOF:{...base.DEAD_ROOF,equilibrium:{ok:false}}},{nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1}]}),/not successful/);
  assert.throws(()=>api.buildCandidate({DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[]}},{nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1}]}),/missing or invalid/);
 });
+
+test("candidate JSON round-trip preserves UNVERIFIED status and never becomes transferable",()=>{
+ const results={DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[1000,2000,3000,4000,5000,6000]}]}};
+ const candidate=api.buildCandidate(results,{classification:"ULS",nodeId:"SUP-7",projectSignature:"project:abc:v3",
+  combinationId:"ULS-CANDIDATE-JSON",loadCases:[{caseId:"DEAD_ROOF",factor:1.2}]});
+ const json=api.serializeCandidate(candidate);
+ const restored=api.parseCandidate(json);
+ assert.deepEqual(restored,candidate);
+ assert.equal(restored.verification.status,"UNVERIFIED");
+ assert.equal(api.validate(restored).transferable,false);
+ assert.throws(()=>api.toFootingDemand(restored),/not transferable/);
+});
+test("candidate JSON importer rejects verified, malformed, and non-ULS packages",()=>{
+ const candidate=api.buildCandidate({DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[1,2,3,4,5,6]}]}},
+  {classification:"ULS",nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1}]});
+ assert.throws(()=>api.parseCandidate("{"),/JSON is invalid/);
+ assert.throws(()=>api.serializeCandidate({...candidate,verification:{status:"VERIFIED",reviewer:"X",reviewReference:"Y",independentReview:true}}),/only explicitly UNVERIFIED/);
+ assert.throws(()=>api.parseCandidate(JSON.stringify({...candidate,classification:"SLS"})),/only a V3 ULS candidate/);
+ assert.throws(()=>api.parseCandidate(JSON.stringify({...candidate,reaction:{components:[...api.COMPONENTS],values:[1,2]}})),/six finite values/);
+});
