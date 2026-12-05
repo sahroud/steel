@@ -45,6 +45,29 @@
   }
   return {valid:issues.length===0,transferable:issues.length===0,issues};
  }
+ function buildCandidate(results,config){
+  const c=config||{};
+  if(!results||typeof results!=="object"||!nonBlank(c.nodeId)||!nonBlank(c.projectSignature)||!nonBlank(c.combinationId))throw Error("candidate context is incomplete");
+  if(!Array.isArray(c.loadCases)||!c.loadCases.length)throw Error("candidate load cases are required");
+  const total=[0,0,0,0,0,0];
+  for(const item of c.loadCases){
+   if(!item||!nonBlank(item.caseId)||!finite(item.factor))throw Error("candidate load case factor is invalid");
+   const result=results[item.caseId];
+   if(!result||result.success!==true||result.equilibrium?.ok!==true)throw Error("analysis case "+item.caseId+" is not successful and equilibrium-verified");
+   const reaction=result.supportReactionsAll?.find(x=>String(x.nodeId)===c.nodeId);
+   if(!reaction||!Array.isArray(reaction.values)||reaction.values.length!==6||!reaction.values.every(finite))throw Error("support reaction missing or invalid for "+item.caseId);
+   for(let i=0;i<6;i++)total[i]+=item.factor*reaction.values[i];
+  }
+  return {schema:SCHEMA,classification:c.classification==="ULS"?"ULS":"SLS",signConvention:SIGN_CONVENTION,
+   projectSignature:c.projectSignature,combinationId:c.combinationId,nodeId:c.nodeId,
+   units:{force:UNITS.force,moment:UNITS.moment},
+   reaction:{components:[...COMPONENTS],values:total.map(v=>v/1000)},
+   loadCases:c.loadCases.map(x=>({caseId:x.caseId,factor:x.factor})),
+   provenance:{analysisId:nonBlank(c.analysisId)?c.analysisId:"V3-current-session",analysisVersion:nonBlank(c.analysisVersion)?c.analysisVersion:"V3 linear first-order",combinationBasis:"USER-ENTERED FACTORS; NOT CODE VERIFIED"},
+   verification:{status:"UNVERIFIED",reviewer:"",reviewReference:"",independentReview:false},
+   sourceReference:"Generated from current V3 analysis results and user-entered factors; code combination basis not verified",
+   createdAt:nonBlank(c.createdAt)?c.createdAt:new Date().toISOString()};
+ }
  function assertTransferable(pkg,expected){
   const result=validate(pkg,expected);
   if(!result.transferable)throw new Error("foundation reaction package is not transferable: "+result.issues.join("; "));
@@ -63,7 +86,7 @@
   if(!finite(demand.Mux_kNm)||!finite(demand.Muz_kNm))throw new Error("ULS footing moments are invalid");
   return demand;
  }
- const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,assertTransferable,toFootingDemand};
+ const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,buildCandidate,assertTransferable,toFootingDemand};
  root.SahroudFoundationReactionPackage=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
