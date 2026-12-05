@@ -64,5 +64,12 @@ These are validation-hardening tasks; no source change is made in this audit com
 5. Extend load-case coverage and independent load-resultant checks.
 6. Only then proceed to member resistance/stability engines and full foundation design validation.
 
+## Validation update — 2026-12-05
+- Solver input-hardening changes were committed on the working branch: strict scalar validation for node coordinates, nodal loads and member uniform-local loads; unique non-empty member IDs; duplicate support-record and duplicate restrained-DOF rejection.
+- Regression tests were added for null, booleans, empty strings, non-finite coordinates, duplicate IDs and duplicate support definitions.
+- Draft PR: https://github.com/sahroud/steel/pull/19
+- GitHub Actions run 47541330401 completed with conclusion `success`. All listed workflow steps completed successfully, including JavaScript syntax checks, inline script syntax, browser E2E tests, load generator, combination, member-demand/readiness, code-equation registry, and foundation component test suites.
+- This CI run validates the repository's configured automated suite for this commit. It does not independently establish engineering accuracy, full-scale shed correctness or code compliance.
+
 ## Change-control
-Documentation-only audit. No source code, engineering formula, model input, historical reference or legacy file was changed or deleted. No CI success or engineering approval is asserted.
+The audit document is documentation; the solver and its regression test were changed only on the working branch and in the draft PR. No engineering formula, model input, historical reference or legacy file was changed or deleted. No merge to the base branch or production release has occurred.
