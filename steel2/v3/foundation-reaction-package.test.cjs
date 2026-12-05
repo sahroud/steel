@@ -55,3 +55,14 @@ test("rejects unknown schema and malformed packages",()=>{
  assert.equal(api.validate({...valid(),schema:"old"}).transferable,false);
  assert.throws(()=>api.assertTransferable({...valid(),classification:"SLS"},{classification:"ULS"}),/not transferable/);
 });
+
+test("maps verified ULS support reactions to footing demands with explicit axis signs",()=>{
+ const pkg=valid();pkg.reaction.values[1]=120;\n const d=api.toFootingDemand(pkg,{nodeId:"SUP-7",projectSignature:"project:abc:v3"});
+ assert.deepEqual(d,{Pu_kN:120,Mux_kNm:0,Muz_kNm:0,nodeId:"SUP-7",combinationId:"ULS-01",projectSignature:"project:abc:v3"});
+});
+test("rejects tension, non-ULS, or mismatched context for footing demand mapping",()=>{
+ const p1=valid();p1.reaction.values[1]=-10;
+ assert.throws(()=>api.toFootingDemand(p1),/positive compression/);
+ assert.throws(()=>api.toFootingDemand({...valid(),classification:"SLS"}),/not transferable/);
+ assert.throws(()=>api.toFootingDemand(valid(),{nodeId:"OTHER"}),/not transferable/);
+});
