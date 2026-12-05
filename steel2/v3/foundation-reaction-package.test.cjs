@@ -1,0 +1,57 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const api=require("./foundation-reaction-package.js");
+const valid=()=>({
+ schema:api.SCHEMA,classification:"ULS",projectSignature:"project:abc:v3",
+ combinationId:"ULS-01",nodeId:"SUP-7",units:{force:"kN",moment:"kN.m"},
+ reaction:{components:[...api.COMPONENTS],values:[120,0,15,0,24,0]},
+ loadCases:[{caseId:"DEAD_ROOF",factor:1.2},{caseId:"WIND_FROM_LEFT",factor:1.0}],
+ provenance:{analysisId:"analysis-2026-01",analysisVersion:"v3.2.0",combinationBasis:"approved project basis ref"},
+ verification:{status:"VERIFIED",reviewer:"Engineer A",reviewReference:"review-record-01",independentReview:true},
+ sourceReference:"project design-basis document §4",createdAt:"2026-12-05T00:00:00Z"
+});
+test("accepts only a complete independently reviewed package matching the requested context",()=>{
+ const p=valid();
+ assert.deepEqual(api.validate(p,{classification:"ULS",projectSignature:"project:abc:v3",nodeId:"SUP-7"}),{valid:true,transferable:true,issues:[]});
+ assert.equal(api.assertTransferable(p,{classification:"ULS"}),p);
+});
+test("rejects unverified and non-independently-reviewed packages",()=>{
+ for(const verification of [
+  {status:"UNVERIFIED",reviewer:"A",reviewReference:"R",independentReview:true},
+  {status:"VERIFIED",reviewer:"A",reviewReference:"R",independentReview:false},
+  {status:"VERIFIED",reviewer:"",reviewReference:"R",independentReview:true}
+ ]){
+  const r=api.validate({...valid(),verification});
+  assert.equal(r.transferable,false);
+  assert.match(r.issues.join(" "),/independent VERIFIED review evidence/);
+ }
+});
+test("rejects class, project, and support-node mismatches",()=>{
+ const r=api.validate(valid(),{classification:"SLS",projectSignature:"other",nodeId:"SUP-8"});
+ assert.equal(r.transferable,false);
+ assert.match(r.issues.join(" "),/classification mismatch/);
+ assert.match(r.issues.join(" "),/project signature mismatch/);
+ assert.match(r.issues.join(" "),/support node mismatch/);
+});
+test("rejects incomplete or numeric-string reaction vectors",()=>{
+ for(const values of [[1,2,3,4,5],["1",2,3,4,5,6],[1,2,3,4,NaN,6],[1,2,3,4,5,Infinity]]){
+  assert.equal(api.validate({...valid(),reaction:{values}}).transferable,false);
+ }
+});
+test("rejects wrong units and invalid component ordering",()=>{
+ assert.equal(api.validate({...valid(),units:{force:"N",moment:"N.m"}}).transferable,false);
+ assert.equal(api.validate({...valid(),reaction:{components:["Fx","Fy","Fz","My","Mx","Mz"],values:[1,2,3,4,5,6]}}).transferable,false);
+});
+test("requires explicit load-case factors and provenance",()=>{
+ const p=valid();p.loadCases=[{caseId:"DEAD_ROOF",factor:"1.2"}];
+ p.provenance={analysisId:"",analysisVersion:"v3",combinationBasis:"basis"};
+ const r=api.validate(p);
+ assert.equal(r.transferable,false);
+ assert.match(r.issues.join(" "),/loadCases/);
+ assert.match(r.issues.join(" "),/provenance/);
+});
+test("rejects unknown schema and malformed packages",()=>{
+ assert.equal(api.validate(null).transferable,false);
+ assert.equal(api.validate({...valid(),schema:"old"}).transferable,false);
+ assert.throws(()=>api.assertTransferable({...valid(),classification:"SLS"},{classification:"ULS"}),/not transferable/);
+});
