@@ -1,6 +1,6 @@
 /* SAHROUD STEEL V3 — preliminary grade-beam one-way shear and stirrup sizing.
  * ABA 120-1 (1400): 8-4-2, 8-4-4, 8-4-5, 11-5-1-2, 11-5-2.
- * Axial force is intentionally set to zero; member classification, seismic detailing,
+ * Nu is restricted to zero; any explicitly supplied nonzero axial force is rejected. This is not a full member design.\n * Member classification, seismic detailing,
  * member classification, seismic detailing, hooks/anchorage and torsion are not certified by this restricted module.
  */
 (function(root){
@@ -8,6 +8,8 @@
  const area=d=>Math.PI*d*d/4;
  function design(q){
   const {Vu,bw,h,d,fc,fyt,AsTension,stirrupDia,legs=2,spacing,cover=40,lambda=1,phi=0.75}=q||{};
+  if(q&&Object.prototype.hasOwnProperty.call(q,"Nu")&&(!Number.isFinite(q.Nu)||Math.abs(q.Nu)>1e-9))
+   throw Error("این موتور فقط برای Nu=0 اعتبارسنجی شده است؛ نیروی محوری غیرصفر را نمی‌توان نادیده گرفت.");
   const vals={Vu,bw,h,d,fc,fyt,AsTension,stirrupDia,legs,spacing,cover,lambda,phi};
   for(const [k,v] of Object.entries(vals))if(!Number.isFinite(v))throw Error("ورودی "+k+" نامعتبر است.");
   if(!(Vu>=0&&bw>0&&h>0&&d>0&&d<h&&fc>=17&&fc<=55&&fyt>0&&fyt<=420&&AsTension>0&&stirrupDia>=6&&stirrupDia<=25&&Number.isInteger(legs)&&legs>=2&&legs<=8&&spacing>0&&cover>=0&&bw>2*cover+stirrupDia&&lambda>0&&lambda<=1&&phi>0&&phi<=1))
@@ -45,6 +47,7 @@
   const providedPass=providedStrengthPass&&spacingLimitPass;
   return {
    status:!maxShearPass?"section_capacity_fail":providedPass?"provided_stirrups_strength_pass":"provided_stirrups_insufficient",
+   verificationStatus:"UNVERIFIED",designReleaseEligible:false,axialForceAssumedZero:true,
    Vu,bw,h,d,fc,fyt,AsTension,rho,stirrupDia,legs,Av:av,spacing,cover,
    minTrigger,minShearThreshold:0.083*sqrtFc*bw*d/1000,avMinPerS,
    lambdaS,Vc,vcWithoutMin,vcWithMin,VsReq,AvOverSStrength,AvOverSReq,
