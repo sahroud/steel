@@ -7,6 +7,7 @@
  const CLASSES=["SLS","ULS"];
  const UNITS={force:"kN",moment:"kN.m"};
  const COMPONENTS=["Fx","Fy","Fz","Mx","My","Mz"];
+ const SIGN_CONVENTION="V3_SUPPORT_TO_FOOTING_POSITIVE_COMPRESSION_NEGATE_MOMENTS_V1";
  const nonBlank=v=>typeof v==="string"&&v.trim().length>0;
  const finite=v=>typeof v==="number"&&Number.isFinite(v);
  function validate(pkg,expected){
@@ -21,9 +22,10 @@
   else{
    if(!Array.isArray(pkg.reaction.values)||pkg.reaction.values.length!==6||!pkg.reaction.values.every(finite))
     issues.push("reaction.values must contain six finite numeric components");
-   if(pkg.reaction.components&&(!Array.isArray(pkg.reaction.components)||pkg.reaction.components.length!==6||pkg.reaction.components.some((x,i)=>x!==COMPONENTS[i])))
-    issues.push("reaction component order is invalid");
+   if(!Array.isArray(pkg.reaction.components)||pkg.reaction.components.length!==6||pkg.reaction.components.some((x,i)=>x!==COMPONENTS[i]))
+    issues.push("reaction component order must be explicitly Fx,Fy,Fz,Mx,My,Mz");
   }
+  if(pkg.signConvention!==SIGN_CONVENTION)issues.push("explicit reviewed support-to-footing sign convention is required");
   if(!Array.isArray(pkg.loadCases)||pkg.loadCases.length===0)issues.push("loadCases must be non-empty");
   else pkg.loadCases.forEach((item,i)=>{
    if(!item||!nonBlank(item.caseId)||!finite(item.factor))issues.push("loadCases["+i+"] requires caseId and numeric factor");
@@ -61,7 +63,7 @@
   if(!finite(demand.Mux_kNm)||!finite(demand.Muz_kNm))throw new Error("ULS footing moments are invalid");
   return demand;
  }
- const api={SCHEMA,COMPONENTS,validate,assertTransferable,toFootingDemand};
+ const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,assertTransferable,toFootingDemand};
  root.SahroudFoundationReactionPackage=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
