@@ -208,6 +208,7 @@
    /* These are factored moments from the SAME ultimate combination as Pu.
       Do not reuse service-level reaction moments from the bearing screen. */
    const Mux=value("footingMux"),Muz=value("footingMuz");
+   const verifiedDemand=verifiedUlsDemand();
    const missing=[];
    if(!(B>0))missing.push("عرض پی B");
    if(!(L>0))missing.push("طول پی L");
@@ -286,7 +287,8 @@
     punchingReport,
     oneWayReport,
     "فرض: توزیع خطی فشار زیر پی با تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
-    "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m",
+    "بسته ULS تأییدشده: "+verifiedDemand.combinationId+" | گره: "+verifiedDemand.nodeId+" | مرجع پروژه: "+verifiedDemand.projectSignature,
+     "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m",
     "فشار گوشه‌ای خطی: qmin="+fmt(qmin)+" و qmax="+fmt(qmax)+" kPa؛ فشار منفی/بلندشدگی مجاز نیست.",
     "برش یک‌طرفه X در فاصله d از وجه ستون: "+(vx!==null?"بیشینه دو سمت = "+fmt(vx)+" kN":"مقطع بحرانی در بیرون محدوده پی است؛ رابطه طره‌ای قابل اعمال نیست."),
     "برش یک‌طرفه Z در فاصله d از وجه ستون: "+(vz!==null?"بیشینه دو سمت = "+fmt(vz)+" kN":"مقطع بحرانی در بیرون محدوده پی است؛ رابطه طره‌ای قابل اعمال نیست."),
@@ -303,6 +305,7 @@
   try{
    const B=value("footingWidth"),L=value("footingLength"),cx=value("columnWidthX"),cz=value("columnWidthZ"),Pu=value("footingPu");
    const Mux=value("footingMux"),Muz=value("footingMuz"),d=value("footingEffectiveDepth")*1000,h=value("footingThickness")*1000;
+   verifiedUlsDemand();
    const fc=value("footingFc"),fy=value("footingFy");
    const missing=[];
    if(!(B>0))missing.push("عرض پی B");
