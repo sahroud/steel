@@ -162,6 +162,25 @@
   }catch(e){envelopeOut.textContent="پوش محاسبه نشد: "+e.message;}
  });
 
+ document.getElementById("reactionComboBuildCandidate")?.addEventListener("click",()=>{
+  try{
+   const r=getCombo();
+   const api=window.SahroudFoundationReactionPackage;
+   if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
+   const loadCases=comboCases.map(caseId=>({caseId,factor:r.factors[caseId]}));
+   const pkg=api.buildCandidate(window.SahroudSteelV3AnalysisResults,{
+    classification:"ULS",nodeId:r.nodeId,projectSignature:currentProjectSignature(),
+    combinationId:r.name,loadCases,analysisId:"V3-current-session",analysisVersion:"V3 linear first-order",
+    createdAt:new Date().toISOString()
+   });
+   window.SahroudSteelCandidateULSReactionPackage=pkg;
+   comboOut.textContent="بسته نامزد ULS ساخته شد؛ وضعیت آن UNVERIFIED است و برای کنترل مقاومت قابل انتقال نیست.\n"+
+    "گره: "+pkg.nodeId+" | ترکیب: "+pkg.combinationId+"\n"+
+    "واکنش‌ها (kN و kN.m): "+pkg.reaction.values.map((v,i)=>api.COMPONENTS[i]+"="+fmt(v)).join(" | ")+"\n"+
+    "ضرایب دستی‌اند و مبنای آیین‌نامه‌ای تأیید نشده است. بسته فقط برای بازبینی و ثبت مرجع استفاده شود.\n"+
+    JSON.stringify(pkg,null,2);
+  }catch(e){comboOut.textContent="ساخت بسته نامزد ناموفق: "+e.message;}
+ });
  comboButton?.addEventListener("click",()=>{
   try{
    const r=getCombo();
