@@ -18,6 +18,7 @@
    const status=r.status==="section_capacity_fail"?"مقطع بتن/ابعاد برای برش کافی نیست":r.providedPass?"خاموت از نظر مقاومت و فاصله‌های این غربال کافی است":"خاموت از نظر مقاومت یا فاصله‌های مجاز کافی نیست";
    out.textContent=[
     "غربال مقدماتی برش شناژ بر اساس آبا — "+status,
+    "وضعیت تأیید آیین‌نامه‌ای: "+r.verificationStatus+" | مجاز برای صدور طراحی اجرایی: خیر",
     "Vu="+fmt(r.Vu)+" kN | bw="+fmt(r.bw)+" mm | d="+fmt(r.d)+" mm | fc′="+fmt(r.fc)+" MPa | fyt="+fmt(r.fyt)+" MPa",
     "As کششی ورودی="+fmt(r.AsTension)+" mm² | ρw="+r.rho.toExponential(3)+" | λs="+fmt(r.lambdaS),
     "آستانه فعال‌شدن حداقل خاموت (0.083√fc bw d)="+fmt(r.minShearThreshold)+" kN؛ "+(r.minTrigger?"فعال":"غیرفعال"),

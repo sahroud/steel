@@ -17,6 +17,9 @@ function one(type){
  const expectedRise=type==="mono"?2.4:1.2;
  assert(Math.abs(g.rise-expectedRise)<1e-9,"خیز سقف با شیب ورودی تطابق ندارد.");
  assert(m.members.some(e=>e.sectionKey==="roofPurlin"),"پرلین سقف تولید نشده است.");
+ const purlins=m.members.filter(e=>e.sectionKey==="roofPurlin");
+ assert(purlins.every(e=>e.pieceId&&e.pieceId==="PURLIN-ROW-"+e.row),"قطعات یک ردیف پرلین شناسه پیوستگی مشترک ندارند.");
+ assert(purlins.every(e=>e.pieceContinuityVerified===false&&e.pieceContinuitySource),"فرض پیوستگی پرلین باید صریحاً تأییدنشده و دارای منبع باشد.");
  assert(m.members.some(e=>e.sectionKey==="wallBrace")&&m.members.some(e=>e.sectionKey==="roofBrace"),"مهاربند دیوار یا سقف تولید نشده است.");
  return {roofType:type,passed:true,nodes:m.nodes.length,members:m.members.length,frames:g.frameCount,supports:m.supportNodes.length,riseM:g.rise};
 }

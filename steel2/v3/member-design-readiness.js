@@ -41,6 +41,61 @@
   if(!validAxes(a)||!validAxes(b))return false;
   return ["x","y","z"].every(k=>a[k].every((v,i)=>Math.abs(Number(v)-Number(b[k][i]))<=1e-8));
  }
+ function prepareAuditModel(model,demandRun,sectionResolver){
+  if(!model||!Array.isArray(model.members)||typeof sectionResolver!=="function")
+   throw new Error("مدل اعضا و resolver معتبر مقاطع برای آماده‌سازی ممیزی لازم است.");
+  if(!demandRun||!Array.isArray(demandRun.members))
+   throw new Error("بسته تقاضای عضو برای اتصال محورهای زمان تحلیل موجود نیست.");
+  const demandById=new Map(demandRun.members.map(row=>[String(row?.id??""),row]));
+  return {...model,members:model.members.map(member=>{
+   const sectionProperties=sectionResolver(member);
+   if(!sectionProperties)throw new Error("خواص مقطع عضو "+String(member?.id??"")+" برای ممیزی قابل بازیابی نیست.");
+   const demand=demandById.get(String(member?.id??""));
+   return {...member,sectionProperties,
+    sectionPropertyFingerprint:sectionProperties.sectionPropertyFingerprint||member.sectionPropertyFingerprint||"",
+    sectionOrientationVerified:sectionProperties.sectionOrientationVerified===true,
+    sectionOrientationSource:sectionProperties.sectionOrientationSource||"",
+    sectionRollDeg:sectionProperties.sectionRollDeg??0,
+    localAxes:demand?.localAxes||null,
+    localAxesVerified:demand?.localAxesVerified===true};
+  })};
+ }
+ function stabilityIssues(member){
+  const issues=[],s=member?.stability;
+  if(!s||typeof s!=="object"){issues.push("داده‌های پایداری و مهاربندی عضو ثبت نشده است.");return issues;}
+  const checks=[
+   {key:"compression",label:"کمانش محوری",lengths:["effectiveLengthY_m","effectiveLengthZ_m"],evidence:["endConditionSource","restraintSource"]},
+   {key:"lateralTorsional",label:"کمانش پیچشی-جانبی",lengths:["unbracedLength_m"],evidence:["restraintSource"]},
+   {key:"torsional",label:"کمانش پیچشی/خمشی-پیچشی",lengths:["unbracedLength_m"],evidence:["restraintSource"]}
+  ];
+  checks.forEach(check=>{
+   const item=s[check.key];
+   if(!item||typeof item!=="object"){issues.push("وضعیت کاربرد و داده‌های "+check.label+" مشخص نشده است.");return;}
+   if(typeof item.applicable!=="boolean"){issues.push("وضعیت پایداری/قابلیت اعمال کنترل "+check.label+" صریحاً تعیین نشده است.");return;}
+   if(item.applicable){
+    check.lengths.forEach(field=>{const overMember=field==="unbracedLength_m"&&Number(item[field])>Number(member.length)+1e-8;if(!finitePositive(item[field])||overMember)issues.push("طول/طول مؤثر "+field+" برای "+check.label+" نامعتبر است"+(field==="unbracedLength_m"?" یا از طول فیزیکی عضو بیشتر است.":"."));});
+    if(item.restraintVerified!==true)issues.push("مهار/شرایط انتهایی "+check.label+" با جزئیات واقعی تأیید نشده است.");
+    check.evidence.forEach(field=>{if(!String(item[field]||"").trim())issues.push("مرجع مستند "+field+" برای "+check.label+" ثبت نشده است.");});
+   }else{
+    if(!String(item.applicabilityRationale||"").trim())issues.push("دلیل عدم شمول کنترل "+check.label+" ثبت نشده است.");
+    if(!String(item.applicabilitySource||"").trim())issues.push("مرجع تعیین عدم شمول کنترل "+check.label+" ثبت نشده است.");
+   }
+  });
+  const stabilityApi=root.SahroudMemberStabilityInput||
+   (typeof require==="function"?require("./member-stability-input.js"):null);
+  if(stabilityApi&&typeof stabilityApi.detailedIssues==="function"){
+   ["compression","lateralTorsional","torsional"].forEach(mode=>{
+    issues.push(...stabilityApi.detailedIssues(member,mode));
+   });
+   if(member?.stability?.schemaVersion===stabilityApi.SCHEMA&&
+      member.stability.torsional?.applicable===true&&
+      member.stability.torsional.requiresWarpingConstant===true){
+    const section=member.sectionProperties||member.initialSection||member.sectionData;
+    if(!finitePositive(section?.Iw_m6))issues.push("ثابت تابیدگی Iw موردنیاز روش انتخابی در خواص مقطع موجود یا معتبر نیست.");
+   }
+  }
+  return issues;
+ }
  function audit(model,demandRun){
   const errors=[],members=Array.isArray(model?.members)?model.members:[];
   if(!members.length)throw new Error("مدل اعضای فولادی خالی یا ناموجود است.");
@@ -113,9 +168,15 @@
      }
     }
    }
+   if(m.sectionKey==="roofPurlin"){
+    if(!String(m.pieceId||"").trim())issues.push("شناسه قطعه پیوسته پرلین برای مونتاژ صحیح دوران در تکیه‌گاه ثبت نشده است.");
+    if(m.pieceContinuityVerified!==true)issues.push("پیوستگی پرلین/وصله‌های آن در تکیه‌گاه با جزئیات واقعی تأیید نشده است.");
+    if(!String(m.pieceContinuitySource||"").trim())issues.push("مرجع مستند پیوستگی قطعه پرلین ثبت نشده است.");
+   }
    if(m.sectionOrientationVerified!==true)issues.push("جهت نصب مقطع با مرجع واقعی تأیید نشده است.");
    else if(!String(m.sectionOrientationSource||section?.sectionOrientationSource||"").trim())issues.push("مرجع تأیید جهت نصب مقطع ثبت نشده است.");
    if(!validAxes(m.localAxes)||m.localAxesVerified!==true)issues.push("محورهای محلی عضو باید یکه، متعامد و راست‌گرد و به مدل طراحی پیوندخورده باشند.");
+   issues.push(...stabilityIssues(m));
    const memberFingerprint=String(m.sectionPropertyFingerprint||"").trim();
    const sectionFingerprint=String(section?.sectionPropertyFingerprint||"").trim();
    const modelFingerprint=sectionFingerprint||memberFingerprint;
@@ -155,7 +216,7 @@
    expectedCaseCount:caseCountValid?expectedCaseCount:null,errors,rows,units:{force:"N",moment:"N.m",length:"m"},
    limitation:"وجود داده ورودی کافی به معنی انجام کنترل ظرفیت نیست. تا اتصال موتورهای ظرفیت آیین‌نامه‌ای برای همه گروه‌های عضو، designStatus عمداً NOT_ASSESSABLE باقی می‌ماند."};
  }
- const api={actions:ACTIONS.slice(),audit};
+ const api={actions:ACTIONS.slice(),audit,prepareAuditModel};
  root.SahroudMemberDesignReadiness=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

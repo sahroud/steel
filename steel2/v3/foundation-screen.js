@@ -19,6 +19,19 @@
  const output=document.getElementById("foundationScreenResult");
  if(!form||!button||!output)return;
  const value=n=>{const e=form.elements.namedItem(n);if(!e||String(e.value).trim()==="")return NaN;return Number(e.value);};
+ const verifiedUlsDemand=()=>{
+  const api=window.SahroudFoundationReactionPackage;
+  const pkg=window.SahroudSteelVerifiedULSReactionPackage;
+  if(!api||!pkg)throw Error("بسته واکنش ULS تأییدشده و مستقل به نرم‌افزار متصل نیست؛ ورود دستی Pu/Mux/Muz برای کنترل مقاومت مجاز نیست.");
+  const expected={classification:"ULS"};
+  if(nodeSelect?.value)expected.nodeId=nodeSelect.value;
+  if(window.SahroudSteelV3ProjectSignature)expected.projectSignature=window.SahroudSteelV3ProjectSignature;
+  const d=api.toFootingDemand(pkg,expected);
+  const close=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(b));
+  if(!close(value("footingPu"),d.Pu_kN)||!close(value("footingMux"),d.Mux_kNm)||!close(value("footingMuz"),d.Muz_kNm))
+   throw Error("Pu/Mux/Muz با بسته ULS تأییدشده، گره و ترکیب "+d.combinationId+" تطابق ندارد؛ مقادیر را از همان بسته وارد کنید.");
+  return d;
+ };
  const fmt=n=>Number(n).toFixed(2);
  const caseSelect=document.getElementById("foundationReactionCase");
  const nodeSelect=document.getElementById("foundationReactionNode");
@@ -149,6 +162,61 @@
   }catch(e){envelopeOut.textContent="پوش محاسبه نشد: "+e.message;}
  });
 
+ document.getElementById("reactionComboBuildCandidate")?.addEventListener("click",()=>{
+  try{
+   const r=getCombo();
+   const api=window.SahroudFoundationReactionPackage;
+   if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
+   const loadCases=comboCases.map(caseId=>({caseId,factor:r.factors[caseId]}));
+   const pkg=api.buildCandidate(window.SahroudSteelV3AnalysisResults,{
+    classification:"ULS",nodeId:r.nodeId,projectSignature:currentProjectSignature(),
+    combinationId:r.name,loadCases,analysisId:"V3-current-session",analysisVersion:"V3 linear first-order",
+    createdAt:new Date().toISOString()
+   });
+   window.SahroudSteelCandidateULSReactionPackage=pkg;
+   comboOut.textContent="بسته نامزد ULS ساخته شد؛ وضعیت آن UNVERIFIED است و برای کنترل مقاومت قابل انتقال نیست.\n"+
+    "گره: "+pkg.nodeId+" | ترکیب: "+pkg.combinationId+"\n"+
+    "واکنش‌ها (kN و kN.m): "+pkg.reaction.values.map((v,i)=>api.COMPONENTS[i]+"="+fmt(v)).join(" | ")+"\n"+
+    "ضرایب دستی‌اند و مبنای آیین‌نامه‌ای تأیید نشده است. بسته فقط برای بازبینی و ثبت مرجع استفاده شود.\n"+
+    JSON.stringify(pkg,null,2);
+  }catch(e){comboOut.textContent="ساخت بسته نامزد ناموفق: "+e.message;}
+ });
+ document.getElementById("reactionCandidateExport")?.addEventListener("click",()=>{
+  try{
+   const api=window.SahroudFoundationReactionPackage;
+   const pkg=window.SahroudSteelCandidateULSReactionPackage;
+   if(!api||!pkg)throw Error("ابتدا بسته نامزد ULS را بسازید یا از فایل بارگذاری کنید.");
+   const json=api.serializeCandidate(pkg);
+   const blob=new Blob([json],{type:"application/json;charset=utf-8"});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement("a");
+   a.href=url;
+   a.download="SAHROUD-ULS-CANDIDATE-"+String(pkg.combinationId).replace(/[^a-zA-Z0-9_-]/g,"_")+".json";
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+   comboOut.textContent="فایل JSON بسته نامزد ULS ذخیره شد. وضعیت همچنان UNVERIFIED است و این فایل برای کنترل مقاومت قابل انتقال نیست.\n"+json;
+  }catch(e){comboOut.textContent="خروجی JSON ناموفق: "+e.message;}
+ });
+ const candidateImport=document.getElementById("reactionCandidateImportFile");
+ candidateImport?.addEventListener("change",async()=>{
+  const file=candidateImport.files?.[0];
+  if(!file)return;
+  try{
+   if(file.size>2*1024*1024)throw Error("حجم فایل از 2 مگابایت بیشتر است.");
+   const api=window.SahroudFoundationReactionPackage;
+   if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
+   const pkg=api.parseCandidate(await file.text());
+   window.SahroudSteelCandidateULSReactionPackage=pkg;
+   const sameProject=pkg.projectSignature===currentProjectSignature();
+   comboOut.textContent="بسته نامزد از فایل بازیابی شد؛ وضعیت UNVERIFIED باقی ماند.\n"+
+    "تطبیق امضای پروژه جاری: "+(sameProject?"مطابق":"نامطابق/قابل احراز نیست")+"\n"+
+    "گره: "+pkg.nodeId+" | ترکیب: "+pkg.combinationId+"\n"+
+    "واکنش‌ها (kN و kN.m): "+pkg.reaction.values.map((v,i)=>api.COMPONENTS[i]+"="+fmt(v)).join(" | ")+"\n"+
+    "این بازیابی صرفاً برای مشاهده و بازبینی است؛ بسته وارد متغیر تأییدشده نشده و قابل انتقال به کنترل مقاومت نیست.";
+  }catch(e){comboOut.textContent="بارگذاری بسته نامزد رد شد: "+e.message;}
+  finally{candidateImport.value="";}
+ });
+
  comboButton?.addEventListener("click",()=>{
   try{
    const r=getCombo();
@@ -195,6 +263,7 @@
    /* These are factored moments from the SAME ultimate combination as Pu.
       Do not reuse service-level reaction moments from the bearing screen. */
    const Mux=value("footingMux"),Muz=value("footingMuz");
+   const verifiedDemand=verifiedUlsDemand();
    const missing=[];
    if(!(B>0))missing.push("عرض پی B");
    if(!(L>0))missing.push("طول پی L");
@@ -273,7 +342,8 @@
     punchingReport,
     oneWayReport,
     "فرض: توزیع خطی فشار زیر پی با تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
-    "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m",
+    "بسته ULS تأییدشده: "+verifiedDemand.combinationId+" | گره: "+verifiedDemand.nodeId+" | مرجع پروژه: "+verifiedDemand.projectSignature,
+     "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m",
     "فشار گوشه‌ای خطی: qmin="+fmt(qmin)+" و qmax="+fmt(qmax)+" kPa؛ فشار منفی/بلندشدگی مجاز نیست.",
     "برش یک‌طرفه X در فاصله d از وجه ستون: "+(vx!==null?"بیشینه دو سمت = "+fmt(vx)+" kN":"مقطع بحرانی در بیرون محدوده پی است؛ رابطه طره‌ای قابل اعمال نیست."),
     "برش یک‌طرفه Z در فاصله d از وجه ستون: "+(vz!==null?"بیشینه دو سمت = "+fmt(vz)+" kN":"مقطع بحرانی در بیرون محدوده پی است؛ رابطه طره‌ای قابل اعمال نیست."),
@@ -290,6 +360,7 @@
   try{
    const B=value("footingWidth"),L=value("footingLength"),cx=value("columnWidthX"),cz=value("columnWidthZ"),Pu=value("footingPu");
    const Mux=value("footingMux"),Muz=value("footingMuz"),d=value("footingEffectiveDepth")*1000,h=value("footingThickness")*1000;
+   verifiedUlsDemand();
    const fc=value("footingFc"),fy=value("footingFy");
    const missing=[];
    if(!(B>0))missing.push("عرض پی B");

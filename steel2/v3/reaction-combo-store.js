@@ -2,16 +2,22 @@
 (function(root){
  "use strict";
  const EXCLUDED=/^(?:reactionComboName|factor[A-Z0-9_]+)$/;
+ const REQUIRED_FACTORS=["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT","WIND_FROM_FRONT","WIND_FROM_REAR"];
  function signature(elements){
   const values=Array.from(elements||[]).filter(el=>el&&el.name&&!EXCLUDED.test(el.name))
    .map(el=>[String(el.name),String(el.value??"")]).sort((a,b)=>a[0].localeCompare(b[0]));
   return JSON.stringify(values);
  }
  function valid(item){
-  return !!item&&typeof item==="object"&&String(item.nodeId??"").length>0&&
-   Array.isArray(item.total)&&item.total.length===6&&item.total.every(v=>Number.isFinite(Number(v)))&&
-   item.factors&&typeof item.factors==="object"&&Object.values(item.factors).every(v=>Number.isFinite(Number(v)))&&
-   typeof item.name==="string"&&typeof item.projectSignature==="string"&&Array.isArray(item.detail)&&item.detail.every(v=>typeof v==="string");
+  const nonBlank=v=>typeof v==="string"&&v.trim().length>0;
+  const finiteNumber=v=>typeof v==="number"&&Number.isFinite(v);
+  return !!item&&typeof item==="object"&&nonBlank(item.nodeId)&&
+   Array.isArray(item.total)&&item.total.length===6&&item.total.every(finiteNumber)&&
+   item.factors&&typeof item.factors==="object"&&!Array.isArray(item.factors)&&
+   Object.keys(item.factors).length===REQUIRED_FACTORS.length&&
+   REQUIRED_FACTORS.every(key=>Object.prototype.hasOwnProperty.call(item.factors,key)&&finiteNumber(item.factors[key]))&&
+   nonBlank(item.name)&&nonBlank(item.projectSignature)&&Array.isArray(item.detail)&&
+   item.detail.length>0&&item.detail.every(nonBlank);
  }
  function load(storage,key,currentSignature){
   try{

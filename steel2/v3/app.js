@@ -264,13 +264,14 @@ document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()
   const check=window.SahroudSteelSections.validate(built.model,catalog);
   if(!check.valid)throw Error("تحلیل ترکیبات به علت نقص مقاطع متوقف شد: "+check.errors.slice(0,8).join("؛ "));
   const resolver=window.SahroudSteelSections.resolve(built.model,catalog);
-  const fingerprint=properties=>JSON.stringify(Object.keys(properties).sort().map(key=>[key,properties[key]]));
+  const fingerprint=properties=>String(properties?.sectionPropertyFingerprint||"").trim();
   Object.values(generated.cases).forEach(item=>{
    if(!item?.model||!Array.isArray(item.model.members))throw Error("مدل عضو برای ثبت شناسنامه مقطع در حالت بار موجود نیست.");
    item.model.members=item.model.members.map(member=>{
     const properties=resolver(member);
     if(!properties)throw Error("خواص مقطع برای عضو "+member.id+" قابل بازیابی نیست.");
     const id=fingerprint(properties);
+    if(!id)throw Error("شناسه پایدار خواص مقطع برای عضو "+member.id+" تولید نشده است؛ تحلیل ترکیبات متوقف شد.");
     const sectionProperties={...properties,sectionPropertyFingerprint:id};
     return {...member,sectionProperties,sectionPropertyFingerprint:id,sectionOrientationVerified:properties.sectionOrientationVerified===true,sectionRollDeg:properties.sectionRollDeg??0,sectionOrientationSource:properties.sectionOrientationSource||"not-confirmed"};
    });
@@ -309,6 +310,18 @@ document.getElementById("downloadCombinationReactionsBtn").addEventListener("cli
  const blob=new Blob([JSON.stringify({schema:"SAHROUD-V3-COMBINATION-REACTIONS-1.0",createdAt:new Date().toISOString(),results:payload},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sahroud-steel-combination-reactions.json";a.click();URL.revokeObjectURL(url);
 });
+document.getElementById("memberStabilityTemplateBtn").addEventListener("click",()=>{
+ const out=document.getElementById("memberStabilityTemplateResult");
+ try{
+  const built=buildProjectGeometry();
+  if(!built.validation.valid)throw Error("ابتدا هندسه معتبر پروژه را تولید کنید: "+built.validation.errors.join("؛ "));
+  if(!window.SahroudMemberStabilityInput)throw Error("ماژول ورودی پایداری بارگذاری نشده است.");
+  const payload=window.SahroudMemberStabilityInput.createTemplate(built.model);
+  field("memberStabilityInput").value=JSON.stringify(payload,null,2);
+  schedule();
+  out.textContent="قالب برای "+built.model.members.length+" عضو با شناسه‌های واقعی مدل ساخته شد. برای هر مود، applicable را صریحاً true یا false کنید؛ طول‌ها، تأیید مهار و مراجع را با مدارک واقعی تکمیل کنید. مقادیر خالی عمداً پیش‌فرض مهندسی ندارند.";
+ }catch(error){out.textContent="ساخت قالب متوقف شد: "+error.message;}
+});
 document.getElementById("memberDemandRecoverBtn").addEventListener("click",()=>{
  const out=document.getElementById("memberDemandResult");
  try{
@@ -321,10 +334,13 @@ document.getElementById("memberDemandRecoverBtn").addEventListener("click",()=>{
   window.SahroudSteelV3MemberDemand=packageResult;
   if(!window.SahroudMemberDesignReadiness)throw Error("ممیزی آمادگی طراحی اعضا بارگذاری نشده است.");
   const demandById=new Map(packageResult.members.map(member=>[String(member.id),member]));
-  const auditModel={...referenceModel,members:referenceModel.members.map(member=>{
-   const demandMember=demandById.get(String(member.id));
-   return {...member,localAxes:demandMember?.localAxes||null,localAxesVerified:demandMember?.localAxesVerified===true};
-  })};
+  const currentCatalog=JSON.parse(document.getElementById("sectionCatalogInput").value);
+  const currentSectionResolver=window.SahroudSteelSections.resolve(referenceModel,currentCatalog);
+  const auditModel=window.SahroudMemberDesignReadiness.prepareAuditModel(referenceModel,packageResult,currentSectionResolver);
+  if(!window.SahroudMemberStabilityInput)throw Error("ماژول ورودی پایداری بارگذاری نشده است.");
+  const stabilityPayload=JSON.parse(field("memberStabilityInput").value||"{}");
+  const withStability=window.SahroudMemberStabilityInput.attach(auditModel,stabilityPayload);
+  auditModel.members=withStability.members;
   const readiness=window.SahroudMemberDesignReadiness.audit(auditModel,packageResult);
   window.SahroudSteelV3MemberReadiness=readiness;
   const readinessLines=readiness.rows.map(row=>row.memberId+": "+(row.issues.length?row.issues.join("؛ "):"داده‌های ورودی موجود است؛ کنترل ظرفیت هنوز اجرا نشده"));

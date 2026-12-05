@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const api=require("./member-design-readiness.js");
 function fixture(){
  const members=[{id:"C1",length:6,sectionKey:"column",sectionOrientationVerified:true,sectionOrientationSource:"verified-fabrication-input",sectionPropertyFingerprint:"fp-C1",sectionRollDeg:0,localAxes:{x:[1,0,0],y:[0,1,0],z:[0,0,1]},localAxesVerified:true,
-  sectionProperties:{profile:"Built-up I",A:.02,Iy:.00008,Iz:.0009,J:.000001,E:200e9,G:77e9,Wel_y:.00008,Wel_z:.00002,SxTop:.00008,SxBottom:.00009,Sy:.00002,geometryType:"built-up-I",geometryDimensionsMm:{h:600,b:300,tw:10,tf:16},sectionPropertyFingerprint:"fp-C1",sectionPropertySource:"test-source",sectionPropertyRevision:"R1",sectionOrientationSource:"verified-fabrication-input"}}];
+  sectionProperties:{profile:"Built-up I",A:.02,Iy:.00008,Iz:.0009,J:.000001,E:200e9,G:77e9,Wel_y:.00008,Wel_z:.00002,SxTop:.00008,SxBottom:.00009,Sy:.00002,geometryType:"built-up-I",geometryDimensionsMm:{h:600,b:300,tw:10,tf:16},sectionPropertyFingerprint:"fp-C1",sectionPropertySource:"test-source",sectionPropertyRevision:"R1",sectionOrientationVerified:true,sectionOrientationSource:"verified-fabrication-input"},stability:{compression:{applicable:true,effectiveLengthY_m:6,effectiveLengthZ_m:6,restraintVerified:true,endConditionSource:"verified-end-detail",restraintSource:"verified-bracing-detail"},lateralTorsional:{applicable:false,applicabilityRationale:"برای این عضو در مدل تعریف‌شده کنترل مربوط قابل اعمال تشخیص داده نشده است.",applicabilitySource:"member-engineering-classification-v1"},torsional:{applicable:false,applicabilityRationale:"برای این عضو در مدل تعریف‌شده کنترل مربوط قابل اعمال تشخیص داده نشده است.",applicabilitySource:"member-engineering-classification-v1"}}}];
  const demand={success:true,caseCount:1,caseIds:["ULS-1"],members:[{id:"C1",sectionPropertyFingerprint:"fp-C1",sectionOrientationVerified:true,sectionOrientationSource:"verified-fabrication-input",sectionRollDeg:0,localAxes:{x:[1,0,0],y:[0,1,0],z:[0,0,1]},localAxesVerified:true,candidates:[{combinationId:"ULS-1",x:0,values:{N:-1000,Vy:200,Vz:300,T:10,My:400,Mz:500}},{combinationId:"ULS-1",x:6,values:{N:-900,Vy:100,Vz:200,T:8,My:300,Mz:400}}]}]};
  return {model:{members},demand};
 }
@@ -138,4 +138,118 @@ test("blocks a section when a profile label exists but real dimensions are missi
  const r=api.audit(model,demand);
  assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
  assert.ok(r.rows[0].issues.some(x=>x.includes("ابعاد واقعی")));
+});
+
+test("prepares audit members with resolver properties, canonical fingerprints and analysis axes",()=>{
+ const {model,demand}=fixture();
+ const prepared=api.prepareAuditModel(model,demand,member=>member.sectionProperties);
+ assert.equal(prepared.members[0].sectionPropertyFingerprint,"fp-C1");
+ assert.equal(prepared.members[0].sectionProperties,model.members[0].sectionProperties);
+ assert.deepEqual(prepared.members[0].localAxes,demand.members[0].localAxes);
+ assert.equal(prepared.members[0].localAxesVerified,true);
+ assert.equal(api.audit(prepared,demand).complete,true);
+});
+test("stops audit preparation when section resolver cannot resolve a member",()=>{
+ const {model,demand}=fixture();
+ assert.throws(()=>api.prepareAuditModel(model,demand,()=>null),/خواص مقطع عضو/);
+});
+
+test("blocks readiness when stability and restraint evidence is absent",()=>{
+ const {model,demand}=fixture();delete model.members[0].stability;
+ const r=api.audit(model,demand);
+ assert.equal(r.complete,false);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("پایداری و مهاربندی")));
+});
+test("requires explicit verified effective lengths and restraint evidence for applicable stability checks",()=>{
+ const {model,demand}=fixture();
+ model.members[0].stability.compression.effectiveLengthY_m=null;
+ model.members[0].stability.compression.restraintVerified=false;
+ model.members[0].stability.lateralTorsional={applicable:true,unbracedLength_m:7,restraintVerified:false,restraintSource:""};
+ const r=api.audit(model,demand);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("effectiveLengthY_m")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("تأیید نشده")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("طول فیزیکی عضو بیشتر است")));
+});
+test("requires documented applicability decisions when a stability mode is declared not applicable",()=>{
+ const {model,demand}=fixture();
+ model.members[0].stability.torsional={applicable:false,applicabilityRationale:"",applicabilitySource:""};
+ const r=api.audit(model,demand);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("دلیل عدم شمول")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("مرجع تعیین عدم شمول")));
+});
+
+test("allows effective buckling lengths above physical member length when explicitly specified",()=>{
+ const {model,demand}=fixture();
+ model.members[0].stability.compression.effectiveLengthY_m=7.2;
+ model.members[0].stability.compression.effectiveLengthZ_m=6.5;
+ const r=api.audit(model,demand);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("effectiveLengthY_m")),false);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("effectiveLengthZ_m")),false);
+});
+
+test("does not accept candidate geometry braces as verified member restraint evidence",()=>{
+ const {model,demand}=fixture();
+ model.members[0].candidateBraces=[
+  {id:"BRACE-CANDIDATE-1",candidate:true,memberId:"C1",restraintDirection:"lateral"},
+  {id:"BRACE-CANDIDATE-2",candidate:true,memberId:"C1",restraintDirection:"torsional"}
+ ];
+ model.members[0].stability.compression.restraintVerified=false;
+ model.members[0].stability.lateralTorsional={applicable:true,unbracedLength_m:3,restraintVerified:false,restraintSource:""};
+ model.members[0].stability.torsional={applicable:true,unbracedLength_m:3,restraintVerified:false,restraintSource:""};
+ const r=api.audit(model,demand);
+ assert.equal(r.complete,false);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("مهار/شرایط انتهایی")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("با جزئیات واقعی تأیید نشده")));
+ assert.equal(r.designComplete,false);
+ assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
+});
+
+
+test("v1.1 detailed stability schema fails closed until end conditions, K factors, restraint stations and load position are documented",()=>{
+ const {model,demand}=fixture(),s=model.members[0].stability;
+ s.schemaVersion="SAHROUD-V3-MEMBER-STABILITY-1.1";
+ s.compression.endConditions={y:{start:{},end:{}},z:{start:{},end:{}}};
+ s.compression.effectiveLengthMethod="effective-length-factor";
+ s.compression.effectiveLengthMethodSource="approved calculation note";
+ s.lateralTorsional={applicable:true,unbracedLength_m:6,restraintVerified:true,restraintSource:"approved drawing"};
+ let r=api.audit(model,demand);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("ضریب طول مؤثر")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("بازه‌بندی طول مهارنشده")));
+ assert.ok(r.rows[0].issues.some(x=>x.includes("محل اعمال بار نسبت به مرکز برش")));
+ s.compression.effectiveLengthFactorY=1;s.compression.effectiveLengthFactorZ=1;
+ for(const axis of ["y","z"])for(const end of ["start","end"])
+  s.compression.endConditions[axis][end]={restraintType:"pinned",source:"connection drawing D-01"};
+ s.lateralTorsional.segments=[{startStation_m:0,endStation_m:6,source:"approved drawing D-02"}];
+ s.lateralTorsional.restraintPoints=[{station_m:3,direction:"lateral",restraintType:"brace",stiffnessValue:1000,stiffnessUnit:"N/m",connectionDetail:"brace-to-rafter connection D-02",verified:true,source:"approved drawing D-02"}];
+ s.lateralTorsional.loadApplication={position:"top-flange",eccentricityFromShearCenter_m:0.1,source:"load application detail D-03"};
+ r=api.audit(model,demand);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("ضریب طول مؤثر")),false);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("بازه‌بندی طول مهارنشده")),false);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("محل اعمال بار نسبت به مرکز برش")),false);
+ s.torsional={applicable:true,unbracedLength_m:6,restraintVerified:true,restraintSource:"approved torsional restraint drawing",
+  requiresWarpingConstant:true,segments:[{startStation_m:0,endStation_m:6,source:"approved torsional restraint drawing"}],
+  restraintPoints:[{station_m:0,direction:"torsional",restraintType:"diaphragm",stiffnessValue:2000,stiffnessUnit:"N.m/rad",connectionDetail:"diaphragm detail D-04",verified:true,source:"approved torsional restraint drawing"}]};
+ r=api.audit(model,demand);
+ assert.ok(r.rows[0].issues.some(x=>x.includes("ثابت تابیدگی Iw")));
+ model.members[0].sectionProperties.Iw_m6=1e-8;
+ r=api.audit(model,demand);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("ثابت تابیدگی Iw")),false);
+ assert.equal(r.designComplete,false);
+ assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
+});
+
+test("requires explicit verification of geometric purlin-piece continuity before readiness",()=>{
+ const {model,demand}=fixture();
+ model.members[0].sectionKey="roofPurlin";
+ model.members[0].pieceId="PURLIN-ROW-1";
+ model.members[0].pieceContinuityVerified=false;
+ model.members[0].pieceContinuitySource="geometric-row-continuity-assumption";
+ const r=api.audit(model,demand);
+ assert.equal(r.complete,false);
+ assert.ok(r.rows[0].issues.some(x=>x.includes("پیوستگی پرلین")));
 });

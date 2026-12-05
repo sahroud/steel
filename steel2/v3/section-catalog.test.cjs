@@ -81,3 +81,27 @@ test("profile label alone is not accepted as complete section geometry",()=>{
  const v=api.validate(model,c);
  assert.ok(v.warnings.some(x=>x.includes("ابعاد واقعی")));
 });
+
+test("resolver converts area, second moments, torsion constant, and elastic constants to SI",()=>{
+ const c=api.template();
+ Object.assign(c.groups.column,{profile:"unit-test-section",A_cm2:50,Iy_cm4:7000,Iz_cm4:500,J_cm4:20});
+ const p=api.resolve(model,c)(model.members[0]);
+ assert.ok(Math.abs(p.A-50e-4)<1e-14,"cm2 must convert to m2");
+ assert.ok(Math.abs(p.Iy-7000e-8)<1e-14,"cm4 Iy must convert to m4");
+ assert.ok(Math.abs(p.Iz-500e-8)<1e-14,"cm4 Iz must convert to m4");
+ assert.ok(Math.abs(p.J-20e-8)<1e-14,"cm4 J must convert to m4");
+ assert.equal(p.E,200e9,"GPa must convert to Pa");
+ assert.equal(p.G,77e9,"GPa must convert to Pa");
+});
+
+test("resolved section properties expose a stable fingerprint that changes when design data changes",()=>{
+ const c1=api.template();api.assignProfile(c1,"column","IPE300");
+ const c2=api.template();api.assignProfile(c2,"column","IPE300");
+ const first=api.resolve(model,c1)(model.members[0]);
+ const repeated=api.resolve(model,c2)(model.members[0]);
+ assert.equal(first.sectionPropertyFingerprint,repeated.sectionPropertyFingerprint);
+ assert.ok(first.sectionPropertyFingerprint.includes("SAHROUD-SECTION-SI-v1"));
+ c2.groups.column.Iy_cm4+=1;
+ const changed=api.resolve(model,c2)(model.members[0]);
+ assert.notEqual(first.sectionPropertyFingerprint,changed.sectionPropertyFingerprint);
+});
