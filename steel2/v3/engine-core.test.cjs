@@ -65,3 +65,9 @@ test("rejects duplicate support records and duplicate restrained DOFs",()=>{
  ]}),/تکیه‌گاه برای گره A تکراری/);
  assert.throws(()=>runModel(m,{supports:[{nodeId:"A",fixedDofs:[0,0,1,2,3,4,5]}]}),/درجه آزادی 0.*تکراری/);
 });
+test("rejects null and boolean distributed-load components",()=>{
+ for(const bad of [null,true,false,"","   "]){
+  const m=simpleModel();m.members[0].analysisLoad={uniformLocal:[0,bad,0]};
+  assert.throws(()=>runModel(m),/بار گسترده محلی عضو AB/);
+ }
+});
