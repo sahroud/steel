@@ -68,6 +68,32 @@
    sourceReference:"Generated from current V3 analysis results and user-entered factors; code combination basis not verified",
    createdAt:nonBlank(c.createdAt)?c.createdAt:new Date().toISOString()};
  }
+ function assertCandidate(pkg){
+  if(!pkg||typeof pkg!=="object"||Array.isArray(pkg))throw Error("candidate package must be an object");
+  if(pkg.schema!==SCHEMA||pkg.classification!=="ULS")throw Error("only a V3 ULS candidate package can be archived");
+  if(!pkg.verification||pkg.verification.status!=="UNVERIFIED"||pkg.verification.independentReview!==false)
+   throw Error("only explicitly UNVERIFIED candidates can be archived or imported");
+  if(!nonBlank(pkg.projectSignature)||!nonBlank(pkg.combinationId)||!nonBlank(pkg.nodeId)||!nonBlank(pkg.sourceReference)||!nonBlank(pkg.createdAt))
+   throw Error("candidate context and source reference are incomplete");
+  if(!pkg.units||pkg.units.force!==UNITS.force||pkg.units.moment!==UNITS.moment)throw Error("candidate units must be kN and kN.m");
+  if(!pkg.reaction||!Array.isArray(pkg.reaction.values)||pkg.reaction.values.length!==6||!pkg.reaction.values.every(finite)||
+    !Array.isArray(pkg.reaction.components)||pkg.reaction.components.some((x,i)=>x!==COMPONENTS[i])||pkg.reaction.components.length!==6)
+   throw Error("candidate reaction must contain six finite values in Fx,Fy,Fz,Mx,My,Mz order");
+  if(!Array.isArray(pkg.loadCases)||!pkg.loadCases.length||pkg.loadCases.some(x=>!x||!nonBlank(x.caseId)||!finite(x.factor)))
+   throw Error("candidate load cases are incomplete");
+  if(!pkg.provenance||!nonBlank(pkg.provenance.analysisId)||!nonBlank(pkg.provenance.analysisVersion)||!nonBlank(pkg.provenance.combinationBasis))
+   throw Error("candidate provenance is incomplete");
+  return pkg;
+ }
+ function serializeCandidate(pkg){
+  return JSON.stringify(assertCandidate(pkg),null,2);
+ }
+ function parseCandidate(text){
+  if(typeof text!=="string"||!text.trim())throw Error("candidate JSON text is empty");
+  let pkg;
+  try{pkg=JSON.parse(text);}catch(e){throw Error("candidate JSON is invalid: "+e.message);}
+  return assertCandidate(pkg);
+ }
  function assertTransferable(pkg,expected){
   const result=validate(pkg,expected);
   if(!result.transferable)throw new Error("foundation reaction package is not transferable: "+result.issues.join("; "));
@@ -86,7 +112,7 @@
   if(!finite(demand.Mux_kNm)||!finite(demand.Muz_kNm))throw new Error("ULS footing moments are invalid");
   return demand;
  }
- const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,buildCandidate,assertTransferable,toFootingDemand};
+ const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,buildCandidate,assertCandidate,serializeCandidate,parseCandidate,assertTransferable,toFootingDemand};
  root.SahroudFoundationReactionPackage=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
