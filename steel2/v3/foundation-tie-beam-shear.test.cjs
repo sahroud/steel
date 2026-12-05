@@ -66,3 +66,14 @@ test("invalid stirrup cover or impossible core width is rejected",()=>{
  assert.throws(()=>shear.design({...base,cover:300}),/خارج از محدوده/);
  assert.throws(()=>shear.design({...base,cover:-1}),/خارج از محدوده/);
 });
+
+test("nonzero axial force is rejected instead of being silently ignored",()=>{
+ assert.throws(()=>shear.design({...base,Nu:25}),/نیروی محوری غیرصفر/);
+ assert.throws(()=>shear.design({...base,Nu:NaN}),/نیروی محوری غیرصفر/);
+});
+test("grade-beam shear result remains explicitly unverified and not releasable",()=>{
+ const r=shear.design(base);
+ assert.equal(r.verificationStatus,"UNVERIFIED");
+ assert.equal(r.designReleaseEligible,false);
+ assert.equal(r.axialForceAssumedZero,true);
+});
