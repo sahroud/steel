@@ -48,7 +48,20 @@
   if(!result.transferable)throw new Error("foundation reaction package is not transferable: "+result.issues.join("; "));
   return pkg;
  }
- const api={SCHEMA,COMPONENTS,validate,assertTransferable};
+ /* Explicit support-reaction to footing-demand sign convention:
+  * +Fy is compressive support reaction; footing receives the opposite action,
+  * while the existing V3 footing UI stores positive compression and reversed
+  * support moments. The reviewer must verify this mapping for the project axes.
+  */
+ function toFootingDemand(pkg,expected){
+  assertTransferable(pkg,{...(expected||{}),classification:"ULS"});
+  const v=pkg.reaction.values;
+  const demand={Pu_kN:v[1],Mux_kNm:-v[3],Muz_kNm:-v[5],nodeId:pkg.nodeId,combinationId:pkg.combinationId,projectSignature:pkg.projectSignature};
+  if(!finite(demand.Pu_kN)||demand.Pu_kN<=0)throw new Error("ULS vertical support reaction must be positive compression");
+  if(!finite(demand.Mux_kNm)||!finite(demand.Muz_kNm))throw new Error("ULS footing moments are invalid");
+  return demand;
+ }
+ const api={SCHEMA,COMPONENTS,validate,assertTransferable,toFootingDemand};
  root.SahroudFoundationReactionPackage=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
