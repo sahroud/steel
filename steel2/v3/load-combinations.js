@@ -10,19 +10,41 @@
   const n=Number(v);if(!Number.isFinite(n))throw new Error(label+" باید عدد محدود باشد.");return n;
  };
  const text=(v,label)=>{const s=String(v==null?"":v).trim();if(!s)throw new Error(label+" الزامی است.");return s;};
+ function canonical(value){
+  if(Array.isArray(value))return value.map(canonical);
+  if(value&&typeof value==="object"){
+   const out={};
+   Object.keys(value).sort().forEach(key=>{out[key]=canonical(value[key]);});
+   return out;
+  }
+  return value;
+ }
  function geometrySignature(model,label){
   if(!model||!Array.isArray(model.nodes)||!Array.isArray(model.members))throw new Error("مدل حالت بار "+label+" معتبر نیست.");
   const nodes=model.nodes.map(n=>{
-   if(!n||n.id===undefined)throw new Error("شناسه گره در "+label+" ناقص است.");
-   return [String(n.id),finite(n.x,"مختصات X "+n.id),finite(n.y,"مختصات Y "+n.id),finite(n.z,"مختصات Z "+n.id)].join("|");
-  }).sort();
+   if(!n||n.id===undefined||n.id===null||String(n.id).trim()==="")throw new Error("شناسه گره در "+label+" ناقص است.");
+   finite(n.x,"مختصات X "+n.id);finite(n.y,"مختصات Y "+n.id);finite(n.z,"مختصات Z "+n.id);
+   return canonical(n);
+  }).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
   const members=model.members.map(m=>{
-   if(!m||m.id===undefined||m.start===undefined||m.end===undefined)throw new Error("شناسه یا اتصال عضو در "+label+" ناقص است.");
-   return [String(m.id),String(m.start),String(m.end),String(m.sectionKey||""),String(m.axis||""),String(m.type||"")].join("|");
-  }).sort();
-  if(new Set(nodes.map(x=>x.split("|")[0])).size!==nodes.length)throw new Error("شناسه گره تکراری در "+label+" وجود دارد.");
-  if(new Set(members.map(x=>x.split("|")[0])).size!==members.length)throw new Error("شناسه عضو تکراری در "+label+" وجود دارد.");
-  return JSON.stringify({nodes,members});
+   if(!m||m.id===undefined||m.id===null||String(m.id).trim()===""||m.start===undefined||m.end===undefined)
+    throw new Error("شناسه یا اتصال عضو در "+label+" ناقص است.");
+   const structural={...m};delete structural.analysisLoad;
+   return canonical(structural);
+  }).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  if(new Set(nodes.map(x=>String(x.id))).size!==nodes.length)throw new Error("شناسه گره تکراری در "+label+" وجود دارد.");
+  if(new Set(members.map(x=>String(x.id))).size!==members.length)throw new Error("شناسه عضو تکراری در "+label+" وجود دارد.");
+  // Compare model-level geometry/support/foundation definitions too. Exclude
+  // timestamps and descriptive scope text; loads are kept outside the model.
+  const structuralModel=canonical({
+   schema:model.schema??null,version:model.version??null,
+   geometry:model.geometry??null,supportNodes:model.supportNodes??null,
+   supports:model.supports??null,materials:model.materials??null,
+   sections:model.sections??null,constraints:model.constraints??null,
+   releases:model.releases??null,bracing:model.bracing??null,
+   connections:model.connections??null,foundation:model.foundation??null
+  });
+  return JSON.stringify({structuralModel,nodes,members});
  }
  function normalizeCombination(combination,cases){
   if(!combination||typeof combination!=="object")throw new Error("تعریف ترکیب بار معتبر نیست.");
