@@ -56,6 +56,8 @@ on:
       - "steel2/v3/foundation-bbs-ui.js"
       - "steel2/v3/foundation-rebar-self-test.js"
       - "steel2/v3/foundation-screen.js"
+      - "steel2/v3/foundation-reaction-package.js"
+      - "steel2/v3/foundation-reaction-package.test.cjs"
       - "steel2/v3/reaction-combo-store.js"
       - "steel2/v3/reaction-combo-store.test.cjs"
       - "steel2/v3/node-foundation-rebar.test.cjs"
@@ -169,6 +171,8 @@ jobs:
           node --check steel2/v3/foundation-bbs-ui.js
           node --check steel2/v3/foundation-rebar-self-test.js
           node --check steel2/v3/foundation-screen.js
+          node --check steel2/v3/foundation-reaction-package.js
+          node --check steel2/v3/foundation-reaction-package.test.cjs
           node --check steel2/v3/reaction-combo-store.js
           node --check steel2/v3/reaction-combo-store.test.cjs
       - name: Check inline JavaScript in v3 page
@@ -229,6 +233,8 @@ jobs:
         run: node --test steel2/v3/load-combinations.test.cjs
       - name: Run reaction combination persistence tests
         run: node --test steel2/v3/reaction-combo-store.test.cjs
+      - name: Run traceable foundation reaction package contract tests
+        run: node --test steel2/v3/foundation-reaction-package.test.cjs
       - name: Run code equation provenance authorization tests
         run: node --test steel2/v3/code-equation-registry.test.cjs
       - name: Run 3D member demand recovery tests
