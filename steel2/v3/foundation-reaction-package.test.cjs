@@ -94,9 +94,9 @@ test("candidate builder rejects non-finite reaction accumulation",()=>{
 });
 test("candidate builder rejects failed, unbalanced, missing-node, and invalid analyses",()=>{
  const base={DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[1,2,3,4,5,6]}]}};
- assert.throws(()=>api.buildCandidate({...base,LIVE_ROOF:{success:false,equilibrium:{ok:true}}},{nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1},{caseId:"LIVE_ROOF",factor:1}]}),/not successful/);
- assert.throws(()=>api.buildCandidate({DEAD_ROOF:{...base.DEAD_ROOF,equilibrium:{ok:false}}},{nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1}]}),/not successful/);
- assert.throws(()=>api.buildCandidate({DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[]}},{nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1}]}),/missing or invalid/);
+ assert.throws(()=>api.buildCandidate({...base,LIVE_ROOF:{success:false,equilibrium:{ok:true}}},{classification:"ULS",nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1},{caseId:"LIVE_ROOF",factor:1}]}),/not successful/);
+ assert.throws(()=>api.buildCandidate({DEAD_ROOF:{...base.DEAD_ROOF,equilibrium:{ok:false}}},{classification:"ULS",nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1}]}),/not successful/);
+ assert.throws(()=>api.buildCandidate({DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[]}},{classification:"ULS",nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1}]}),/missing or invalid/);
 });
 
 test("candidate JSON round-trip preserves UNVERIFIED status and never becomes transferable",()=>{
