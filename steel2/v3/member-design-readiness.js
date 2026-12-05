@@ -71,7 +71,7 @@
   checks.forEach(check=>{
    const item=s[check.key];
    if(!item||typeof item!=="object"){issues.push("وضعیت کاربرد و داده‌های "+check.label+" مشخص نشده است.");return;}
-   if(typeof item.applicable!=="boolean"){issues.push("قابلیت اعمال کنترل "+check.label+" صریحاً تعیین نشده است.");return;}
+   if(typeof item.applicable!=="boolean"){issues.push("وضعیت پایداری/قابلیت اعمال کنترل "+check.label+" صریحاً تعیین نشده است.");return;}
    if(item.applicable){
     check.lengths.forEach(field=>{const overMember=field==="unbracedLength_m"&&Number(item[field])>Number(member.length)+1e-8;if(!finitePositive(item[field])||overMember)issues.push("طول/طول مؤثر "+field+" برای "+check.label+" نامعتبر است"+(field==="unbracedLength_m"?" یا از طول فیزیکی عضو بیشتر است.":"."));});
     if(item.restraintVerified!==true)issues.push("مهار/شرایط انتهایی "+check.label+" با جزئیات واقعی تأیید نشده است.");
