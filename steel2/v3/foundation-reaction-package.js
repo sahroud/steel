@@ -48,17 +48,24 @@
  function buildCandidate(results,config){
   const c=config||{};
   if(!results||typeof results!=="object"||!nonBlank(c.nodeId)||!nonBlank(c.projectSignature)||!nonBlank(c.combinationId))throw Error("candidate context is incomplete");
+  if(c.classification!=="ULS")throw Error("candidate classification must be explicitly ULS");
   if(!Array.isArray(c.loadCases)||!c.loadCases.length)throw Error("candidate load cases are required");
+  const seenCases=new Set();
   const total=[0,0,0,0,0,0];
   for(const item of c.loadCases){
    if(!item||!nonBlank(item.caseId)||!finite(item.factor))throw Error("candidate load case factor is invalid");
+   if(seenCases.has(item.caseId))throw Error("candidate load case IDs must be unique");
+   seenCases.add(item.caseId);
    const result=results[item.caseId];
    if(!result||result.success!==true||result.equilibrium?.ok!==true)throw Error("analysis case "+item.caseId+" is not successful and equilibrium-verified");
    const reaction=result.supportReactionsAll?.find(x=>String(x.nodeId)===c.nodeId);
    if(!reaction||!Array.isArray(reaction.values)||reaction.values.length!==6||!reaction.values.every(finite))throw Error("support reaction missing or invalid for "+item.caseId);
-   for(let i=0;i<6;i++)total[i]+=item.factor*reaction.values[i];
+   for(let i=0;i<6;i++){
+    total[i]+=item.factor*reaction.values[i];
+    if(!finite(total[i]))throw Error("candidate reaction accumulation is non-finite");
+   }
   }
-  return {schema:SCHEMA,classification:c.classification==="ULS"?"ULS":"SLS",signConvention:SIGN_CONVENTION,
+  return {schema:SCHEMA,classification:"ULS",signConvention:SIGN_CONVENTION,
    projectSignature:c.projectSignature,combinationId:c.combinationId,nodeId:c.nodeId,
    units:{force:UNITS.force,moment:UNITS.moment},
    reaction:{components:[...COMPONENTS],values:total.map(v=>v/1000)},
@@ -81,6 +88,8 @@
    throw Error("candidate reaction must contain six finite values in Fx,Fy,Fz,Mx,My,Mz order");
   if(!Array.isArray(pkg.loadCases)||!pkg.loadCases.length||pkg.loadCases.some(x=>!x||!nonBlank(x.caseId)||!finite(x.factor)))
    throw Error("candidate load cases are incomplete");
+  if(new Set(pkg.loadCases.map(x=>x.caseId)).size!==pkg.loadCases.length)
+   throw Error("candidate load case IDs must be unique");
   if(!pkg.provenance||!nonBlank(pkg.provenance.analysisId)||!nonBlank(pkg.provenance.analysisVersion)||!nonBlank(pkg.provenance.combinationBasis))
    throw Error("candidate provenance is incomplete");
   return pkg;
