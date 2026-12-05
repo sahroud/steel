@@ -19,6 +19,19 @@
  const output=document.getElementById("foundationScreenResult");
  if(!form||!button||!output)return;
  const value=n=>{const e=form.elements.namedItem(n);if(!e||String(e.value).trim()==="")return NaN;return Number(e.value);};
+ const verifiedUlsDemand=()=>{
+  const api=window.SahroudFoundationReactionPackage;
+  const pkg=window.SahroudSteelVerifiedULSReactionPackage;
+  if(!api||!pkg)throw Error("بسته واکنش ULS تأییدشده و مستقل به نرم‌افزار متصل نیست؛ ورود دستی Pu/Mux/Muz برای کنترل مقاومت مجاز نیست.");
+  const expected={classification:"ULS"};
+  if(nodeSelect?.value)expected.nodeId=nodeSelect.value;
+  if(window.SahroudSteelV3ProjectSignature)expected.projectSignature=window.SahroudSteelV3ProjectSignature;
+  const d=api.toFootingDemand(pkg,expected);
+  const close=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(b));
+  if(!close(value("footingPu"),d.Pu_kN)||!close(value("footingMux"),d.Mux_kNm)||!close(value("footingMuz"),d.Muz_kNm))
+   throw Error("Pu/Mux/Muz با بسته ULS تأییدشده، گره و ترکیب "+d.combinationId+" تطابق ندارد؛ مقادیر را از همان بسته وارد کنید.");
+  return d;
+ };
  const fmt=n=>Number(n).toFixed(2);
  const caseSelect=document.getElementById("foundationReactionCase");
  const nodeSelect=document.getElementById("foundationReactionNode");
