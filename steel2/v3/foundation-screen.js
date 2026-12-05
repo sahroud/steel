@@ -181,6 +181,42 @@
     JSON.stringify(pkg,null,2);
   }catch(e){comboOut.textContent="ساخت بسته نامزد ناموفق: "+e.message;}
  });
+ document.getElementById("reactionCandidateExport")?.addEventListener("click",()=>{
+  try{
+   const api=window.SahroudFoundationReactionPackage;
+   const pkg=window.SahroudSteelCandidateULSReactionPackage;
+   if(!api||!pkg)throw Error("ابتدا بسته نامزد ULS را بسازید یا از فایل بارگذاری کنید.");
+   const json=api.serializeCandidate(pkg);
+   const blob=new Blob([json],{type:"application/json;charset=utf-8"});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement("a");
+   a.href=url;
+   a.download="SAHROUD-ULS-CANDIDATE-"+String(pkg.combinationId).replace(/[^a-zA-Z0-9_-]/g,"_")+".json";
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+   comboOut.textContent="فایل JSON بسته نامزد ULS ذخیره شد. وضعیت همچنان UNVERIFIED است و این فایل برای کنترل مقاومت قابل انتقال نیست.\n"+json;
+  }catch(e){comboOut.textContent="خروجی JSON ناموفق: "+e.message;}
+ });
+ const candidateImport=document.getElementById("reactionCandidateImportFile");
+ candidateImport?.addEventListener("change",async()=>{
+  const file=candidateImport.files?.[0];
+  if(!file)return;
+  try{
+   if(file.size>2*1024*1024)throw Error("حجم فایل از 2 مگابایت بیشتر است.");
+   const api=window.SahroudFoundationReactionPackage;
+   if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
+   const pkg=api.parseCandidate(await file.text());
+   window.SahroudSteelCandidateULSReactionPackage=pkg;
+   const sameProject=pkg.projectSignature===currentProjectSignature();
+   comboOut.textContent="بسته نامزد از فایل بازیابی شد؛ وضعیت UNVERIFIED باقی ماند.\n"+
+    "تطبیق امضای پروژه جاری: "+(sameProject?"مطابق":"نامطابق/قابل احراز نیست")+"\n"+
+    "گره: "+pkg.nodeId+" | ترکیب: "+pkg.combinationId+"\n"+
+    "واکنش‌ها (kN و kN.m): "+pkg.reaction.values.map((v,i)=>api.COMPONENTS[i]+"="+fmt(v)).join(" | ")+"\n"+
+    "این بازیابی صرفاً برای مشاهده و بازبینی است؛ بسته وارد متغیر تأییدشده نشده و قابل انتقال به کنترل مقاومت نیست.";
+  }catch(e){comboOut.textContent="بارگذاری بسته نامزد رد شد: "+e.message;}
+  finally{candidateImport.value="";}
+ });
+
  comboButton?.addEventListener("click",()=>{
   try{
    const r=getCombo();
