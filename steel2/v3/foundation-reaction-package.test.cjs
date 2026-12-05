@@ -2,7 +2,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const api=require("./foundation-reaction-package.js");
 const valid=()=>({
- schema:api.SCHEMA,classification:"ULS",projectSignature:"project:abc:v3",
+ schema:api.SCHEMA,classification:"ULS",signConvention:api.SIGN_CONVENTION,projectSignature:"project:abc:v3",
  combinationId:"ULS-01",nodeId:"SUP-7",units:{force:"kN",moment:"kN.m"},
  reaction:{components:[...api.COMPONENTS],values:[120,0,15,0,24,0]},
  loadCases:[{caseId:"DEAD_ROOF",factor:1.2},{caseId:"WIND_FROM_LEFT",factor:1.0}],
