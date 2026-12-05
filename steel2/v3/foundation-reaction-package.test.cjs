@@ -67,3 +67,23 @@ test("rejects tension, non-ULS, or mismatched context for footing demand mapping
  assert.throws(()=>api.toFootingDemand({...valid(),classification:"SLS"}),/not transferable/);
  assert.throws(()=>api.toFootingDemand(valid(),{nodeId:"OTHER"}),/not transferable/);
 });
+
+test("builds an explicitly UNVERIFIED candidate from successful equilibrium-checked analysis cases",()=>{
+ const results={};
+ for(const [i,name] of ["DEAD_ROOF","LIVE_ROOF"].entries())results[name]={
+  success:true,equilibrium:{ok:true},
+  supportReactionsAll:[{nodeId:"SUP-7",values:[1000,2000,3000,4000,5000,6000].map(v=>v*(i+1))}]
+ };
+ const p=api.buildCandidate(results,{classification:"ULS",nodeId:"SUP-7",projectSignature:"project:abc:v3",
+  combinationId:"ULS-CANDIDATE-01",loadCases:[{caseId:"DEAD_ROOF",factor:1.2},{caseId:"LIVE_ROOF",factor:1.6}]});
+ assert.deepEqual(p.reaction.values,[2.8,5.6,8.4,11.2,14,16.8]);
+ assert.equal(p.verification.status,"UNVERIFIED");
+ assert.equal(api.validate(p).transferable,false);
+ assert.throws(()=>api.toFootingDemand(p),/not transferable/);
+});
+test("candidate builder rejects failed, unbalanced, missing-node, and invalid analyses",()=>{
+ const base={DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[1,2,3,4,5,6]}]}};
+ assert.throws(()=>api.buildCandidate({...base,LIVE_ROOF:{success:false,equilibrium:{ok:true}}},{nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1},{caseId:"LIVE_ROOF",factor:1}]}),/not successful/);
+ assert.throws(()=>api.buildCandidate({DEAD_ROOF:{...base.DEAD_ROOF,equilibrium:{ok:false}}},{nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1}]}),/not successful/);
+ assert.throws(()=>api.buildCandidate({DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[]}},{nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1}]}),/missing or invalid/);
+});
