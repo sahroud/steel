@@ -57,7 +57,8 @@ test("rejects unknown schema and malformed packages",()=>{
 });
 
 test("maps verified ULS support reactions to footing demands with explicit axis signs",()=>{
- const pkg=valid();pkg.reaction.values[1]=120;pkg.reaction.values[3]=3;pkg.reaction.values[5]=4;\n const d=api.toFootingDemand(pkg,{nodeId:"SUP-7",projectSignature:"project:abc:v3"});
+ const pkg=valid();pkg.reaction.values[1]=120;pkg.reaction.values[3]=3;pkg.reaction.values[5]=4;
+ const d=api.toFootingDemand(pkg,{nodeId:"SUP-7",projectSignature:"project:abc:v3"});
  assert.deepEqual(d,{Pu_kN:120,Mux_kNm:-3,Muz_kNm:-4,nodeId:"SUP-7",combinationId:"ULS-01",projectSignature:"project:abc:v3"});
 });
 test("rejects tension, non-ULS, or mismatched context for footing demand mapping",()=>{
