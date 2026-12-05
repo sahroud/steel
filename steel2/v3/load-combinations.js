@@ -39,7 +39,10 @@
   const structuralModel=canonical({
    schema:model.schema??null,version:model.version??null,
    geometry:model.geometry??null,supportNodes:model.supportNodes??null,
-   foundation:model.foundation??null
+   supports:model.supports??null,materials:model.materials??null,
+   sections:model.sections??null,constraints:model.constraints??null,
+   releases:model.releases??null,bracing:model.bracing??null,
+   connections:model.connections??null,foundation:model.foundation??null
   });
   return JSON.stringify({structuralModel,nodes,members});
  }
