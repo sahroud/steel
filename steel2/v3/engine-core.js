@@ -138,7 +138,7 @@ function analyze(model,options){
    if(rj){ids[9]=rj[0];ids[10]=rj[1];}
   }
   addBlock(K,ids,kg);
-  const q=m.analysisLoad&&m.analysisLoad.uniformLocal?m.analysisLoad.uniformLocal.map(Number):[0,0,0];
+  const q=m.analysisLoad&&m.analysisLoad.uniformLocal?m.analysisLoad.uniformLocal.map((v,i)=>requireFinite(v,"مؤلفه "+(i+1)+" بار گسترده محلی عضو "+m.id)):[0,0,0];
   if(q.length!==3||q.some(v=>!Number.isFinite(v)))throw Error("بار گسترده محلی عضو "+m.id+" معتبر نیست.");
   const fl=equivalentUniformLoad(q,tr.L),fg=mul(transpose(tr.T),fl.map(v=>[v])).map(r=>r[0]);
   ids.forEach((id,i)=>F[id]+=fg[i]);
