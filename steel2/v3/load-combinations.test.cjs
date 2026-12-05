@@ -38,9 +38,11 @@ test("rejects combinations built from different geometries",()=>{
 });
 test("rejects section orientation or end-release differences between load cases",()=>{
  const source=cases();
+ source.LIVE_ROOF={...source.LIVE_ROOF,model:JSON.parse(JSON.stringify(source.LIVE_ROOF.model))};
  source.LIVE_ROOF.model.members[0].sectionRollDeg=90;
  assert.throws(()=>combine({cases:source,combination:combo()}),/هندسه/);
  const source2=cases();
+ source2.WIND_FROM_LEFT={...source2.WIND_FROM_LEFT,model:JSON.parse(JSON.stringify(source2.WIND_FROM_LEFT.model))};
  source2.WIND_FROM_LEFT.model.members[0].endReleases={i:{ry:true}};
  assert.throws(()=>combine({cases:source2,combination:combo()}),/هندسه/);
 });
@@ -60,6 +62,8 @@ test("rejects differences in model-level geometry and support metadata",()=>{
 });
 test("ignores load-case-specific member load vectors when comparing structural identity",()=>{
  const source=cases();
+ source.DEAD_ROOF={...source.DEAD_ROOF,model:JSON.parse(JSON.stringify(source.DEAD_ROOF.model))};
+ source.LIVE_ROOF={...source.LIVE_ROOF,model:JSON.parse(JSON.stringify(source.LIVE_ROOF.model))};
  source.DEAD_ROOF.model.members[0].analysisLoad={uniformLocal:[0,-100,0]};
  source.LIVE_ROOF.model.members[0].analysisLoad={uniformLocal:[0,-200,0]};
  const out=combine({cases:source,combination:combo()});
