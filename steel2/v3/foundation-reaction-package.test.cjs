@@ -81,6 +81,17 @@ test("builds an explicitly UNVERIFIED candidate from successful equilibrium-chec
  assert.equal(api.validate(p).transferable,false);
  assert.throws(()=>api.toFootingDemand(p),/not transferable/);
 });
+test("candidate builder requires explicit ULS classification and unique load cases",()=>{
+ const results={DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[1,2,3,4,5,6]}]}};
+ const base={nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1}]};
+ assert.throws(()=>api.buildCandidate(results,base),/classification must be explicitly ULS/);
+ assert.throws(()=>api.buildCandidate(results,{...base,classification:"SLS"}),/classification must be explicitly ULS/);
+ assert.throws(()=>api.buildCandidate(results,{...base,classification:"ULS",loadCases:[...base.loadCases,...base.loadCases]}),/IDs must be unique/);
+});
+test("candidate builder rejects non-finite reaction accumulation",()=>{
+ const results={DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[1e308,2,3,4,5,6]}]}};
+ assert.throws(()=>api.buildCandidate(results,{classification:"ULS",nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1e308}]}),/non-finite/);
+});
 test("candidate builder rejects failed, unbalanced, missing-node, and invalid analyses",()=>{
  const base={DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[1,2,3,4,5,6]}]}};
  assert.throws(()=>api.buildCandidate({...base,LIVE_ROOF:{success:false,equilibrium:{ok:true}}},{nodeId:"SUP-7",projectSignature:"P",combinationId:"C",loadCases:[{caseId:"DEAD_ROOF",factor:1},{caseId:"LIVE_ROOF",factor:1}]}),/not successful/);
@@ -105,5 +116,7 @@ test("candidate JSON importer rejects verified, malformed, and non-ULS packages"
  assert.throws(()=>api.parseCandidate("{"),/JSON is invalid/);
  assert.throws(()=>api.serializeCandidate({...candidate,verification:{status:"VERIFIED",reviewer:"X",reviewReference:"Y",independentReview:true}}),/only explicitly UNVERIFIED/);
  assert.throws(()=>api.parseCandidate(JSON.stringify({...candidate,classification:"SLS"})),/only a V3 ULS candidate/);
+ assert.throws(()=>api.parseCandidate(JSON.stringify({...candidate,signConvention:"UNREVIEWED"})),/sign convention/);
+ assert.throws(()=>api.parseCandidate(JSON.stringify({...candidate,loadCases:[...candidate.loadCases,...candidate.loadCases]})),/IDs must be unique/);
  assert.throws(()=>api.parseCandidate(JSON.stringify({...candidate,reaction:{components:[...api.COMPONENTS],values:[1,2]}})),/six finite values/);
 });
