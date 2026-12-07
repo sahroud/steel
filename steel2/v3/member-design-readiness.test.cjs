@@ -154,6 +154,14 @@ test("stops audit preparation when section resolver cannot resolve a member",()=
  assert.throws(()=>api.prepareAuditModel(model,demand,()=>null),/خواص مقطع عضو/);
 });
 
+test("does not accept legacy stability payloads as current detailed evidence",()=>{
+ const {model,demand}=fixture();
+ model.members[0].stability.schemaVersion="SAHROUD-V3-MEMBER-STABILITY-1.0";
+ const r=api.audit(model,demand);
+ assert.equal(r.complete,false);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("نسخه داده‌های پایداری عضو قدیمی")));
+});
 test("blocks readiness when stability and restraint evidence is absent",()=>{
  const {model,demand}=fixture();delete model.members[0].stability;
  const r=api.audit(model,demand);
