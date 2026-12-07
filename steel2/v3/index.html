@@ -288,6 +288,7 @@
 <div id="loadCombinationAnalysisResult" class="readiness" style="white-space:pre-wrap" aria-live="polite"></div></div>
 <div class="callout"><b>ورودی پایداری و مهاربندی اعضا</b>
 <p>پس از تولید هندسه، قالبی با شناسه واقعی تمام اعضا بسازید. برای کمانش محوری، کمانش پیچشی‌ـ‌جانبی و کمانش پیچشی/خمشی‌ـ‌پیچشی، شمول کنترل، طول‌های مؤثر/مهارنشده، تأیید مهار و منبع مستند باید برای هر عضو تعیین شود. هیچ طول یا وضعیت مهاری به‌صورت خودکار حدس زده نمی‌شود.</p>
+<div class="callout warning"><b>تأیید مهاربندهای پیشنهادی مدل</b><p>مهاربندهای ضربدری هندسی به‌صورت پیشنهادی ساخته می‌شوند و تا ثبت تأیید صریح و مرجع مستند وارد تحلیل نمی‌شوند. این بخش جایگزین طراحی مقطع، رفتار کششی/فشاری یا طراحی اتصال مهاربند نیست.</p><button type="button" id="candidateBracingTemplateBtn" class="secondary">ساخت قالب تأیید مهاربندها</button><div id="candidateBracingTemplateResult" class="readiness" aria-live="polite"></div><label class="wide">تأیید مهاربندهای پیشنهادی (JSON) — شماره نقشه/مدرک الزامی<textarea name="candidateBracingApprovalInput" id="candidateBracingApprovalInput" rows="6" spellcheck="false" placeholder='{"schema":"SAHROUD-V3-CANDIDATE-BRACING-APPROVAL-1.0","members":{}}'></textarea></label></div>
 <button type="button" id="memberStabilityTemplateBtn" class="secondary">ساخت قالب ورودی پایداری اعضای مدل</button>
 <div id="memberStabilityTemplateResult" class="readiness" aria-live="polite"></div>
 <label class="wide">داده پایداری اعضا (JSON) — ذخیره خودکار و همراه فایل پروژه
@@ -307,7 +308,7 @@
 </form>
 <footer>SAHROUD STEEL · ابزار کمکی مهندس محاسب · خروجی اجرایی فقط پس از تکمیل کنترل‌ها و تأیید مهندس مسئول</footer>
 </main>
-<script src="engine-core.js?v=20261201-2" defer></script><script src="load-generator.js?v=20261204-1" defer></script><script src="load-combinations.js?v=20261204-1" defer></script><script src="member-demand-3d.js?v=20261204-1" defer></script><script src="member-design-readiness.js?v=20261204-1" defer></script><script src="member-stability-input.js?v=20261204-1" defer></script><script src="section-catalog.js?v=20261201-2" defer></script>
+<script src="candidate-bracing-approval.js?v=20261207-1" defer></script><script src="engine-core.js?v=20261201-2" defer></script><script src="load-generator.js?v=20261204-1" defer></script><script src="load-combinations.js?v=20261204-1" defer></script><script src="member-demand-3d.js?v=20261204-1" defer></script><script src="member-design-readiness.js?v=20261204-1" defer></script><script src="member-stability-input.js?v=20261204-1" defer></script><script src="section-catalog.js?v=20261201-2" defer></script>
 <script src="engine-geometry.js?v=20261201-2" defer></script><script src="crane-runway-geometry.js?v=20261204-1" defer></script>
 <script src="engine-self-test.js?v=20261201-2" defer></script>
 <script src="geometry-self-test.js?v=20261201-2" defer></script>
