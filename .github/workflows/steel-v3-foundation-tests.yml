@@ -3,7 +3,7 @@ name: SAHROUD STEEL V3 foundation geometry tests
 on:
   push:
     branches:
-      - main
+      - "**"
     paths:
       - "steel2/v3/index.html"
       - "steel2/v3/crane-input-review.js"
