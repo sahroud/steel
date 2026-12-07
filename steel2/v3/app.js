@@ -313,7 +313,7 @@ document.getElementById("downloadCombinationReactionsBtn").addEventListener("cli
 document.getElementById("candidateBracingTemplateBtn").addEventListener("click",()=>{
  const out=document.getElementById("candidateBracingTemplateResult");
  try{
-  const built=window.SahroudSteelGeometry.build(data());
+  const built=buildProjectGeometry();
   if(!built.validation.valid)throw Error("ابتدا هندسه معتبر پروژه را تولید کنید: "+built.validation.errors.join("؛ "));
   if(!window.SahroudCandidateBracingApproval)throw Error("ماژول تأیید مهاربندها بارگذاری نشده است.");
   const payload=window.SahroudCandidateBracingApproval.createTemplate(built.model);
