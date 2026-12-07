@@ -287,7 +287,7 @@ document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()
   window.SahroudSteelV3MemberReadiness=null;
   const lines=batch.results.map(r=>{
    const eq=r.equilibrium?.ok?"تعادل برقرار":"تعادل ناموفق";
-   const status=r.combinationStatus==="verified"?"مرجع با تأیید بازبین واردکننده":"مرجع تأییدنشده";
+   const status=r.combinationStatus==="USER_ATTESTED"?"اظهار بازبینی کاربر ثبت شده؛ تأیید مستقل نشده":"مرجع/بازبینی تأییدنشده";
    const ledger=r.supportReactionLedgerAudit?.complete?"دفتر واکنش کامل":"دفتر واکنش ناقص";
    return r.loadCase+" ("+r.combinationClassification+") — "+status+" — "+eq+" — "+ledger+" — "+r.supportReactionLedger.length+" پایه";
   });
