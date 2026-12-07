@@ -2,6 +2,31 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const api=require("./candidate-bracing-approval.js");
+
+global.window=global;
+require("./engine-core.js");
+const solver=global.SahroudSteel3D;
+function solverModel(){
+ return {nodes:[{id:"A",x:0,y:0,z:0},{id:"B",x:2,y:0,z:0}],
+  members:[{id:"BR-01",start:"A",end:"B",sectionKey:"test",candidate:true,type:"wallBrace"}]};
+}
+function solve(model){
+ return solver.analyze(model,{sectionResolver:()=>({E:200e9,G:77e9,A:.01,Iy:8e-6,Iz:2e-6,J:1e-5}),
+  supports:[{nodeId:"A",fixedDofs:[0,1,2,3,4,5]}],
+  nodalLoads:[{nodeId:"B",values:[0,-1000,0,0,0,0]}]});
+}
+test("integration: solver refuses the geometry candidate until documented approval is attached",()=>{
+ const m=solverModel(),blocked=api.attach(m,null);
+ assert.equal(blocked.members[0].candidateApproved,false);
+ assert.throws(()=>solve(blocked),/تحلیل متوقف شد.*پیشنهادی هندسی.*BR-01/);
+});
+test("integration: solver receives explicit approval and source from the approval adapter",()=>{
+ const m=solverModel(),p=api.createTemplate(m);
+ p.members["BR-01"]={approved:true,source:"Approved drawing BR-01 revision A"};
+ const approved=api.attach(m,p);
+ assert.equal(approved.members[0].candidateApproved,true);
+ assert.equal(solve(approved).success,true);
+});
 const model=()=>({members:[
  {id:"B1",candidate:true,type:"wallBrace"},
  {id:"B2",candidate:true,type:"roofBrace"},
