@@ -45,6 +45,15 @@ test("rejects null, boolean, empty and non-finite node coordinates",()=>{
   assert.throws(()=>runModel(m),/مختصات x گره B/);
  }
 });
+test("rejects unapproved geometric candidate braces before stiffness assembly",()=>{
+ const m=simpleModel();m.members[0].candidate=true;
+ assert.throws(()=>runModel(m),/تحلیل متوقف شد.*پیشنهادی هندسی.*AB/);
+});
+test("accepts a candidate member only when approval and a documentary source are explicit",()=>{
+ const m=simpleModel();m.members[0].candidate=true;m.members[0].candidateApproved=true;m.members[0].candidateApprovalSource="approved structural bracing drawing BR-01";
+ assert.equal(runModel(m).success,true);
+});
+
 test("rejects duplicate or blank member identifiers before assembly",()=>{
  const m=simpleModel();m.members.push({...m.members[0]});
  assert.throws(()=>runModel(m),/شناسه عضو تکراری/);
