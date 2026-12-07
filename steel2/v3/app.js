@@ -7,7 +7,7 @@ let index=0,timer=null;
 const key="sahroudSteel.v3.project";
 const field=name=>form.elements.namedItem(name);
 function data(){const out={schema:"sahroud-steel-project",version:3,updatedAt:new Date().toISOString(),inputs:{}};for(const el of form.elements){if(!el.name)continue;out.inputs[el.name]=el.value;}if(window.SahroudEngineAdapter)out.engineBridge=window.SahroudEngineAdapter.toLegacyPayload(out);return out;}
-function buildProjectGeometry(){const result=window.SahroudSteelGeometry.build(data());if(String(field("crane").value||"none")!=="none"){if(!window.SahroudCraneRunwayGeometry)throw Error("ماژول هندسه تیر حمال جرثقیل بارگذاری نشده است.");const runway=window.SahroudCraneRunwayGeometry.attach(result.model,data().inputs);result.model=runway.model;result.craneRunway=runway;result.groups=result.model.members.reduce((o,m)=>(o[m.sectionKey]=(o[m.sectionKey]||0)+1,o),{});result.validation.nodeCount=result.model.nodes.length;result.validation.memberCount=result.model.members.length;result.validation.valid=result.validation.valid&&runway.status==="geometry_only_unverified";}return result;}
+function buildProjectGeometry(){const result=window.SahroudSteelGeometry.build(data());if(String(field("crane").value||"none")!=="none"){if(!window.SahroudCraneRunwayGeometry)throw Error("ماژول هندسه تیر حمال جرثقیل بارگذاری نشده است.");const runway=window.SahroudCraneRunwayGeometry.attach(result.model,data().inputs);result.model=runway.model;result.craneRunway=runway;result.groups=result.model.members.reduce((o,m)=>(o[m.sectionKey]=(o[m.sectionKey]||0)+1,o),{});result.validation.nodeCount=result.model.nodes.length;result.validation.memberCount=result.model.members.length;result.validation.valid=result.validation.valid&&runway.status==="geometry_only_unverified";}if(!window.SahroudCandidateBracingApproval)throw Error("ماژول تأیید مستند مهاربندهای پیشنهادی بارگذاری نشده است.");const approvalField=field("candidateBracingApprovalInput");const approvalPayload=approvalField&&approvalField.value.trim()?JSON.parse(approvalField.value):null;result.model=window.SahroudCandidateBracingApproval.attach(result.model,approvalPayload);return result;}
 function setStatus(s){document.getElementById("saveState").textContent=s;}
 function saveLocal(){try{localStorage.setItem(key,JSON.stringify(data()));setStatus("ذخیره خودکار انجام شد");}catch(e){setStatus("ذخیره خودکار در این مرورگر در دسترس نیست؛ فایل JSON بگیرید");}}
 function schedule(){clearTimeout(timer);setStatus("در حال ذخیره…");timer=setTimeout(saveLocal,450);}
@@ -309,6 +309,18 @@ document.getElementById("downloadCombinationReactionsBtn").addEventListener("cli
  if(!payload.length)return;
  const blob=new Blob([JSON.stringify({schema:"SAHROUD-V3-COMBINATION-REACTIONS-1.0",createdAt:new Date().toISOString(),results:payload},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sahroud-steel-combination-reactions.json";a.click();URL.revokeObjectURL(url);
+});
+document.getElementById("candidateBracingTemplateBtn").addEventListener("click",()=>{
+ const out=document.getElementById("candidateBracingTemplateResult");
+ try{
+  const built=window.SahroudSteelGeometry.build(data());
+  if(!built.validation.valid)throw Error("ابتدا هندسه معتبر پروژه را تولید کنید: "+built.validation.errors.join("؛ "));
+  if(!window.SahroudCandidateBracingApproval)throw Error("ماژول تأیید مهاربندها بارگذاری نشده است.");
+  const payload=window.SahroudCandidateBracingApproval.createTemplate(built.model);
+  field("candidateBracingApprovalInput").value=JSON.stringify(payload,null,2);
+  schedule();
+  out.textContent="قالب برای "+Object.keys(payload.members).length+" مهاربند پیشنهادی ساخته شد. هر مهاربند فقط پس از تأیید جزئیات اتصال/مسیر بار و ثبت شماره نقشه یا مدرک قابل تأیید است؛ پیش‌فرض همه رد/تأییدنشده است.";
+ }catch(error){out.textContent="ساخت قالب تأیید مهاربند متوقف شد: "+error.message;}
 });
 document.getElementById("memberStabilityTemplateBtn").addEventListener("click",()=>{
  const out=document.getElementById("memberStabilityTemplateResult");
