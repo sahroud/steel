@@ -44,10 +44,21 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
         input.value = String(value);
       }
       const catalog = window.SahroudSteelSections.template();
-      // Test-only catalog fixture: a known catalog profile is assigned to exercise
-      // the analysis/data path. It is deliberately NOT a project section schedule.
-      Object.keys(catalog.groups).forEach(group =>
-        window.SahroudSteelSections.assignProfile(catalog, group, "IPE600"));
+      // Synthetic, explicitly non-IPE fixture: exercise the analysis/data path
+      // without bypassing the production gate for unverified IPE catalogue rows.
+      // Values below are software test data only, not a real section or design input.
+      Object.keys(catalog.groups).forEach(group => Object.assign(catalog.groups[group], {
+        profile: "SYNTHETIC-TEST-SECTION",
+        A_cm2: 60, Iy_cm4: 12000, Iz_cm4: 1800, J_cm4: 35,
+        Wel_y_cm3: 400, Wel_z_cm3: 120, Wpl_y_cm3: 450, Wpl_z_cm3: 140,
+        mass_kg_m: 47.1, Iw_mm6_x1e6: 150000,
+        geometryType: "synthetic-rolled-I",
+        geometryDimensionsMm: { h: 600, b: 220, tw: 12, tf: 20 },
+        sectionRollDeg: 0, orientationVerified: true,
+        orientationSource: "synthetic-browser-test-fixture-only",
+        source: "synthetic-test-data", sourceRevision: "fixture-1",
+        sourceUrl: "https://example.invalid/synthetic-test-section"
+      }));
       document.querySelector("#sectionCatalogInput").value = JSON.stringify(catalog);
       const combos = {
         combinations: [{
@@ -63,7 +74,7 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
       return { groups: Object.keys(catalog.groups), profile: catalog.groups[Object.keys(catalog.groups)[0]]?.profile };
     });
     assert.ok(setup.groups.length > 0, "section catalog fixture has no groups");
-    assert.equal(setup.profile, "IPE600");
+    assert.equal(setup.profile, "SYNTHETIC-TEST-SECTION");
 
     await page.locator("#loadCombinationAnalyzeBtn").click();
     await page.waitForFunction(() => !!document.querySelector("#loadCombinationAnalysisResult")?.textContent?.trim());
