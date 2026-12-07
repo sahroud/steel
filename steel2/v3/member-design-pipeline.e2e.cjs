@@ -43,6 +43,11 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
         if (!input) throw new Error("pipeline fixture input missing: " + name);
         input.value = String(value);
       }
+      // The isolated pipeline model excludes longitudinal purlin cantilevers;
+      // their restraint/detailing is outside this synthetic downstream-plumbing test.
+      const endOverhang = document.querySelector('[name="endOverhang"]');
+      if (!endOverhang) throw new Error("pipeline fixture geometry input missing: endOverhang");
+      endOverhang.value = "0";
       const catalog = window.SahroudSteelSections.template();
       // Synthetic, explicitly non-IPE fixture: exercise the analysis/data path
       // without bypassing the production gate for unverified IPE catalogue rows.
