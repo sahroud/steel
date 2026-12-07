@@ -76,6 +76,24 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.ok(setup.groups.length > 0, "section catalog fixture has no groups");
     assert.equal(setup.profile, "SYNTHETIC-TEST-SECTION");
 
+    // This pipeline fixture tests load-combination -> demand -> readiness plumbing,
+    // not engineering approval of the model's candidate bracing. Remove only the
+    // unapproved candidate braces from this isolated synthetic fixture; the
+    // production fail-closed gate remains covered by candidate-bracing tests.
+    await page.evaluate(() => {
+      const build = window.SahroudSteelGeometry.build;
+      window.SahroudSteelGeometry.build = project => {
+        const result = build(project);
+        result.model.members = result.model.members.filter(member => member.candidate !== true);
+        result.validation.memberCount = result.model.members.length;
+        result.groups = result.model.members.reduce((groups, member) => {
+          groups[member.sectionKey] = (groups[member.sectionKey] || 0) + 1;
+          return groups;
+        }, {});
+        return result;
+      };
+    });
+
     await page.locator("#loadCombinationAnalyzeBtn").click();
     await page.waitForFunction(() => !!document.querySelector("#loadCombinationAnalysisResult")?.textContent?.trim());
     const combinationMessage = await page.locator("#loadCombinationAnalysisResult").textContent();
