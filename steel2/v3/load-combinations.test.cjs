@@ -23,8 +23,8 @@ test("combines independent load cases by signed linear superposition without cha
  assert.deepEqual(out.model.members[0].analysisLoad,undefined);
  assert.equal(out.nodalLoads.length,1);
  assert.deepEqual(out.nodalLoads[0].values,[100, -2000,0,0,0,0]);
- assert.equal(out.combination.combinationStatus,"verified");
- assert.equal(out.combination.verificationBasis,"user-attested-documentary-review");
+ assert.equal(out.combination.combinationStatus,"USER_ATTESTED");
+ assert.equal(out.combination.verificationBasis,"USER_ATTESTED_DOCUMENTARY_REVIEW");
 });
 test("rejects unknown load cases, empty combinations and invalid factors",()=>{
  assert.throws(()=>combine({cases:cases(),combination:combo({factors:{UNKNOWN:1}})}),/وجود ندارد/);
@@ -72,7 +72,7 @@ test("ignores load-case-specific member load vectors when comparing structural i
 test("keeps the result unverified unless documentary reference and reviewer attestation are complete",()=>{
  const pending=combo({review:{status:"pending"}});
  const out=combine({cases:cases(),combination:pending});
- assert.equal(out.combination.combinationStatus,"unverified");
+ assert.equal(out.combination.combinationStatus,"UNVERIFIED");
  assert.ok(out.combination.sourceReference.includes("مبحث ششم"));
 });
 test("analyzes a documented combination and creates a complete support reaction ledger",()=>{
@@ -80,7 +80,7 @@ test("analyzes a documented combination and creates a complete support reaction 
  assert.equal(out.success,true);
  const r=out.results[0];
  assert.equal(r.combinationClassification,"ULS");
- assert.equal(r.combinationStatus,"verified");
+ assert.equal(r.combinationStatus,"USER_ATTESTED");
  assert.equal(r.supportReactionLedgerAudit.complete,true);
  assert.equal(r.supportReactionLedger.length,1);
  assert.equal(r.supportReactionLedger[0].nodeId,"A");
