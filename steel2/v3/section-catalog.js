@@ -57,7 +57,7 @@ function validate(model,c){
   if(p.orientationVerified!==true)warnings.push(GROUPS[k]+": جهت نصب مقطع هنوز تأیید نشده است.");
   else if(!String(p.orientationSource||"").trim())errors.push(GROUPS[k]+": برای تأیید جهت نصب، مرجع نقشه/دیتاشیت باید ثبت شود.");
   if(!String(p.profile||"").trim())warnings.push(GROUPS[k]+": نام/شناسه مقطع ثبت نشده است؛ مشخصات عددی موجود است اما قابلیت ردیابی مقطع ضعیف خواهد بود.");
-  if(/^IPE\\d+$/i.test(String(p.profile||""))&&p.sectionCatalogVerified!==true)errors.push(GROUPS[k]+": بانک IPE تا تطبیق ردیف‌به‌ردیف با کاتالوگ رسمی سازنده تأیید نشده است؛ تخصیص برای تحلیل متوقف شد.");
+  if(/^IPE\d+$/i.test(String(p.profile||""))&&p.sectionCatalogVerified!==true)errors.push(GROUPS[k]+": بانک IPE تا تطبیق ردیف‌به‌ردیف با کاتالوگ رسمی سازنده تأیید نشده است؛ تخصیص برای تحلیل متوقف شد.");
   if(p.sectionCatalogVerified===true&&(!String(p.sectionStandard||"").trim()||!String(p.manufacturer||"").trim()||!String(p.catalogueEdition||"").trim()||!String(p.propertySource||"").trim()))errors.push(GROUPS[k]+": تأیید بانک مقطع بدون استاندارد، سازنده، ویرایش کاتالوگ و مرجع خواص مجاز نیست.");
   if(p.advancedColdFormed===true)errors.push(GROUPS[k]+": مقطع سردنورد Z/C تا پیاده‌سازی مرکز برش، پیچش خارج از مرکز، محورهای اصلی در دستگاه عضو و کمانش موضعی/اعوجاجی، برای تحلیل خودکار مجاز نیست.");
  });
