@@ -99,6 +99,11 @@ function analyze(model,options){
   if(memberIds.has(key))throw Error("شناسه عضو تکراری است: "+key);
   memberIds.add(key);
  });
+ const unapprovedCandidates=members.filter(member=>member.candidate===true&&!(member.candidateApproved===true&&String(member.candidateApprovalSource||"").trim()));
+ if(unapprovedCandidates.length){
+  throw Error("تحلیل متوقف شد: مهاربند/عضو پیشنهادی هندسی هنوز تأیید مهندسی و مرجع مستند ندارد: "+unapprovedCandidates.map(member=>String(member.id)).join("، ")+
+   ". اعضای candidate نباید بدون تأیید جزئیات اتصال، نوع رفتار و مسیر بار وارد تحلیل قطعی شوند.");
+ }
  const nodeMap=new Map(nodes.map((n,i)=>[n.id,i]));
  let nDof=nodes.length*6;
  const purlinEndRotationDof=new Map();
