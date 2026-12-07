@@ -33,6 +33,8 @@ on:
       - "steel2/v3/member-design-readiness.test.cjs"
       - "steel2/v3/engine-core.js"
       - "steel2/v3/engine-core.test.cjs"
+      - "steel2/v3/candidate-bracing-approval.js"
+      - "steel2/v3/candidate-bracing-approval.test.cjs"
       - "steel2/v3/section-catalog.js"
       - "steel2/v3/section-catalog.test.cjs"
       - "steel2/v3/engine-geometry.js"
@@ -91,6 +93,8 @@ on:
       - "steel2/v3/member-design-readiness.test.cjs"
       - "steel2/v3/engine-core.js"
       - "steel2/v3/engine-core.test.cjs"
+      - "steel2/v3/candidate-bracing-approval.js"
+      - "steel2/v3/candidate-bracing-approval.test.cjs"
       - "steel2/v3/section-catalog.js"
       - "steel2/v3/section-catalog.test.cjs"
       - "steel2/v3/engine-geometry.js"
@@ -243,6 +247,8 @@ jobs:
         run: node --test steel2/v3/member-design-readiness.test.cjs
       - name: Run member stability input adapter tests
         run: node --test steel2/v3/member-stability-input.test.cjs
+      - name: Run candidate bracing approval evidence gate tests
+        run: node --test steel2/v3/candidate-bracing-approval.test.cjs
       - name: Run section orientation and catalog metadata tests
         run: node --test steel2/v3/engine-core.test.cjs steel2/v3/section-catalog.test.cjs
       - name: Run deterministic foundation geometry and ABA flexural checks
