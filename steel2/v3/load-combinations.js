@@ -78,8 +78,9 @@
   const sourceReference=referenceComplete?
    referenceFields.code+"، ویرایش "+referenceFields.edition+"، بند "+referenceFields.clause+"، صفحه "+referenceFields.page+"، "+referenceFields.sourceUrl:"";
   return {id,label,classification,factors,reference:referenceFields,sourceReference,
-   combinationStatus:reviewAttested?"verified":"unverified",
-   verificationBasis:reviewAttested?"user-attested-documentary-review":"not-independently-verified",
+   // A user's entered attestation is never an independent engineering approval.
+   combinationStatus:reviewAttested?"USER_ATTESTED":"UNVERIFIED",
+   verificationBasis:reviewAttested?"USER_ATTESTED_DOCUMENTARY_REVIEW":"NOT_INDEPENDENTLY_VERIFIED",
    reviewer:reviewAttested?reviewer:"",
    reviewedAt:reviewAttested?reviewedAt:""};
  }
