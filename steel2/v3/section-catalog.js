@@ -57,6 +57,8 @@ function validate(model,c){
   if(p.orientationVerified!==true)warnings.push(GROUPS[k]+": جهت نصب مقطع هنوز تأیید نشده است.");
   else if(!String(p.orientationSource||"").trim())errors.push(GROUPS[k]+": برای تأیید جهت نصب، مرجع نقشه/دیتاشیت باید ثبت شود.");
   if(!String(p.profile||"").trim())warnings.push(GROUPS[k]+": نام/شناسه مقطع ثبت نشده است؛ مشخصات عددی موجود است اما قابلیت ردیابی مقطع ضعیف خواهد بود.");
+  if(/^IPE\\d+$/i.test(String(p.profile||""))&&p.sectionCatalogVerified!==true)errors.push(GROUPS[k]+": بانک IPE تا تطبیق ردیف‌به‌ردیف با کاتالوگ رسمی سازنده تأیید نشده است؛ تخصیص برای تحلیل متوقف شد.");
+  if(p.sectionCatalogVerified===true&&(!String(p.sectionStandard||"").trim()||!String(p.manufacturer||"").trim()||!String(p.catalogueEdition||"").trim()||!String(p.propertySource||"").trim()))errors.push(GROUPS[k]+": تأیید بانک مقطع بدون استاندارد، سازنده، ویرایش کاتالوگ و مرجع خواص مجاز نیست.");
   if(p.advancedColdFormed===true)errors.push(GROUPS[k]+": مقطع سردنورد Z/C تا پیاده‌سازی مرکز برش، پیچش خارج از مرکز، محورهای اصلی در دستگاه عضو و کمانش موضعی/اعوجاجی، برای تحلیل خودکار مجاز نیست.");
  });
  return {valid:errors.length===0,errors,warnings,groups:keys};
@@ -75,7 +77,7 @@ function resolve(model,c){
    geometryType:String(p.geometryType||""),geometryDimensionsMm:p.geometryDimensionsMm||null,
    sectionRollDeg:Number(p.sectionRollDeg??0),sectionOrientationVerified:p.orientationVerified===true,
    sectionOrientationSource:String(p.orientationSource||""),sectionPropertySource:String(p.source||""),
-   sectionPropertyRevision:String(p.sourceRevision||""),sectionPropertyUrl:String(p.sourceUrl||"")};
+   sectionPropertyRevision:String(p.sourceRevision||""),sectionPropertyUrl:String(p.sourceUrl||""),sectionCatalogVerified:p.sectionCatalogVerified===true,sectionStandard:String(p.sectionStandard||""),manufacturer:String(p.manufacturer||""),catalogueEdition:String(p.catalogueEdition||""),propertySource:String(p.propertySource||"")};
   // Canonical equality token, not a cryptographic integrity hash. It lets the demand
   // audit detect stale section data without silently accepting changed properties.
   const dimensions=Object.entries(resolved.geometryDimensionsMm||{}).sort((a,b)=>a[0].localeCompare(b[0]));
@@ -84,12 +86,12 @@ function resolve(model,c){
    resolved.SxBottom,resolved.Sy,resolved.Wel_y,resolved.Wel_z,resolved.Wpl_y,resolved.Wpl_z,
    resolved.mass_kg_m,resolved.Av_over_V_1_m,resolved.Iw_m6,resolved.geometryType,dimensions,
    resolved.sectionRollDeg,resolved.sectionOrientationVerified,resolved.sectionOrientationSource,
-   resolved.sectionPropertySource,resolved.sectionPropertyRevision,resolved.sectionPropertyUrl]);
+   resolved.sectionPropertySource,resolved.sectionPropertyRevision,resolved.sectionPropertyUrl,resolved.sectionCatalogVerified,resolved.sectionStandard,resolved.manufacturer,resolved.catalogueEdition,resolved.propertySource]);
   map[k]=resolved;
  });
  return m=>map[m.sectionKey]||null;
 }
 function supports(model,condition){const fixedDofs=condition==="fixed"?[0,1,2,3,4,5]:[0,1,2];return (model.supportNodes||[]).map(nodeId=>({nodeId,fixedDofs:[...fixedDofs]}));}
-function assignProfile(catalog,group,profileName){const p=IPE.find(x=>x.name===profileName);if(!p)throw Error("مقطع در بانک استاندارد IPE یافت نشد.");if(!GROUPS[group])throw Error("گروه عضو نامعتبر است.");catalog.groups[group]={profile:p.name,A_cm2:p.A_cm2,Iy_cm4:p.Iy_cm4,Iz_cm4:p.Iz_cm4,J_cm4:p.J_cm4,SxTop_cm3:null,SxBottom_cm3:null,Sy_cm3:null,Wel_y_cm3:p.Wel_y_cm3,Wel_z_cm3:p.Wel_z_cm3,Wpl_y_cm3:p.Wpl_y_cm3,Wpl_z_cm3:p.Wpl_z_cm3,mass_kg_m:p.mass_kg_m,Av_over_V_1_m:p.Av_over_V_1_m,Iw_mm6_x1e6:p.Iw_mm6_x1e6,geometryType:p.geometryType,geometryDimensionsMm:{h:p.H_mm,b:p.B_mm,tw:p.Tw_mm,tf:p.Tf_mm},sectionRollDeg:0,orientationVerified:false,orientationSource:"",source:p.source,sourceRevision:p.sourceRevision,sourceUrl:p.sourceUrl};return catalog;}
+function assignProfile(catalog,group,profileName){const p=IPE.find(x=>x.name===profileName);if(!p)throw Error("مقطع در بانک استاندارد IPE یافت نشد.");if(!GROUPS[group])throw Error("گروه عضو نامعتبر است.");catalog.groups[group]={profile:p.name,A_cm2:p.A_cm2,Iy_cm4:p.Iy_cm4,Iz_cm4:p.Iz_cm4,J_cm4:p.J_cm4,SxTop_cm3:null,SxBottom_cm3:null,Sy_cm3:null,Wel_y_cm3:p.Wel_y_cm3,Wel_z_cm3:p.Wel_z_cm3,Wpl_y_cm3:p.Wpl_y_cm3,Wpl_z_cm3:p.Wpl_z_cm3,mass_kg_m:p.mass_kg_m,Av_over_V_1_m:p.Av_over_V_1_m,Iw_mm6_x1e6:p.Iw_mm6_x1e6,geometryType:p.geometryType,geometryDimensionsMm:{h:p.H_mm,b:p.B_mm,tw:p.Tw_mm,tf:p.Tf_mm},sectionRollDeg:0,orientationVerified:false,orientationSource:"",source:p.source,sourceRevision:p.sourceRevision,sourceUrl:p.sourceUrl,sectionCatalogVerified:false,manufacturer:"",catalogueEdition:"",sectionStandard:"",propertySource:""};return catalog;}
 root.SahroudSteelSections={groups:GROUPS,profiles:{IPE},template,validate,resolve,supports,assignProfile};
 })(window);
