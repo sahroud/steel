@@ -82,26 +82,28 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.ok(setup.groups.length > 0, "section catalog fixture has no groups");
     assert.equal(setup.profile, "SYNTHETIC-TEST-SECTION");
 
-    // Preserve the complete generated geometry in this isolated synthetic
-    // pipeline fixture. Its candidate braces receive an explicitly test-only
-    // approval source so the solver can exercise the load -> demand -> readiness
-    // path without representing an actual engineering approval. The separate
-    // candidate-bracing tests continue to verify that production models fail
-    // closed when documentary approval is absent.
+    // The application attaches the approval payload inside buildProjectGeometry().
+    // Populate that exact UI field for this synthetic fixture; do not wrap the
+    // lower-level geometry builder, otherwise the application would attach a
+    // second (blank) payload and correctly reset every candidate to unapproved.
+    // This source is test-only and never represents engineering approval.
     await page.evaluate(() => {
-      const build = window.SahroudSteelGeometry.build;
-      window.SahroudSteelGeometry.build = project => {
-        const result = build(project);
-        const approval = window.SahroudCandidateBracingApproval.createTemplate(result.model);
-        Object.keys(approval.members).forEach(id => {
-          approval.members[id] = {
-            approved: true,
-            source: "synthetic-browser-test-fixture-only; not an engineering approval"
-          };
-        });
-        result.model = window.SahroudCandidateBracingApproval.attach(result.model, approval);
-        return result;
-      };
+      const project = window.SahroudSteelV3Model || (() => {
+        const inputs = {};
+        document.querySelectorAll("form [name]").forEach(el => { inputs[el.name] = el.value; });
+        return { inputs };
+      })();
+      const generated = window.SahroudSteelGeometry.build(project);
+      const approval = window.SahroudCandidateBracingApproval.createTemplate(generated.model);
+      Object.keys(approval.members).forEach(id => {
+        approval.members[id] = {
+          approved: true,
+          source: "synthetic-browser-test-fixture-only; not an engineering approval"
+        };
+      });
+      const field = document.querySelector('[name="candidateBracingApprovalInput"]');
+      if (!field) throw new Error("candidate bracing approval fixture input missing");
+      field.value = JSON.stringify(approval);
     });
 
     await page.locator("#loadCombinationAnalyzeBtn").click();
