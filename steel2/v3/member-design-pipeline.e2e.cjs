@@ -27,7 +27,8 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     const setup = await page.evaluate(() => {
       if (!window.SahroudSteelSections || !window.SahroudSteelCombinations ||
           !window.SahroudMemberDemand3D || !window.SahroudMemberDesignReadiness ||
-          !window.SahroudMemberStabilityInput) throw new Error("pipeline module missing");
+          !window.SahroudMemberStabilityInput || !window.SahroudCandidateBracingApproval)
+        throw new Error("pipeline module missing");
       // Explicit synthetic inputs copied from the load-generator self-test.
       // These are software fixtures only, never project or engineering design values.
       const loadFixture = {
@@ -81,20 +82,24 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.ok(setup.groups.length > 0, "section catalog fixture has no groups");
     assert.equal(setup.profile, "SYNTHETIC-TEST-SECTION");
 
-    // This pipeline fixture tests load-combination -> demand -> readiness plumbing,
-    // not engineering approval of the model's candidate bracing. Remove only the
-    // unapproved candidate braces from this isolated synthetic fixture; the
-    // production fail-closed gate remains covered by candidate-bracing tests.
+    // Preserve the complete generated geometry in this isolated synthetic
+    // pipeline fixture. Its candidate braces receive an explicitly test-only
+    // approval source so the solver can exercise the load -> demand -> readiness
+    // path without representing an actual engineering approval. The separate
+    // candidate-bracing tests continue to verify that production models fail
+    // closed when documentary approval is absent.
     await page.evaluate(() => {
       const build = window.SahroudSteelGeometry.build;
       window.SahroudSteelGeometry.build = project => {
         const result = build(project);
-        result.model.members = result.model.members.filter(member => member.candidate !== true);
-        result.validation.memberCount = result.model.members.length;
-        result.groups = result.model.members.reduce((groups, member) => {
-          groups[member.sectionKey] = (groups[member.sectionKey] || 0) + 1;
-          return groups;
-        }, {});
+        const approval = window.SahroudCandidateBracingApproval.createTemplate(result.model);
+        Object.keys(approval.members).forEach(id => {
+          approval.members[id] = {
+            approved: true,
+            source: "synthetic-browser-test-fixture-only; not an engineering approval"
+          };
+        });
+        result.model = window.SahroudCandidateBracingApproval.attach(result.model, approval);
         return result;
       };
     });
