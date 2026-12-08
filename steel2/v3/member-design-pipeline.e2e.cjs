@@ -121,7 +121,7 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.ok(combinationState.resultsExist, `combination analysis did not produce results: ${combinationMessage}`);
     assert.equal(combinationState.count, 1, "one actual analyzed combination result expected");
     assert.equal(combinationState.success, true, "combination solver did not succeed");
-    assert.equal(combinationState.status, "unverified", "test combination must remain explicitly unverified");
+    assert.equal(combinationState.status, "UNVERIFIED", "test combination must remain explicitly unverified");
     assert.ok(combinationState.modelMembers > 0, "analyzed combination model has no members");
     assert.equal(combinationState.equilibrium, true, "solver equilibrium check failed");
 
