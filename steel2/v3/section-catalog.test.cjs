@@ -79,7 +79,7 @@ const officialIpe400to600=[
  {name:"IPE550",h:550,b:210,tw:11.1,tf:17.2,r:24,mass:106,A:134.4,Iy:67110,WelY:2440,WplY:2787,Avz:72.34,Iz:2667,WelZ:254.0,WplZ:400.5,It:122.8,Iw:1884,ApV:7.3},
  {name:"IPE600",h:600,b:220,tw:12,tf:19,r:24,mass:122,A:156.0,Iy:92080,WelY:3069,WplY:3512,Avz:83.78,Iz:3387,WelZ:307.9,WplZ:485.6,It:165.2,Iw:2845,ApV:7.8}
 ];
-test("official IPE 400-600 reference fixture preserves manufacturer properties and distinct shear/fire factors",()=>{
+test("official IPE 400-600 reference fixture preserves exact manufacturer properties and distinct shear/surface factors",()=>{
  assert.deepEqual(officialIpe400to600.map(x=>x.name),["IPE400","IPE450","IPE500","IPE550","IPE600"]);
  for(const p of officialIpe400to600){
   for(const key of ["mass","A","Iy","WelY","WplY","Avz","Iz","WelZ","WplZ","It","Iw","ApV"])
@@ -93,6 +93,13 @@ test("official IPE 400-600 reference fixture preserves manufacturer properties a
   const convertedIw=p.Iw*1000;
   assert.equal(convertedIw,expectedIwMm6x1e6[p.name],p.name+" Iw unit conversion");
  }
+ assert.deepEqual(officialIpe400to600.map(p=>[p.mass,p.A,p.Iy,p.WelY,p.WplY,p.Avz,p.Iz,p.WelZ,p.WplZ,p.It,p.Iw,p.ApV]),[
+  [66.3,84.5,23120,1156,1307,42.69,1317,146.4,229,51.27,490.0,6.0],
+  [77.6,98.8,33740,1499,1701,50.84,1675,176.4,276.3,66.74,791.0,6.3],
+  [90.7,115.5,48190,1927,2194,59.87,2141,214.1,335.8,89.09,1249,6.6],
+  [106,134.4,67110,2440,2787,72.34,2667,254.0,400.5,122.8,1884,7.3],
+  [122,156.0,92080,3069,3512,83.78,3387,307.9,485.6,165.2,2845,7.8]
+ ]);
  assert.deepEqual(officialIpe400to600.map(p=>[p.h,p.b,p.tw,p.tf,p.r]),[
   [400,180,8.6,13.5,21],[450,190,9.4,14.6,21],[500,200,10.2,16,21],
   [550,210,11.1,17.2,24],[600,220,12,19,24]
