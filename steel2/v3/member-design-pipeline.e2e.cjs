@@ -27,7 +27,8 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     const setup = await page.evaluate(() => {
       if (!window.SahroudSteelSections || !window.SahroudSteelCombinations ||
           !window.SahroudMemberDemand3D || !window.SahroudMemberDesignReadiness ||
-          !window.SahroudMemberStabilityInput) throw new Error("pipeline module missing");
+          !window.SahroudMemberStabilityInput || !window.SahroudCandidateBracingApproval)
+        throw new Error("pipeline module missing");
       // Explicit synthetic inputs copied from the load-generator self-test.
       // These are software fixtures only, never project or engineering design values.
       const loadFixture = {
@@ -43,11 +44,27 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
         if (!input) throw new Error("pipeline fixture input missing: " + name);
         input.value = String(value);
       }
+      // The isolated pipeline model excludes longitudinal purlin cantilevers;
+      // their restraint/detailing is outside this synthetic downstream-plumbing test.
+      const endOverhang = document.querySelector('[name="endOverhang"]');
+      if (!endOverhang) throw new Error("pipeline fixture geometry input missing: endOverhang");
+      endOverhang.value = "0";
       const catalog = window.SahroudSteelSections.template();
-      // Test-only catalog fixture: a known catalog profile is assigned to exercise
-      // the analysis/data path. It is deliberately NOT a project section schedule.
-      Object.keys(catalog.groups).forEach(group =>
-        window.SahroudSteelSections.assignProfile(catalog, group, "IPE600"));
+      // Synthetic, explicitly non-IPE fixture: exercise the analysis/data path
+      // without bypassing the production gate for unverified IPE catalogue rows.
+      // Values below are software test data only, not a real section or design input.
+      Object.keys(catalog.groups).forEach(group => Object.assign(catalog.groups[group], {
+        profile: "SYNTHETIC-TEST-SECTION",
+        A_cm2: 60, Iy_cm4: 12000, Iz_cm4: 1800, J_cm4: 35,
+        Wel_y_cm3: 400, Wel_z_cm3: 120, Wpl_y_cm3: 450, Wpl_z_cm3: 140,
+        mass_kg_m: 47.1, Iw_mm6_x1e6: 150000,
+        geometryType: "synthetic-rolled-I",
+        geometryDimensionsMm: { h: 600, b: 220, tw: 12, tf: 20 },
+        sectionRollDeg: 0, orientationVerified: true,
+        orientationSource: "synthetic-browser-test-fixture-only",
+        source: "synthetic-test-data", sourceRevision: "fixture-1",
+        sourceUrl: "https://example.invalid/synthetic-test-section"
+      }));
       document.querySelector("#sectionCatalogInput").value = JSON.stringify(catalog);
       const combos = {
         combinations: [{
@@ -63,7 +80,31 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
       return { groups: Object.keys(catalog.groups), profile: catalog.groups[Object.keys(catalog.groups)[0]]?.profile };
     });
     assert.ok(setup.groups.length > 0, "section catalog fixture has no groups");
-    assert.equal(setup.profile, "IPE600");
+    assert.equal(setup.profile, "SYNTHETIC-TEST-SECTION");
+
+    // The application attaches the approval payload inside buildProjectGeometry().
+    // Populate that exact UI field for this synthetic fixture; do not wrap the
+    // lower-level geometry builder, otherwise the application would attach a
+    // second (blank) payload and correctly reset every candidate to unapproved.
+    // This source is test-only and never represents engineering approval.
+    await page.evaluate(() => {
+      const project = window.SahroudSteelV3Model || (() => {
+        const inputs = {};
+        document.querySelectorAll("form [name]").forEach(el => { inputs[el.name] = el.value; });
+        return { inputs };
+      })();
+      const generated = window.SahroudSteelGeometry.build(project);
+      const approval = window.SahroudCandidateBracingApproval.createTemplate(generated.model);
+      Object.keys(approval.members).forEach(id => {
+        approval.members[id] = {
+          approved: true,
+          source: "synthetic-browser-test-fixture-only; not an engineering approval"
+        };
+      });
+      const field = document.querySelector('[name="candidateBracingApprovalInput"]');
+      if (!field) throw new Error("candidate bracing approval fixture input missing");
+      field.value = JSON.stringify(approval);
+    });
 
     await page.locator("#loadCombinationAnalyzeBtn").click();
     await page.waitForFunction(() => !!document.querySelector("#loadCombinationAnalysisResult")?.textContent?.trim());
@@ -80,7 +121,7 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.ok(combinationState.resultsExist, `combination analysis did not produce results: ${combinationMessage}`);
     assert.equal(combinationState.count, 1, "one actual analyzed combination result expected");
     assert.equal(combinationState.success, true, "combination solver did not succeed");
-    assert.equal(combinationState.status, "unverified", "test combination must remain explicitly unverified");
+    assert.equal(combinationState.status, "UNVERIFIED", "test combination must remain explicitly unverified");
     assert.ok(combinationState.modelMembers > 0, "analyzed combination model has no members");
     assert.equal(combinationState.equilibrium, true, "solver equilibrium check failed");
 

@@ -63,6 +63,8 @@
  function stabilityIssues(member){
   const issues=[],s=member?.stability;
   if(!s||typeof s!=="object"){issues.push("داده‌های پایداری و مهاربندی عضو ثبت نشده است.");return issues;}
+  const stabilityApi=root.SahroudMemberStabilityInput||(typeof require==="function"?require("./member-stability-input.js"):null);
+  if(stabilityApi&&s.schemaVersion!==stabilityApi.SCHEMA)issues.push("نسخه داده‌های پایداری عضو قدیمی یا نامعتبر است؛ قالب جاری 1.1 را دوباره بسازید و همه شواهد را تطبیق دهید.");
   const checks=[
    {key:"compression",label:"کمانش محوری",lengths:["effectiveLengthY_m","effectiveLengthZ_m"],evidence:["endConditionSource","restraintSource"]},
    {key:"lateralTorsional",label:"کمانش پیچشی-جانبی",lengths:["unbracedLength_m"],evidence:["restraintSource"]},
@@ -81,8 +83,6 @@
     if(!String(item.applicabilitySource||"").trim())issues.push("مرجع تعیین عدم شمول کنترل "+check.label+" ثبت نشده است.");
    }
   });
-  const stabilityApi=root.SahroudMemberStabilityInput||
-   (typeof require==="function"?require("./member-stability-input.js"):null);
   if(stabilityApi&&typeof stabilityApi.detailedIssues==="function"){
    ["compression","lateralTorsional","torsional"].forEach(mode=>{
     issues.push(...stabilityApi.detailedIssues(member,mode));

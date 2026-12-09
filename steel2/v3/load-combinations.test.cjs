@@ -23,8 +23,8 @@ test("combines independent load cases by signed linear superposition without cha
  assert.deepEqual(out.model.members[0].analysisLoad,undefined);
  assert.equal(out.nodalLoads.length,1);
  assert.deepEqual(out.nodalLoads[0].values,[100, -2000,0,0,0,0]);
- assert.equal(out.combination.combinationStatus,"verified");
- assert.equal(out.combination.verificationBasis,"user-attested-documentary-review");
+ assert.equal(out.combination.combinationStatus,"USER_ATTESTED");
+ assert.equal(out.combination.verificationBasis,"USER_ATTESTED_DOCUMENTARY_REVIEW");
 });
 test("rejects unknown load cases, empty combinations and invalid factors",()=>{
  assert.throws(()=>combine({cases:cases(),combination:combo({factors:{UNKNOWN:1}})}),/وجود ندارد/);
@@ -36,10 +36,43 @@ test("rejects combinations built from different geometries",()=>{
  source.LIVE_ROOF.model.nodes[1].x=2.1;
  assert.throws(()=>combine({cases:source,combination:combo()}),/هندسه/);
 });
+test("rejects section orientation or end-release differences between load cases",()=>{
+ const source=cases();
+ source.LIVE_ROOF={...source.LIVE_ROOF,model:JSON.parse(JSON.stringify(source.LIVE_ROOF.model))};
+ source.LIVE_ROOF.model.members[0].sectionRollDeg=90;
+ assert.throws(()=>combine({cases:source,combination:combo()}),/هندسه/);
+ const source2=cases();
+ source2.WIND_FROM_LEFT={...source2.WIND_FROM_LEFT,model:JSON.parse(JSON.stringify(source2.WIND_FROM_LEFT.model))};
+ source2.WIND_FROM_LEFT.model.members[0].endReleases={i:{ry:true}};
+ assert.throws(()=>combine({cases:source2,combination:combo()}),/هندسه/);
+});
+test("rejects differences in model-level geometry and support metadata",()=>{
+ const source=cases();
+ source.LIVE_ROOF={...source.LIVE_ROOF,model:JSON.parse(JSON.stringify(source.LIVE_ROOF.model))};
+ source.LIVE_ROOF.model.geometry={roofType:"mono",span:12};
+ assert.throws(()=>combine({cases:source,combination:combo()}),/هندسه/);
+ const source2=cases();
+ source2.WIND_FROM_LEFT={...source2.WIND_FROM_LEFT,model:JSON.parse(JSON.stringify(source2.WIND_FROM_LEFT.model))};
+ source2.WIND_FROM_LEFT.model.nodes[0].kind="joint";
+ assert.throws(()=>combine({cases:source2,combination:combo()}),/هندسه/);
+ const source3=cases();
+ source3.WIND_FROM_LEFT={...source3.WIND_FROM_LEFT,model:JSON.parse(JSON.stringify(source3.WIND_FROM_LEFT.model))};
+ source3.WIND_FROM_LEFT.model.supports=[{nodeId:"A",fixedDofs:[0,1,2]}];
+ assert.throws(()=>combine({cases:source3,combination:combo()}),/هندسه/);
+});
+test("ignores load-case-specific member load vectors when comparing structural identity",()=>{
+ const source=cases();
+ source.DEAD_ROOF={...source.DEAD_ROOF,model:JSON.parse(JSON.stringify(source.DEAD_ROOF.model))};
+ source.LIVE_ROOF={...source.LIVE_ROOF,model:JSON.parse(JSON.stringify(source.LIVE_ROOF.model))};
+ source.DEAD_ROOF.model.members[0].analysisLoad={uniformLocal:[0,-100,0]};
+ source.LIVE_ROOF.model.members[0].analysisLoad={uniformLocal:[0,-200,0]};
+ const out=combine({cases:source,combination:combo()});
+ assert.deepEqual(out.model.members[0].analysisLoad,{uniformLocal:[0,-440,0]});
+});
 test("keeps the result unverified unless documentary reference and reviewer attestation are complete",()=>{
  const pending=combo({review:{status:"pending"}});
  const out=combine({cases:cases(),combination:pending});
- assert.equal(out.combination.combinationStatus,"unverified");
+ assert.equal(out.combination.combinationStatus,"UNVERIFIED");
  assert.ok(out.combination.sourceReference.includes("مبحث ششم"));
 });
 test("analyzes a documented combination and creates a complete support reaction ledger",()=>{
@@ -47,7 +80,7 @@ test("analyzes a documented combination and creates a complete support reaction 
  assert.equal(out.success,true);
  const r=out.results[0];
  assert.equal(r.combinationClassification,"ULS");
- assert.equal(r.combinationStatus,"verified");
+ assert.equal(r.combinationStatus,"USER_ATTESTED");
  assert.equal(r.supportReactionLedgerAudit.complete,true);
  assert.equal(r.supportReactionLedger.length,1);
  assert.equal(r.supportReactionLedger[0].nodeId,"A");

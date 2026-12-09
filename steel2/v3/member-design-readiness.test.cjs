@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const api=require("./member-design-readiness.js");
 function fixture(){
  const members=[{id:"C1",length:6,sectionKey:"column",sectionOrientationVerified:true,sectionOrientationSource:"verified-fabrication-input",sectionPropertyFingerprint:"fp-C1",sectionRollDeg:0,localAxes:{x:[1,0,0],y:[0,1,0],z:[0,0,1]},localAxesVerified:true,
-  sectionProperties:{profile:"Built-up I",A:.02,Iy:.00008,Iz:.0009,J:.000001,E:200e9,G:77e9,Wel_y:.00008,Wel_z:.00002,SxTop:.00008,SxBottom:.00009,Sy:.00002,geometryType:"built-up-I",geometryDimensionsMm:{h:600,b:300,tw:10,tf:16},sectionPropertyFingerprint:"fp-C1",sectionPropertySource:"test-source",sectionPropertyRevision:"R1",sectionOrientationVerified:true,sectionOrientationSource:"verified-fabrication-input"},stability:{compression:{applicable:true,effectiveLengthY_m:6,effectiveLengthZ_m:6,restraintVerified:true,endConditionSource:"verified-end-detail",restraintSource:"verified-bracing-detail"},lateralTorsional:{applicable:false,applicabilityRationale:"برای این عضو در مدل تعریف‌شده کنترل مربوط قابل اعمال تشخیص داده نشده است.",applicabilitySource:"member-engineering-classification-v1"},torsional:{applicable:false,applicabilityRationale:"برای این عضو در مدل تعریف‌شده کنترل مربوط قابل اعمال تشخیص داده نشده است.",applicabilitySource:"member-engineering-classification-v1"}}}];
+  sectionProperties:{profile:"Built-up I",A:.02,Iy:.00008,Iz:.0009,J:.000001,E:200e9,G:77e9,Wel_y:.00008,Wel_z:.00002,SxTop:.00008,SxBottom:.00009,Sy:.00002,geometryType:"built-up-I",geometryDimensionsMm:{h:600,b:300,tw:10,tf:16},sectionPropertyFingerprint:"fp-C1",sectionPropertySource:"test-source",sectionPropertyRevision:"R1",sectionOrientationVerified:true,sectionOrientationSource:"verified-fabrication-input"},stability:{schemaVersion:"SAHROUD-V3-MEMBER-STABILITY-1.1",compression:{applicable:true,effectiveLengthY_m:6,effectiveLengthZ_m:6,effectiveLengthMethod:"effective-length-factor",effectiveLengthMethodSource:"verified-frame-analysis-note",effectiveLengthFactorY:1,effectiveLengthFactorZ:1,endConditions:{y:{start:{restraintType:"pinned",source:"verified-end-detail"},end:{restraintType:"pinned",source:"verified-end-detail"}},z:{start:{restraintType:"pinned",source:"verified-end-detail"},end:{restraintType:"pinned",source:"verified-end-detail"}}},restraintVerified:true,endConditionSource:"verified-end-detail",restraintSource:"verified-bracing-detail"},lateralTorsional:{applicable:false,applicabilityRationale:"برای این عضو در مدل تعریف‌شده کنترل مربوط قابل اعمال تشخیص داده نشده است.",applicabilitySource:"member-engineering-classification-v1"},torsional:{applicable:false,applicabilityRationale:"برای این عضو در مدل تعریف‌شده کنترل مربوط قابل اعمال تشخیص داده نشده است.",applicabilitySource:"member-engineering-classification-v1"}}}];
  const demand={success:true,caseCount:1,caseIds:["ULS-1"],members:[{id:"C1",sectionPropertyFingerprint:"fp-C1",sectionOrientationVerified:true,sectionOrientationSource:"verified-fabrication-input",sectionRollDeg:0,localAxes:{x:[1,0,0],y:[0,1,0],z:[0,0,1]},localAxesVerified:true,candidates:[{combinationId:"ULS-1",x:0,values:{N:-1000,Vy:200,Vz:300,T:10,My:400,Mz:500}},{combinationId:"ULS-1",x:6,values:{N:-900,Vy:100,Vz:200,T:8,My:300,Mz:400}}]}]};
  return {model:{members},demand};
 }
@@ -154,6 +154,14 @@ test("stops audit preparation when section resolver cannot resolve a member",()=
  assert.throws(()=>api.prepareAuditModel(model,demand,()=>null),/خواص مقطع عضو/);
 });
 
+test("does not accept legacy stability payloads as current detailed evidence",()=>{
+ const {model,demand}=fixture();
+ model.members[0].stability.schemaVersion="SAHROUD-V3-MEMBER-STABILITY-1.0";
+ const r=api.audit(model,demand);
+ assert.equal(r.complete,false);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("نسخه داده‌های پایداری عضو قدیمی")));
+});
 test("blocks readiness when stability and restraint evidence is absent",()=>{
  const {model,demand}=fixture();delete model.members[0].stability;
  const r=api.audit(model,demand);
@@ -213,6 +221,7 @@ test("v1.1 detailed stability schema fails closed until end conditions, K factor
  const {model,demand}=fixture(),s=model.members[0].stability;
  s.schemaVersion="SAHROUD-V3-MEMBER-STABILITY-1.1";
  s.compression.endConditions={y:{start:{},end:{}},z:{start:{},end:{}}};
+ delete s.compression.effectiveLengthFactorY;delete s.compression.effectiveLengthFactorZ;
  s.compression.effectiveLengthMethod="effective-length-factor";
  s.compression.effectiveLengthMethodSource="approved calculation note";
  s.lateralTorsional={applicable:true,unbracedLength_m:6,restraintVerified:true,restraintSource:"approved drawing"};
