@@ -85,11 +85,18 @@ test("official IPE 400-600 reference fixture preserves manufacturer properties a
   for(const key of ["mass","A","Iy","WelY","WplY","Avz","Iz","WelZ","WplZ","It","Iw","ApV"])
    assert.ok(Number.isFinite(p[key])&&p[key]>0,p.name+" "+key);
   assert.notEqual(p.Avz,p.ApV,p.name+" Avz must not be confused with Ap/V");
-  // Manufacturer Iw is tabulated in 10^3 cm^6; resolver field is 10^6 mm^6.
-  assert.equal(p.Iw*1000,p.Iw*1e3);
  }
- assert.equal(officialIpe400to600[0].Iw*1000,490000);
- assert.equal(officialIpe400to600[4].Iw*1000,2845000);
+ // Manufacturer Iw is tabulated in 10^3 cm^6. The catalog field is
+ // 10^6 mm^6, so the numeric conversion factor is exactly 1000.
+ const expectedIwMm6x1e6={IPE400:490000,IPE450:791000,IPE500:1249000,IPE550:1884000,IPE600:2845000};
+ for(const p of officialIpe400to600){
+  const convertedIw=p.Iw*1000;
+  assert.equal(convertedIw,expectedIwMm6x1e6[p.name],p.name+" Iw unit conversion");
+ }
+ assert.deepEqual(officialIpe400to600.map(p=>[p.h,p.b,p.tw,p.tf,p.r]),[
+  [400,180,8.6,13.5,21],[450,190,9.4,14.6,21],[500,200,10.2,16,21],
+  [550,210,11.1,17.2,24],[600,220,12,19,24]
+ ]);
 });
 test("every legacy IPE profile remains explicitly unverified and blocked",()=>{
  for(const p of api.profiles.IPE){
