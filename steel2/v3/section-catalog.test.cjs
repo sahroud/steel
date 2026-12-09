@@ -73,11 +73,11 @@ test("resolved section fingerprint changes when design or provenance data change
 });
 
 const officialIpe400to600=[
- {name:"IPE400",mass:66.3,A:84.5,Iy:23120,WelY:1156,WplY:1307,Avz:42.69,Iz:1317,WelZ:146.4,WplZ:229,It:51.27,Iw:490.0,ApV:6.0},
- {name:"IPE450",mass:77.6,A:98.8,Iy:33740,WelY:1499,WplY:1701,Avz:50.84,Iz:1675,WelZ:176.4,WplZ:276.3,It:66.74,Iw:791.0,ApV:6.3},
- {name:"IPE500",mass:90.7,A:115.5,Iy:48190,WelY:1927,WplY:2194,Avz:59.87,Iz:2141,WelZ:214.1,WplZ:335.8,It:89.09,Iw:1249,ApV:6.6},
- {name:"IPE550",mass:106,A:134.4,Iy:67110,WelY:2440,WplY:2787,Avz:72.34,Iz:2667,WelZ:254.0,WplZ:400.5,It:122.8,Iw:1884,ApV:7.3},
- {name:"IPE600",mass:122,A:156.0,Iy:92080,WelY:3069,WplY:3512,Avz:83.78,Iz:3387,WelZ:307.9,WplZ:485.6,It:165.2,Iw:2845,ApV:7.8}
+ {name:"IPE400",h:400,b:180,tw:8.6,tf:13.5,r:21,mass:66.3,A:84.5,Iy:23120,WelY:1156,WplY:1307,Avz:42.69,Iz:1317,WelZ:146.4,WplZ:229,It:51.27,Iw:490.0,ApV:6.0},
+ {name:"IPE450",h:450,b:190,tw:9.4,tf:14.6,r:21,mass:77.6,A:98.8,Iy:33740,WelY:1499,WplY:1701,Avz:50.84,Iz:1675,WelZ:176.4,WplZ:276.3,It:66.74,Iw:791.0,ApV:6.3},
+ {name:"IPE500",h:500,b:200,tw:10.2,tf:16,r:21,mass:90.7,A:115.5,Iy:48190,WelY:1927,WplY:2194,Avz:59.87,Iz:2141,WelZ:214.1,WplZ:335.8,It:89.09,Iw:1249,ApV:6.6},
+ {name:"IPE550",h:550,b:210,tw:11.1,tf:17.2,r:24,mass:106,A:134.4,Iy:67110,WelY:2440,WplY:2787,Avz:72.34,Iz:2667,WelZ:254.0,WplZ:400.5,It:122.8,Iw:1884,ApV:7.3},
+ {name:"IPE600",h:600,b:220,tw:12,tf:19,r:24,mass:122,A:156.0,Iy:92080,WelY:3069,WplY:3512,Avz:83.78,Iz:3387,WelZ:307.9,WplZ:485.6,It:165.2,Iw:2845,ApV:7.8}
 ];
 test("official IPE 400-600 reference fixture preserves manufacturer properties and distinct shear/fire factors",()=>{
  assert.deepEqual(officialIpe400to600.map(x=>x.name),["IPE400","IPE450","IPE500","IPE550","IPE600"]);
