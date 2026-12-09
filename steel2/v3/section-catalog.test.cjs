@@ -107,6 +107,32 @@ test("official IPE 400-600 reference fixture preserves exact manufacturer proper
   [550,210,11.1,17.2,24],[600,220,12,19,24]
  ]);
 });
+const officialIpe200to360=[{"name":"IPE360","h":360,"b":170,"tw":8,"tf":12.7,"r":18,"mass":57.1,"A":72.7,"Iy":16260,"WelY":903.6,"WplY":1019,"Avz":35.13,"Iz":1043,"WelZ":122.7,"WplZ":191,"iy":14.9,"iz":3.7,"Ss":5.4,"It":37.44,"Iw":313.5,"classification":[1,1,4,4],"ApV":[163,186,122,146]},{"name":"IPE330","h":330,"b":160,"tw":7.5,"tf":11.5,"r":18,"mass":49.1,"A":62.6,"Iy":11760,"WelY":713.1,"WplY":804.3,"Avz":30.8,"Iz":788.1,"WelZ":98.51,"WplZ":153.6,"iy":13.7,"iz":3.5,"Ss":5.1,"It":28.06,"Iw":199,"classification":[1,1,4,4],"ApV":[175,200,131,157]},{"name":"IPE300","h":300,"b":150,"tw":7.1,"tf":10.7,"r":15,"mass":42.2,"A":53.8,"Iy":8356,"WelY":557,"WplY":628.3,"Avz":25.68,"Iz":603.7,"WelZ":80.5,"WplZ":125.2,"iy":12.4,"iz":3.3,"Ss":4.6,"It":19.91,"Iw":125.9,"classification":[1,1,4,4],"ApV":[188,216,139,167]},{"name":"IPE270","h":270,"b":135,"tw":6.6,"tf":10.2,"r":15,"mass":36.1,"A":45.9,"Iy":5789,"WelY":428.8,"WplY":483.9,"Avz":22.13,"Iz":419.8,"WelZ":62.2,"WplZ":96.95,"iy":11.2,"iz":3,"Ss":4.4,"It":15.9,"Iw":70.57,"classification":[1,1,3,4],"ApV":[197,227,147,176]},{"name":"IPE240","h":240,"b":120,"tw":6.2,"tf":9.8,"r":15,"mass":30.7,"A":39.1,"Iy":3891,"WelY":324.3,"WplY":366.6,"Avz":19.14,"Iz":283.6,"WelZ":47.27,"WplZ":73.92,"iy":9.9,"iz":2.6,"Ss":4.3,"It":12.95,"Iw":37.39,"classification":[1,1,2,4],"ApV":[205,236,153,184]},{"name":"IPE220","h":220,"b":110,"tw":5.9,"tf":9.2,"r":12,"mass":26.2,"A":33.4,"Iy":2771,"WelY":251.9,"WplY":285.4,"Avz":15.88,"Iz":204.8,"WelZ":37.25,"WplZ":58.11,"iy":9.1,"iz":2.4,"Ss":3.8,"It":9.03,"Iw":22.67,"classification":[1,1,2,4],"ApV":[221,254,165,198]},{"name":"IPE200","h":200,"b":100,"tw":5.6,"tf":8.5,"r":12,"mass":22.4,"A":28.5,"Iy":1943,"WelY":194.3,"WplY":220.6,"Avz":14,"Iz":142.3,"WelZ":28.47,"WplZ":44.61,"iy":8.2,"iz":2.2,"Ss":3.6,"It":6.915,"Iw":12.98,"classification":[1,1,2,3],"ApV":[235,270,176,211]}];
+test("official IPE 200-360 reference fixture preserves exact manufacturer properties and distinct shear, surface and fire factors",()=>{
+ assert.deepEqual(officialIpe200to360.map(x=>x.name),["IPE360","IPE330","IPE300","IPE270","IPE240","IPE220","IPE200"]);
+ for(const p of officialIpe200to360){
+  for(const key of ["mass","A","Iy","WelY","WplY","Avz","Iz","WelZ","WplZ","iy","iz","It","Iw","Ss"])
+   assert.ok(Number.isFinite(p[key])&&p[key]>0,p.name+" "+key);
+  assert.notEqual(p.Avz,p.Ss,p.name+" Avz must not be confused with Ss");
+  assert.ok(Array.isArray(p.ApV)&&p.ApV.length===4&&p.ApV.every(v=>Number.isFinite(v)&&v>0),p.name+" Ap/V fire-factor values");
+  assert.ok(Array.isArray(p.classification)&&p.classification.length===4&&p.classification.every(v=>[1,2,3,4].includes(v)),p.name+" EN 1993-1-1 section classes");
+ }
+ const expectedIwMm6x1e6={IPE360:313500,IPE330:199000,IPE300:125900,IPE270:70570,IPE240:37390,IPE220:22670,IPE200:12980};
+ for(const p of officialIpe200to360)assert.equal(p.Iw*1000,expectedIwMm6x1e6[p.name],p.name+" Iw unit conversion");
+ assert.deepEqual(officialIpe200to360.map(p=>[p.mass,p.A,p.Iy,p.WelY,p.WplY,p.Avz,p.Iz,p.WelZ,p.WplZ,p.iy,p.iz,p.Ss,p.It,p.Iw,p.classification,p.ApV]),[
+  [57.1,72.7,16260,903.6,1019,35.13,1043,122.7,191.0,14.9,3.7,5.4,37.44,313.5,[1,1,4,4],[163,186,122,146]],
+  [49.1,62.6,11760,713.1,804.3,30.80,788.1,98.51,153.6,13.7,3.5,5.1,28.06,199.0,[1,1,4,4],[175,200,131,157]],
+  [42.2,53.8,8356,557,628.3,25.68,603.7,80.50,125.2,12.4,3.3,4.6,19.91,125.9,[1,1,4,4],[188,216,139,167]],
+  [36.1,45.9,5789,428.8,483.9,22.13,419.8,62.20,96.95,11.2,3.0,4.4,15.90,70.57,[1,1,3,4],[197,227,147,176]],
+  [30.7,39.1,3891,324.3,366.6,19.14,283.6,47.27,73.92,9.9,2.6,4.3,12.95,37.39,[1,1,2,4],[205,236,153,184]],
+  [26.2,33.4,2771,251.9,285.4,15.88,204.8,37.25,58.11,9.1,2.4,3.8,9.030,22.67,[1,1,2,4],[221,254,165,198]],
+  [22.4,28.5,1943,194.3,220.6,14.00,142.3,28.47,44.61,8.2,2.2,3.6,6.915,12.98,[1,1,2,3],[235,270,176,211]]
+ ]);
+ assert.deepEqual(officialIpe200to360.map(p=>[p.h,p.b,p.tw,p.tf,p.r]),[
+  [360,170,8,12.7,18],[330,160,7.5,11.5,18],[300,150,7.1,10.7,15],
+  [270,135,6.6,10.2,15],[240,120,6.2,9.8,15],[220,110,5.9,9.2,12],[200,100,5.6,8.5,12]
+ ]);
+});
 test("every legacy IPE profile remains explicitly unverified and blocked",()=>{
  for(const p of api.profiles.IPE){
   const c=api.template();api.assignProfile(c,"column",p.name);
