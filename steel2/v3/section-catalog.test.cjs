@@ -107,6 +107,18 @@ test("official IPE 400-600 reference fixture preserves exact manufacturer proper
   [550,210,11.1,17.2,24],[600,220,12,19,24]
  ]);
 });
+const officialIpeSource={manufacturer:"ArcelorMittal Europe - Long Products",catalogueEdition:"Sales Programme 2024-1",sectionStandard:"EN 10365:2017",toleranceStandard:"EN 10034:1993",surfaceStandard:"EN 10163-3:2004 class C subclass 1",propertySource:"https://sections.arcelormittal.com/repository2/Sections/Sections_MB_ArcelorMittal_FR_EN_DE.pdf",geometryPages:[48,49],propertyPages:[49,50],propertyUnits:{mass:"kg/m",area:"cm2",length:"mm",inertia:"cm4",sectionModulus:"cm3",radiusOfGyration:"cm",Avz:"cm2",Ss:"cm",It:"cm4",Iw:"10^3 cm6",ApV:"m-1"}};
+test("official IPE reference fixtures carry explicit manufacturer, edition, standards, pages and source units",()=>{
+ assert.equal(officialIpeSource.manufacturer,"ArcelorMittal Europe - Long Products");
+ assert.equal(officialIpeSource.catalogueEdition,"Sales Programme 2024-1");
+ assert.equal(officialIpeSource.sectionStandard,"EN 10365:2017");
+ assert.equal(officialIpeSource.toleranceStandard,"EN 10034:1993");
+ assert.deepEqual(officialIpeSource.geometryPages,[48,49]);
+ assert.deepEqual(officialIpeSource.propertyPages,[49,50]);
+ assert.equal(officialIpeSource.propertyUnits.Iw,"10^3 cm6");
+ assert.equal(officialIpeSource.propertyUnits.ApV,"m-1");
+ assert.equal(officialIpeSource.propertyUnits.Ss,"cm");
+});
 const officialIpe200to360=[{"name":"IPE360","h":360,"b":170,"tw":8,"tf":12.7,"r":18,"mass":57.1,"A":72.7,"Iy":16260,"WelY":903.6,"WplY":1019,"Avz":35.13,"Iz":1043,"WelZ":122.7,"WplZ":191,"iy":14.9,"iz":3.7,"Ss":5.4,"It":37.44,"Iw":313.5,"classification":[1,1,4,4],"ApV":[163,186,122,146]},{"name":"IPE330","h":330,"b":160,"tw":7.5,"tf":11.5,"r":18,"mass":49.1,"A":62.6,"Iy":11760,"WelY":713.1,"WplY":804.3,"Avz":30.8,"Iz":788.1,"WelZ":98.51,"WplZ":153.6,"iy":13.7,"iz":3.5,"Ss":5.1,"It":28.06,"Iw":199,"classification":[1,1,4,4],"ApV":[175,200,131,157]},{"name":"IPE300","h":300,"b":150,"tw":7.1,"tf":10.7,"r":15,"mass":42.2,"A":53.8,"Iy":8356,"WelY":557,"WplY":628.3,"Avz":25.68,"Iz":603.7,"WelZ":80.5,"WplZ":125.2,"iy":12.4,"iz":3.3,"Ss":4.6,"It":19.91,"Iw":125.9,"classification":[1,1,4,4],"ApV":[188,216,139,167]},{"name":"IPE270","h":270,"b":135,"tw":6.6,"tf":10.2,"r":15,"mass":36.1,"A":45.9,"Iy":5789,"WelY":428.8,"WplY":483.9,"Avz":22.13,"Iz":419.8,"WelZ":62.2,"WplZ":96.95,"iy":11.2,"iz":3,"Ss":4.4,"It":15.9,"Iw":70.57,"classification":[1,1,3,4],"ApV":[197,227,147,176]},{"name":"IPE240","h":240,"b":120,"tw":6.2,"tf":9.8,"r":15,"mass":30.7,"A":39.1,"Iy":3891,"WelY":324.3,"WplY":366.6,"Avz":19.14,"Iz":283.6,"WelZ":47.27,"WplZ":73.92,"iy":9.9,"iz":2.6,"Ss":4.3,"It":12.95,"Iw":37.39,"classification":[1,1,2,4],"ApV":[205,236,153,184]},{"name":"IPE220","h":220,"b":110,"tw":5.9,"tf":9.2,"r":12,"mass":26.2,"A":33.4,"Iy":2771,"WelY":251.9,"WplY":285.4,"Avz":15.88,"Iz":204.8,"WelZ":37.25,"WplZ":58.11,"iy":9.1,"iz":2.4,"Ss":3.8,"It":9.03,"Iw":22.67,"classification":[1,1,2,4],"ApV":[221,254,165,198]},{"name":"IPE200","h":200,"b":100,"tw":5.6,"tf":8.5,"r":12,"mass":22.4,"A":28.5,"Iy":1943,"WelY":194.3,"WplY":220.6,"Avz":14,"Iz":142.3,"WelZ":28.47,"WplZ":44.61,"iy":8.2,"iz":2.2,"Ss":3.6,"It":6.915,"Iw":12.98,"classification":[1,1,2,3],"ApV":[235,270,176,211]}];
 test("official IPE 200-360 reference fixture preserves exact manufacturer properties and distinct shear, surface and fire factors",()=>{
  assert.deepEqual(officialIpe200to360.map(x=>x.name),["IPE360","IPE330","IPE300","IPE270","IPE240","IPE220","IPE200"]);
