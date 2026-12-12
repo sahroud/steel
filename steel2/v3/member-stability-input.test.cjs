@@ -74,7 +74,7 @@ test("detailed LTB validation requires contiguous member coverage and verified p
  const s=m.stability.lateralTorsional;s.applicable=true;
  assert.ok(api.detailedIssues(m,"lateralTorsional").length>0);
  s.segments=[{startStation_m:0,endStation_m:3,source:"shop drawing D-02"},{startStation_m:3,endStation_m:6,source:"shop drawing D-02"}];
- s.restraintPoints=[{station_m:3,direction:"lateral",restraintType:"brace",stiffnessValue:1000,stiffnessUnit:"N/m",connectionDetail:"brace-to-rafter bolted detail D-02",verified:true,source:"approved shop drawing D-02"}];
+ s.restraintPoints=[{station_m:3,direction:"lateral",restraintType:"discrete",stiffnessValue:1000,stiffnessUnit:"N/m",connectionDetail:"brace-to-rafter bolted detail D-02",verified:true,source:"approved shop drawing D-02"}];
  s.loadApplication={position:"top-flange",eccentricityFromShearCenter_m:0.15,source:"load application detail D-03"};
  assert.deepEqual(api.detailedIssues(m,"lateralTorsional"),[]);
  s.restraintPoints[0].restraintType="";
