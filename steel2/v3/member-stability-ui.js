@@ -16,7 +16,7 @@
   const area=$("memberStabilityInput");if(!area)return;
   area.value=JSON.stringify(data,null,2);
   area.dispatchEvent(new Event("input",{bubbles:true}));
-  area.dispatchEvent(new Event("change",{bubbles:true}));
+  render();
  }
  function pathSet(obj,path,value){
   const parts=path.split("."),last=parts.pop();let at=obj;
