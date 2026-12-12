@@ -61,6 +61,15 @@ test("member stability editor writes, autosaves, reloads and restores project JS
     const kFactor = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "ضریب طول مؤثر K محور Y" }).locator("input");
     await kFactor.fill("1.0");
     await kFactor.dispatchEvent("change");
+    const startY = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "شرط ابتدا محور Y" }).locator("select");
+    await startY.selectOption("partially-restrained");
+    const semiRigidStiffness = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "سختی دورانی/انتقالی شرط نیمه‌گیردار" }).locator("input");
+    assert.equal(await semiRigidStiffness.count(), 1, "semi-rigid end selection must expose stiffness input");
+    await semiRigidStiffness.fill("1250");
+    await semiRigidStiffness.dispatchEvent("change");
+    await page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "واحد سختی" }).locator("input").first().fill("kN.m/rad");
+    await page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "جزئیات اتصال نیمه‌گیردار" }).locator("textarea").fill("Approved semi-rigid end-plate detail D-05");
+    await page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "مرجع شرط ابتدا محور Y" }).locator("textarea").fill("Approved calculation and connection drawing D-05");
 
     const modeSelect = page.locator("#memberStabilityGraphicalEditor .stability-editor-toolbar select").nth(1);
     await modeSelect.selectOption("lateralTorsional");
@@ -89,6 +98,9 @@ test("member stability editor writes, autosaves, reloads and restores project JS
     assert.equal(savedPayload.members[firstMember].compression.applicable, true);
     assert.equal(savedPayload.members[firstMember].compression.effectiveLengthY_m, 6.4);
     assert.equal(savedPayload.members[firstMember].compression.effectiveLengthFactorY, 1);
+    assert.equal(savedPayload.members[firstMember].compression.endConditions.y.start.restraintType, "partially-restrained");
+    assert.equal(savedPayload.members[firstMember].compression.endConditions.y.start.stiffnessValue, 1250);
+    assert.equal(savedPayload.members[firstMember].compression.endConditions.y.start.stiffnessUnit, "kN.m/rad");
     assert.equal(savedPayload.members[firstMember].lateralTorsional.applicable, true);
     assert.equal(savedPayload.members[firstMember].lateralTorsional.restraintPoints[0].direction, "lateral");
     assert.equal(savedPayload.members[firstMember].lateralTorsional.restraintPoints[0].station_m, 3);
