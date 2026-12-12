@@ -50,7 +50,7 @@
    const current=parse();if(!current)return;
    const val=opts.type==="number"?(input.value.trim()===""?null:Number(input.value)):(["applicable","restraintVerified","verified","requiresWarpingConstant"].includes(path.split(".").pop())?(input.value===""?null:input.value==="true"):input.value);
    pathSet(current,path,val);write(current);
-   if(path.split(".").pop()==="applicable"){
+   if(path.split(".").pop()==="applicable"||path.split(".").pop()==="restraintType"){
     render();
     const replacement=Array.from(document.querySelectorAll("#memberStabilityGraphicalEditor [data-path]")).find(el=>el.dataset.path===path);
     replacement?.focus();
