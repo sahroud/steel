@@ -25,7 +25,7 @@
   const status=document.getElementById("memberReadinessReportStatus");
   const getHtml=()=>buildReport(root.SahroudSteelV3MemberReadiness,root.SahroudSteelV3ProjectMeta);
   if(download)download.addEventListener("click",()=>{
-   try{const blob=new Blob([getHtml()],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sahroud-member-readiness-report.html";a.click();URL.revokeObjectURL(url);if(status)status.textContent="گزارش HTML ذخیره شد؛ برای PDF آن را باز و چاپ کنید.";}
+   try{const blob=new Blob([getHtml()],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sahroud-member-readiness-report.html";a.hidden=true;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);if(status)status.textContent="گزارش HTML ذخیره شد؛ برای PDF آن را باز و چاپ کنید.";}
    catch(error){if(status)status.textContent="تولید گزارش ناموفق: "+error.message;}
   });
   if(print)print.addEventListener("click",()=>{
