@@ -55,6 +55,8 @@ test("member stability editor writes, autosaves, reloads and restores project JS
     assert.ok(firstMember, "no model member was selected");
     const applicability = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "آیا این کنترل قابل اعمال است؟" }).locator("select");
     await applicability.selectOption("true");
+    const applicabilityFocusRetained = await page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "آیا این کنترل قابل اعمال است؟" }).locator("select").evaluate(el => el === document.activeElement);
+    assert.equal(applicabilityFocusRetained, true, "changing applicability must reveal its fields without losing keyboard focus");
     const effectiveLength = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "طول مؤثر محور Y (m)" }).locator("input");
     await effectiveLength.fill("6.4");
     await effectiveLength.dispatchEvent("change");
