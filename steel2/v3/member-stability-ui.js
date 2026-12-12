@@ -100,14 +100,15 @@
      field(c,"طول مؤثر محور "+axis+" (m)",base+".effectiveLength"+axis+"_m",s["effectiveLength"+axis+"_m"],{type:"number",min:0});
      field(c,"ضریب طول مؤثر K محور "+axis,base+".effectiveLengthFactor"+axis,s["effectiveLengthFactor"+axis],{type:"number",min:0});
      ["start","end"].forEach(end=>{
-      const v=s.endConditions?.[axis]?.[end]||{};
-      field(c,"شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+axis+"."+end+".restraintType",v.restraintType,{select:[["free","آزاد"],["pinned","مفصلی"],["fixed","گیردار"],["partially-restrained","نیمه‌گیردار"]].map(x=>x)});
+      const endAxis=axis.toLowerCase();
+      const v=s.endConditions?.[endAxis]?.[end]||{};
+      field(c,"شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+endAxis+"."+end+".restraintType",v.restraintType,{select:[["free","آزاد"],["pinned","مفصلی"],["fixed","گیردار"],["partially-restrained","نیمه‌گیردار"]].map(x=>x)});
       if(v.restraintType==="partially-restrained"){
-       field(c,"سختی دورانی/انتقالی شرط نیمه‌گیردار",base+".endConditions."+axis+"."+end+".stiffnessValue",v.stiffnessValue,{type:"number",min:0});
-       field(c,"واحد سختی",base+".endConditions."+axis+"."+end+".stiffnessUnit",v.stiffnessUnit);
-       field(c,"جزئیات اتصال نیمه‌گیردار",base+".endConditions."+axis+"."+end+".connectionDetail",v.connectionDetail,{textarea:true});
+       field(c,"سختی دورانی/انتقالی شرط نیمه‌گیردار",base+".endConditions."+endAxis+"."+end+".stiffnessValue",v.stiffnessValue,{type:"number",min:0});
+       field(c,"واحد سختی",base+".endConditions."+endAxis+"."+end+".stiffnessUnit",v.stiffnessUnit);
+       field(c,"جزئیات اتصال نیمه‌گیردار",base+".endConditions."+endAxis+"."+end+".connectionDetail",v.connectionDetail,{textarea:true});
       }
-      field(c,"مرجع شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+axis+"."+end+".source",v.source,{textarea:true});
+      field(c,"مرجع شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+endAxis+"."+end+".source",v.source,{textarea:true});
      });
     });
     field(c,"روش تعیین طول مؤثر",base+".effectiveLengthMethod",s.effectiveLengthMethod,{textarea:true});
