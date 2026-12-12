@@ -16,6 +16,8 @@ on:
       - "steel2/v3/schematic-gallery.js"
       - "steel2/v3/foundation-schematic-gallery.test.cjs"
       - "steel2/v3/app.js"
+      - "steel2/v3/member-readiness-report.js"
+      - "steel2/v3/member-readiness-report.test.cjs"
       - "steel2/v3/member-stability-input.js"
       - "steel2/v3/member-stability-ui.js"
       - "steel2/v3/member-stability-ui.e2e.cjs"
@@ -148,6 +150,8 @@ jobs:
           node --check steel2/v3/member-demand-3d.js
           node --check steel2/v3/member-demand-3d.test.cjs
           node --check steel2/v3/member-design-readiness.js
+          node --check steel2/v3/member-readiness-report.js
+          node --check steel2/v3/member-readiness-report.test.cjs
           node --check steel2/v3/member-design-readiness.test.cjs
           node --check steel2/v3/member-stability-input.js
           node --check steel2/v3/member-stability-ui.js
@@ -245,6 +249,8 @@ jobs:
         run: node --test steel2/v3/member-demand-3d.test.cjs
       - name: Run member design readiness gate tests
         run: node --test steel2/v3/member-design-readiness.test.cjs
+      - name: Run member readiness report tests
+        run: node --test steel2/v3/member-readiness-report.test.cjs
       - name: Run member stability input adapter tests
         run: node --test steel2/v3/member-stability-input.test.cjs
       - name: Run candidate bracing approval evidence gate tests

@@ -234,7 +234,7 @@ test("v1.1 detailed stability schema fails closed until end conditions, K factor
  for(const axis of ["y","z"])for(const end of ["start","end"])
   s.compression.endConditions[axis][end]={restraintType:"pinned",source:"connection drawing D-01"};
  s.lateralTorsional.segments=[{startStation_m:0,endStation_m:6,source:"approved drawing D-02"}];
- s.lateralTorsional.restraintPoints=[{station_m:3,direction:"lateral",restraintType:"brace",stiffnessValue:1000,stiffnessUnit:"N/m",connectionDetail:"brace-to-rafter connection D-02",verified:true,source:"approved drawing D-02"}];
+ s.lateralTorsional.restraintPoints=[{station_m:3,direction:"lateral",restraintType:"discrete",stiffnessValue:1000,stiffnessUnit:"N/m",connectionDetail:"brace-to-rafter connection D-02",verified:true,source:"approved drawing D-02"}];
  s.lateralTorsional.loadApplication={position:"top-flange",eccentricityFromShearCenter_m:0.1,source:"load application detail D-03"};
  r=api.audit(model,demand);
  assert.equal(r.rows[0].issues.some(x=>x.includes("ضریب طول مؤثر")),false);
@@ -242,7 +242,7 @@ test("v1.1 detailed stability schema fails closed until end conditions, K factor
  assert.equal(r.rows[0].issues.some(x=>x.includes("محل اعمال بار نسبت به مرکز برش")),false);
  s.torsional={applicable:true,unbracedLength_m:6,restraintVerified:true,restraintSource:"approved torsional restraint drawing",
   requiresWarpingConstant:true,segments:[{startStation_m:0,endStation_m:6,source:"approved torsional restraint drawing"}],
-  restraintPoints:[{station_m:0,direction:"torsional",restraintType:"diaphragm",stiffnessValue:2000,stiffnessUnit:"N.m/rad",connectionDetail:"diaphragm detail D-04",verified:true,source:"approved torsional restraint drawing"}]};
+  restraintPoints:[{station_m:0,direction:"torsional",restraintType:"other",stiffnessValue:2000,stiffnessUnit:"N.m/rad",connectionDetail:"diaphragm detail D-04",verified:true,source:"approved torsional restraint drawing"}]};
  r=api.audit(model,demand);
  assert.ok(r.rows[0].issues.some(x=>x.includes("ثابت تابیدگی Iw")));
  model.members[0].sectionProperties.Iw_m6=1e-8;
@@ -261,4 +261,36 @@ test("requires explicit verification of geometric purlin-piece continuity before
  const r=api.audit(model,demand);
  assert.equal(r.complete,false);
  assert.ok(r.rows[0].issues.some(x=>x.includes("پیوستگی پرلین")));
+});
+
+
+test("readiness gate rejects under-specified semi-rigid end evidence and accepts only complete documented fields",()=>{
+ const {model,demand}=fixture(),s=model.members[0].stability;
+ s.compression.endConditions.y.start={restraintType:"partially-restrained",source:"connection drawing D-05"};
+ let r=api.audit(model,demand);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("سختی، واحد و جزئیات اتصال")));
+ assert.equal(r.designComplete,false);
+ assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
+ Object.assign(s.compression.endConditions.y.start,{stiffnessValue:1250,stiffnessUnit:"kN.m/rad",connectionDetail:"approved semi-rigid end-plate detail D-05"});
+ r=api.audit(model,demand);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("سختی، واحد و جزئیات اتصال")),false);
+ assert.equal(r.designComplete,false);
+ assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
+});
+
+test("readiness gate rejects unrecognized restraint point types even when other evidence is present",()=>{
+ const {model,demand}=fixture(),s=model.members[0].stability;
+ s.lateralTorsional={applicable:true,unbracedLength_m:6,restraintVerified:true,restraintSource:"approved drawing",
+  segments:[{startStation_m:0,endStation_m:6,source:"approved drawing"}],
+  restraintPoints:[{station_m:3,direction:"lateral",restraintType:"brace",stiffnessValue:1000,stiffnessUnit:"N/m",connectionDetail:"connection D-02",verified:true,source:"approved drawing"}],
+  loadApplication:{position:"top-flange",eccentricityFromShearCenter_m:0.1,source:"load application detail"}};
+ let r=api.audit(model,demand);
+ assert.equal(r.rows[0].inputStatus,"INCOMPLETE");
+ assert.ok(r.rows[0].issues.some(x=>x.includes("نوع مهار، جزئیات اتصال")));
+ s.lateralTorsional.restraintPoints[0].restraintType="discrete";
+ r=api.audit(model,demand);
+ assert.equal(r.rows[0].issues.some(x=>x.includes("نوع مهار، جزئیات اتصال")),false);
+ assert.equal(r.designComplete,false);
+ assert.equal(r.rows[0].designStatus,"NOT_ASSESSABLE");
 });

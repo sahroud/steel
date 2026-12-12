@@ -8,15 +8,18 @@
   {key:"lateralTorsional",label:"کمانش پیچشی-جانبی"},
   {key:"torsional",label:"کمانش پیچشی / خمشی-پیچشی"}
  ];
- let selectedMemberId="",selectedModeKey="compression";
+ let selectedMemberId="",selectedModeKey="compression",internalWrite=false;
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??"");
  function parse(){try{return JSON.parse($("memberStabilityInput")?.value||"{}");}catch(e){return null;}}
  function write(data){
   const area=$("memberStabilityInput");if(!area)return;
-  area.value=JSON.stringify(data,null,2);
-  area.dispatchEvent(new Event("input",{bubbles:true}));
-  area.dispatchEvent(new Event("change",{bubbles:true}));
+  internalWrite=true;
+  try{
+   area.value=JSON.stringify(data,null,2);
+   area.dispatchEvent(new Event("input",{bubbles:true}));
+   area.dispatchEvent(new Event("change",{bubbles:true}));
+  }finally{internalWrite=false;}
  }
  function pathSet(obj,path,value){
   const parts=path.split("."),last=parts.pop();let at=obj;
@@ -44,9 +47,14 @@
   }
   input.dataset.path=path;
   input.addEventListener("change",()=>{
-   const data=parse();if(!data)return;
+   const current=parse();if(!current)return;
    const val=opts.type==="number"?(input.value.trim()===""?null:Number(input.value)):(["applicable","restraintVerified","verified","requiresWarpingConstant"].includes(path.split(".").pop())?(input.value===""?null:input.value==="true"):input.value);
-   pathSet(data,path,val);write(data);
+   pathSet(current,path,val);write(current);
+   if(path.split(".").pop()==="applicable"||path.split(".").pop()==="restraintType"){
+    render();
+    const replacement=Array.from(document.querySelectorAll("#memberStabilityGraphicalEditor [data-path]")).find(el=>el.dataset.path===path);
+    replacement?.focus();
+   }
   });
   wrap.appendChild(input);host.appendChild(wrap);
  }
@@ -82,11 +90,12 @@
   const body=node("div",{id:"memberStabilityEditorFields"});host.appendChild(body);
   function paint(){
    body.innerHTML="";
-   const memberId=memberSelect.value,mode=modeSelect.value,member=data.members[memberId];
+   const current=parse();
+   const memberId=memberSelect.value,mode=modeSelect.value,member=current?.members?.[memberId];
    if(!member)return;
    const s=member[mode]||(member[mode]={});
    const base="members."+memberId+"."+mode;
-   const applicability=section(body,"وضعیت شمول کنترل","عضو واقعی مدل: "+memberId+" | طول هندسی: "+esc(data.memberLengths?.[memberId]??"ثبت‌نشده")+" متر. اگر کنترل قابل اعمال نیست، دلیل و مرجع عدم شمول باید ثبت شود.");
+   const applicability=section(body,"وضعیت شمول کنترل","عضو واقعی مدل: "+memberId+" | طول هندسی: "+esc(current?.memberLengths?.[memberId]??"ثبت‌نشده")+" متر. اگر کنترل قابل اعمال نیست، دلیل و مرجع عدم شمول باید ثبت شود.");
    field(applicability,"آیا این کنترل قابل اعمال است؟",base+".applicable",s.applicable,{select:[["true","بله — قابل اعمال"],["false","خیر — عدم شمول مستند"]].map(([v,t])=>[v,t])});
    if(s.applicable===false){
     field(applicability,"دلیل عدم شمول",base+".applicabilityRationale",s.applicabilityRationale,{textarea:true});
@@ -100,9 +109,15 @@
      field(c,"طول مؤثر محور "+axis+" (m)",base+".effectiveLength"+axis+"_m",s["effectiveLength"+axis+"_m"],{type:"number",min:0});
      field(c,"ضریب طول مؤثر K محور "+axis,base+".effectiveLengthFactor"+axis,s["effectiveLengthFactor"+axis],{type:"number",min:0});
      ["start","end"].forEach(end=>{
-      const v=s.endConditions?.[axis]?.[end]||{};
-      field(c,"شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+axis+"."+end+".restraintType",v.restraintType,{select:["free","pinned","fixed","partially-restrained","unknown"].map(x=>[x,x])});
-      field(c,"مرجع شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+axis+"."+end+".source",v.source,{textarea:true});
+      const endAxis=axis.toLowerCase();
+      const v=s.endConditions?.[endAxis]?.[end]||{};
+      field(c,"شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+endAxis+"."+end+".restraintType",v.restraintType,{select:[["free","آزاد"],["pinned","مفصلی"],["fixed","گیردار"],["partially-restrained","نیمه‌گیردار"]].map(x=>x)});
+      if(v.restraintType==="partially-restrained"){
+       field(c,"سختی دورانی/انتقالی شرط نیمه‌گیردار",base+".endConditions."+endAxis+"."+end+".stiffnessValue",v.stiffnessValue,{type:"number",min:0});
+       field(c,"واحد سختی",base+".endConditions."+endAxis+"."+end+".stiffnessUnit",v.stiffnessUnit);
+       field(c,"جزئیات اتصال نیمه‌گیردار",base+".endConditions."+endAxis+"."+end+".connectionDetail",v.connectionDetail,{textarea:true});
+      }
+      field(c,"مرجع شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+endAxis+"."+end+".source",v.source,{textarea:true});
      });
     });
     field(c,"روش تعیین طول مؤثر",base+".effectiveLengthMethod",s.effectiveLengthMethod,{textarea:true});
@@ -166,7 +181,7 @@
   paint();
  }
  $("memberStabilityTemplateBtn")?.addEventListener("click",()=>setTimeout(render,0));
- $("memberStabilityInput")?.addEventListener("change",render);
+ $("memberStabilityInput")?.addEventListener("change",()=>{if(!internalWrite)render();});
  $("memberStabilityInput")?.addEventListener("blur",render);
  render();
  root.SahroudMemberStabilityUI={render};
