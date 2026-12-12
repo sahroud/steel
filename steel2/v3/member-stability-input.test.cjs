@@ -91,7 +91,7 @@ test("detailed torsional mode requires explicit warping applicability and comple
  assert.ok(api.detailedIssues(m,"torsional").some(x=>x.includes("Iw صریحاً تعیین نشده")));
  s.requiresWarpingConstant=true;
  s.segments=[{startStation_m:0,endStation_m:6,source:"approved restraint layout"}];
- s.restraintPoints=[{station_m:0,direction:"torsional",restraintType:"diaphragm",stiffnessValue:2000,stiffnessUnit:"N.m/rad",connectionDetail:"diaphragm connection D-04",verified:true,source:"approved detail D-04"}];
+ s.restraintPoints=[{station_m:0,direction:"torsional",restraintType:"other",stiffnessValue:2000,stiffnessUnit:"N.m/rad",connectionDetail:"diaphragm connection D-04",verified:true,source:"approved detail D-04"}];
  s.requiresWarpingConstant=true;
  assert.deepEqual(api.detailedIssues(m,"torsional"),[]);
 });
