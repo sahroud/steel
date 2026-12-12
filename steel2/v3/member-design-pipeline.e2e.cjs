@@ -149,6 +149,7 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
         designAssessableCount: readiness?.designAssessableCount,
         designNotAssessableCount: readiness?.designNotAssessableCount,
         rowCount: readiness?.rows?.length || 0,
+        memberIds: readiness?.rows?.map(row => row.memberId) || [],
         allRowsBlocked: readiness?.rows?.every(row => row.inputStatus === "INCOMPLETE" && row.designStatus === "NOT_ASSESSABLE") || false,
         missingStabilityReported: readiness?.rows?.some(row => row.issues.some(issue => issue.includes("پایداری"))) || false,
         reportText: document.querySelector("#memberDemandResult")?.textContent || ""
@@ -179,7 +180,7 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.match(generatedReport, /Synthetic browser test project/);
     assert.match(generatedReport, /NOT_ASSESSABLE/);
     assert.match(generatedReport, /هیچ مقاومت، نسبت بهره‌برداری یا کنترل ظرفیت آیین‌نامه‌ای محاسبه نشده است/);
-    assert.match(generatedReport, /C-01|P-01|R-01|/); // report is generated from the live readiness rows
+    for (const memberId of report.memberIds) assert.ok(generatedReport.includes(memberId), `report omitted member ${memberId}`);
     const downloadPromise = page.waitForEvent("download");
     await page.locator("#memberReadinessReportDownload").click();
     const download = await downloadPromise;
