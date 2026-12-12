@@ -50,6 +50,11 @@
    const data=parse();if(!data)return;
    const val=opts.type==="number"?(input.value.trim()===""?null:Number(input.value)):(["applicable","restraintVerified","verified","requiresWarpingConstant"].includes(path.split(".").pop())?(input.value===""?null:input.value==="true"):input.value);
    pathSet(data,path,val);write(data);
+   if(path.split(".").pop()==="applicable"){
+    render();
+    const replacement=Array.from(document.querySelectorAll("#memberStabilityGraphicalEditor [data-path]")).find(el=>el.dataset.path===path);
+    replacement?.focus();
+   }
   });
   wrap.appendChild(input);host.appendChild(wrap);
  }
