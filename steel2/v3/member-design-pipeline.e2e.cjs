@@ -168,6 +168,22 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.equal(report.allRowsBlocked, true, "missing verified orientation/stability must block every fixture member");
     assert.equal(report.missingStabilityReported, true, "stability gaps were not propagated into the audit");
     assert.match(report.reportText, /طراحی ظرفیت مسدود/);
+    const generatedReport = await page.evaluate(() => {
+      if (!window.SahroudMemberReadinessReport?.buildReport)
+        throw new Error("member readiness report module was not loaded");
+      return window.SahroudMemberReadinessReport.buildReport(
+        window.SahroudSteelV3MemberReadiness,
+        { name: "Synthetic browser test project" }
+      );
+    });
+    assert.match(generatedReport, /Synthetic browser test project/);
+    assert.match(generatedReport, /NOT_ASSESSABLE/);
+    assert.match(generatedReport, /هیچ مقاومت، نسبت بهره‌برداری یا کنترل ظرفیت آیین‌نامه‌ای محاسبه نشده است/);
+    assert.match(generatedReport, /C-01|P-01|R-01|/); // report is generated from the live readiness rows
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#memberReadinessReportDownload").click();
+    const download = await downloadPromise;
+    assert.equal(download.suggestedFilename(), "sahroud-member-readiness-report.html");
     assert.deepEqual(pageErrors, [], "browser runtime raised JavaScript errors");
   } finally {
     if (browser) await browser.close();
