@@ -55,6 +55,8 @@ test("member stability editor writes, autosaves, reloads and restores project JS
     assert.ok(firstMember, "no model member was selected");
     const applicability = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "آیا این کنترل قابل اعمال است؟" }).locator("select");
     await applicability.selectOption("true");
+    const applicabilityFocusRetained = await page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "آیا این کنترل قابل اعمال است؟" }).locator("select").evaluate(el => el === document.activeElement);
+    assert.equal(applicabilityFocusRetained, true, "changing applicability must reveal its fields without losing keyboard focus");
     const effectiveLength = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "طول مؤثر محور Y (m)" }).locator("input");
     await effectiveLength.fill("6.4");
     await effectiveLength.dispatchEvent("change");
@@ -63,6 +65,12 @@ test("member stability editor writes, autosaves, reloads and restores project JS
     await kFactor.dispatchEvent("change");
 
     const modeSelect = page.locator("#memberStabilityGraphicalEditor .stability-editor-toolbar select").nth(1);
+    const focusRetained = await kFactor.evaluate(el => document.activeElement === el);
+    assert.equal(focusRetained, true, "editing a stability field must not rebuild the editor and steal focus");
+    await modeSelect.selectOption("lateralTorsional");
+    await modeSelect.selectOption("compression");
+    const switchedBackValue = await page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "طول مؤثر محور Y (m)" }).locator("input").inputValue();
+    assert.equal(switchedBackValue, "6.4", "switching editor modes must show the latest persisted field value");
     await modeSelect.selectOption("lateralTorsional");
     const ltbApplicability = page.locator("#memberStabilityGraphicalEditor label").filter({ hasText: "آیا این کنترل قابل اعمال است؟" }).locator("select");
     await ltbApplicability.selectOption("true");

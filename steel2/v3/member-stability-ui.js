@@ -8,15 +8,18 @@
   {key:"lateralTorsional",label:"کمانش پیچشی-جانبی"},
   {key:"torsional",label:"کمانش پیچشی / خمشی-پیچشی"}
  ];
- let selectedMemberId="",selectedModeKey="compression";
+ let selectedMemberId="",selectedModeKey="compression",internalWrite=false;
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??"");
  function parse(){try{return JSON.parse($("memberStabilityInput")?.value||"{}");}catch(e){return null;}}
  function write(data){
   const area=$("memberStabilityInput");if(!area)return;
-  area.value=JSON.stringify(data,null,2);
-  area.dispatchEvent(new Event("input",{bubbles:true}));
-  area.dispatchEvent(new Event("change",{bubbles:true}));
+  internalWrite=true;
+  try{
+   area.value=JSON.stringify(data,null,2);
+   area.dispatchEvent(new Event("input",{bubbles:true}));
+   area.dispatchEvent(new Event("change",{bubbles:true}));
+  }finally{internalWrite=false;}
  }
  function pathSet(obj,path,value){
   const parts=path.split("."),last=parts.pop();let at=obj;
@@ -47,6 +50,11 @@
    const data=parse();if(!data)return;
    const val=opts.type==="number"?(input.value.trim()===""?null:Number(input.value)):(["applicable","restraintVerified","verified","requiresWarpingConstant"].includes(path.split(".").pop())?(input.value===""?null:input.value==="true"):input.value);
    pathSet(data,path,val);write(data);
+   if(path.split(".").pop()==="applicable"){
+    render();
+    const replacement=Array.from(document.querySelectorAll("#memberStabilityGraphicalEditor [data-path]")).find(el=>el.dataset.path===path);
+    replacement?.focus();
+   }
   });
   wrap.appendChild(input);host.appendChild(wrap);
  }
@@ -82,11 +90,12 @@
   const body=node("div",{id:"memberStabilityEditorFields"});host.appendChild(body);
   function paint(){
    body.innerHTML="";
-   const memberId=memberSelect.value,mode=modeSelect.value,member=data.members[memberId];
+   const current=parse();
+   const memberId=memberSelect.value,mode=modeSelect.value,member=current?.members?.[memberId];
    if(!member)return;
    const s=member[mode]||(member[mode]={});
    const base="members."+memberId+"."+mode;
-   const applicability=section(body,"وضعیت شمول کنترل","عضو واقعی مدل: "+memberId+" | طول هندسی: "+esc(data.memberLengths?.[memberId]??"ثبت‌نشده")+" متر. اگر کنترل قابل اعمال نیست، دلیل و مرجع عدم شمول باید ثبت شود.");
+   const applicability=section(body,"وضعیت شمول کنترل","عضو واقعی مدل: "+memberId+" | طول هندسی: "+esc(current?.memberLengths?.[memberId]??"ثبت‌نشده")+" متر. اگر کنترل قابل اعمال نیست، دلیل و مرجع عدم شمول باید ثبت شود.");
    field(applicability,"آیا این کنترل قابل اعمال است؟",base+".applicable",s.applicable,{select:[["true","بله — قابل اعمال"],["false","خیر — عدم شمول مستند"]].map(([v,t])=>[v,t])});
    if(s.applicable===false){
     field(applicability,"دلیل عدم شمول",base+".applicabilityRationale",s.applicabilityRationale,{textarea:true});
@@ -166,7 +175,7 @@
   paint();
  }
  $("memberStabilityTemplateBtn")?.addEventListener("click",()=>setTimeout(render,0));
- $("memberStabilityInput")?.addEventListener("change",render);
+ $("memberStabilityInput")?.addEventListener("change",()=>{if(!internalWrite)render();});
  $("memberStabilityInput")?.addEventListener("blur",render);
  render();
  root.SahroudMemberStabilityUI={render};
