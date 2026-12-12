@@ -59,6 +59,14 @@ test("detailed compression validation requires both end conditions, K factors an
   s.endConditions[axis][end]={restraintType:"pinned",source:"connection drawing D-01"};
  }
  assert.deepEqual(api.detailedIssues(m,"compression"),[]);
+ s.endConditions.y.start.restraintType="unknown";
+ assert.ok(api.detailedIssues(m,"compression").some(x=>x.includes("نامشخص/نامعتبر")));
+ s.endConditions.y.start.restraintType="partially-restrained";
+ assert.ok(api.detailedIssues(m,"compression").some(x=>x.includes("سختی، واحد و جزئیات")));
+ s.endConditions.y.start.stiffnessValue=1250;
+ s.endConditions.y.start.stiffnessUnit="kN.m/rad";
+ s.endConditions.y.start.connectionDetail="semi-rigid end-plate connection detail D-05";
+ assert.deepEqual(api.detailedIssues(m,"compression"),[]);
 });
 
 test("detailed LTB validation requires contiguous member coverage and verified physical restraint details",()=>{
@@ -68,6 +76,10 @@ test("detailed LTB validation requires contiguous member coverage and verified p
  s.segments=[{startStation_m:0,endStation_m:3,source:"shop drawing D-02"},{startStation_m:3,endStation_m:6,source:"shop drawing D-02"}];
  s.restraintPoints=[{station_m:3,direction:"lateral",restraintType:"brace",stiffnessValue:1000,stiffnessUnit:"N/m",connectionDetail:"brace-to-rafter bolted detail D-02",verified:true,source:"approved shop drawing D-02"}];
  s.loadApplication={position:"top-flange",eccentricityFromShearCenter_m:0.15,source:"load application detail D-03"};
+ assert.deepEqual(api.detailedIssues(m,"lateralTorsional"),[]);
+ s.restraintPoints[0].restraintType="";
+ assert.ok(api.detailedIssues(m,"lateralTorsional").some(x=>x.includes("نوع مهار")));
+ s.restraintPoints[0].restraintType="discrete";
  assert.deepEqual(api.detailedIssues(m,"lateralTorsional"),[]);
  s.segments[1].startStation_m=3.2;
  assert.ok(api.detailedIssues(m,"lateralTorsional").some(x=>x.includes("هم‌پوشان")));
