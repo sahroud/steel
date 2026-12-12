@@ -101,7 +101,12 @@
      field(c,"ضریب طول مؤثر K محور "+axis,base+".effectiveLengthFactor"+axis,s["effectiveLengthFactor"+axis],{type:"number",min:0});
      ["start","end"].forEach(end=>{
       const v=s.endConditions?.[axis]?.[end]||{};
-      field(c,"شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+axis+"."+end+".restraintType",v.restraintType,{select:["free","pinned","fixed","partially-restrained","unknown"].map(x=>[x,x])});
+      field(c,"شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+axis+"."+end+".restraintType",v.restraintType,{select:[["free","آزاد"],["pinned","مفصلی"],["fixed","گیردار"],["partially-restrained","نیمه‌گیردار"]].map(x=>x)});
+      if(v.restraintType==="partially-restrained"){
+       field(c,"سختی دورانی/انتقالی شرط نیمه‌گیردار",base+".endConditions."+axis+"."+end+".stiffnessValue",v.stiffnessValue,{type:"number",min:0});
+       field(c,"واحد سختی",base+".endConditions."+axis+"."+end+".stiffnessUnit",v.stiffnessUnit);
+       field(c,"جزئیات اتصال نیمه‌گیردار",base+".endConditions."+axis+"."+end+".connectionDetail",v.connectionDetail,{textarea:true});
+      }
       field(c,"مرجع شرط "+(end==="start"?"ابتدا":"انتها")+" محور "+axis,base+".endConditions."+axis+"."+end+".source",v.source,{textarea:true});
      });
     });
