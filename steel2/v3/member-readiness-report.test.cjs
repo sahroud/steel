@@ -21,3 +21,16 @@ test("report escapes untrusted member text",()=>{
 test("report refuses to build without readiness rows",()=>{
  assert.throws(()=>buildReport(null),/ممیزی اعضا موجود نیست/);
 });
+
+test("report includes supplied project metadata and marks missing fields explicitly",()=>{
+ const html=buildReport({rows:[{memberId:"C-01",inputStatus:"INCOMPLETE",issues:[]}]},{
+  name:"سوله شاهرود",city:"شاهرود",span:"12",length:"36",columnHeight:"6"
+ });
+ assert.match(html,/سوله شاهرود/);
+ assert.match(html,/شاهرود/);
+ assert.match(html,/>12</);
+ assert.match(html,/>36</);
+ assert.match(html,/>6</);
+ const incomplete=buildReport({rows:[{memberId:"C-01",inputStatus:"INCOMPLETE",issues:[]}]},{name:"پروژه"});
+ assert.match(incomplete,/ثبت نشده/);
+});
