@@ -195,9 +195,10 @@
  });
 
  document.getElementById("reactionComboBuildCandidate")?.addEventListener("click",()=>{
+  const api=window.SahroudFoundationReactionPackage;
+  api?.clearActiveCandidate?.();
   try{
    const r=getCombo();
-   const api=window.SahroudFoundationReactionPackage;
    if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
    const loadCases=comboCases.map(caseId=>({caseId,factor:r.factors[caseId]}));
    const pkg=api.buildCandidate(window.SahroudSteelV3AnalysisResults,{
@@ -205,6 +206,7 @@
     combinationId:r.name,loadCases,analysisId:"V3-current-session",analysisVersion:"V3 linear first-order",
     createdAt:new Date().toISOString()
    });
+   api.setActiveCandidate(pkg);
    window.SahroudSteelCandidateULSReactionPackage=pkg;
    window.SahroudSteelCandidateReactionPackage=pkg;
    comboOut.textContent="بسته نامزد ULS ساخته شد؛ وضعیت آن UNVERIFIED است و برای کنترل مقاومت قابل انتقال نیست.\n"+
@@ -215,9 +217,10 @@
   }catch(e){comboOut.textContent="ساخت بسته نامزد ناموفق: "+e.message;}
  });
  document.getElementById("reactionComboBuildSlsCandidate")?.addEventListener("click",()=>{
+  const api=window.SahroudFoundationReactionPackage;
+  api?.clearActiveCandidate?.();
   try{
    const r=getCombo();
-   const api=window.SahroudFoundationReactionPackage;
    if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
    const loadCases=comboCases.map(caseId=>({caseId,factor:r.factors[caseId]}));
    const pkg=api.buildServiceCandidate(window.SahroudSteelV3AnalysisResults,{
@@ -225,6 +228,7 @@
     combinationId:r.name,loadCases,analysisId:"V3-current-session",analysisVersion:"V3 linear first-order",
     createdAt:new Date().toISOString()
    });
+   api.setActiveCandidate(pkg);
    window.SahroudSteelCandidateReactionPackage=pkg;
    window.SahroudSteelCandidateSLSReactionPackage=pkg;
    comboOut.textContent="بسته نامزد SLS ساخته شد؛ وضعیت UNVERIFIED است و برای کنترل فشار خاک خدمت قابل انتقال نیست.\n"+
@@ -254,6 +258,8 @@
  candidateImport?.addEventListener("change",async()=>{
   const file=candidateImport.files?.[0];
   if(!file)return;
+  const activeApi=window.SahroudFoundationReactionPackage;
+  activeApi?.clearActiveCandidate?.();
   try{
    if(file.size>2*1024*1024)throw Error("حجم فایل از 2 مگابایت بیشتر است.");
    const api=window.SahroudFoundationReactionPackage;
@@ -261,6 +267,7 @@
    const rawText=await file.text();
    const rawPackage=JSON.parse(rawText);
    const pkg=rawPackage.classification==="SLS"?api.parseServiceCandidate(rawText):api.parseCandidate(rawText);
+   api.setActiveCandidate(pkg);
    window.SahroudSteelCandidateReactionPackage=pkg;
    if(pkg.classification==="ULS")window.SahroudSteelCandidateULSReactionPackage=pkg;
    if(pkg.classification==="SLS")window.SahroudSteelCandidateSLSReactionPackage=pkg;
