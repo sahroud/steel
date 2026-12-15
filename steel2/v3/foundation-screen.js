@@ -753,7 +753,7 @@
  };
  form.addEventListener("input",e=>{
   if(isFootingInput(e.target))clearFootingResults();
-  else if(window.SahroudSteelVerifiedSLSReactionPackage){window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;if(reactionOutput)reactionOutput.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ بسته SLS قبلی منقضی شد و باید دوباره بارگذاری شود." ;}
+  else if(e.target?.id!=="foundationSlsPackageImportFile"&&window.SahroudSteelVerifiedSLSReactionPackage){window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;if(reactionOutput)reactionOutput.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ بسته SLS قبلی منقضی شد و باید دوباره بارگذاری شود." ;}
  });
  form.addEventListener("change",e=>{
   if(isFootingInput(e.target))clearFootingResults();
