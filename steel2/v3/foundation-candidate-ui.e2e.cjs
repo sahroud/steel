@@ -23,6 +23,8 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
     await page.goto("http://127.0.0.1:8768/steel2/v3/index.html",{waitUntil:"load"});
     await page.waitForFunction(()=>!!window.SahroudFoundationReactionPackage&&!!window.SahroudSteelReactionComboStore);
 
+    await page.locator('[data-step="foundation"]').click();
+
     const cases=["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT","WIND_FROM_FRONT","WIND_FROM_REAR"];
     await page.evaluate(cases=>{
       const select=document.getElementById("foundationReactionNode");
