@@ -134,9 +134,14 @@
   const file=e.target.files?.[0];if(!file)return;
   try{
    if(file.size>2*1024*1024)throw Error("حجم فایل از 2 مگابایت بیشتر است.");
+   const projectSignature=currentProjectSignature();
+   const selectedNode=String(nodeSelect?.value||"").trim();
+   if(!projectSignature)throw Error("امضای ورودی‌های پروژه قابل محاسبه نیست؛ بارگذاری بسته متوقف شد.");
+   if(!selectedNode)throw Error("ابتدا تحلیل را اجرا و گره تکیه‌گاهی مقصد را انتخاب کنید.");
    const pkg=JSON.parse(await file.text());
-   window.SahroudSteelVerifiedSLSProjectSignature=currentProjectSignature();
-   window.SahroudSteelVerifiedSLSNodeId=nodeSelect?.value||"";
+   if(String(pkg.nodeId||"")!==selectedNode)throw Error("گره بسته SLS با گره انتخاب‌شده در پروژه یکسان نیست.");
+   window.SahroudSteelVerifiedSLSProjectSignature=projectSignature;
+   window.SahroudSteelVerifiedSLSNodeId=selectedNode;
    const demand=assertVerifiedSlsTransfer(pkg);
    window.SahroudSteelVerifiedSLSReactionPackage=pkg;
    for(const [name,val] of [["footingN",demand.N_kN],["footingMx",demand.Mx_kNm],["footingMz",demand.Mz_kNm],["footingHx",demand.Hx_kN],["footingMy",demand.My_kNm],["footingHz",demand.Hz_kN]])form.elements.namedItem(name).value=String(val);
