@@ -38,7 +38,7 @@ test("schematic gallery renders visible, unclipped drawings on desktop and mobil
         footingBottomLayerAxis: "X", columnWidthX: 0.3, columnWidthZ: 0.3
       };
       for (const [name, value] of Object.entries(fixture)) {
-        const field = document.querySelector('[name="' + name + '"]');
+        const field = document.querySelector('[name="' + name + '"], #' + name);
         if (!field) throw new Error("visual fixture input missing: " + name);
         field.value = String(value);
         field.dispatchEvent(new Event("input", { bubbles: true }));
