@@ -129,9 +129,22 @@
   if(!svg)return;
   const form=document.getElementById("projectForm");
   const read=name=>{const el=form?.elements.namedItem(name);return el&&String(el.value).trim()!==""?Number(el.value):NaN;};
-  const n={b:read("gradeBeamWidth")*1000,h:read("gradeBeamHeight")*1000,c:read("gradeBeamCover"),ds:read("gradeBeamStirrupDia"),nt:read("gradeBeamTopBars"),dt:read("gradeBeamTopBarDia"),nb:read("gradeBeamBottomBars"),db:read("gradeBeamBottomBarDia")};
-  if(![n.b,n.h,n.c,n.ds,n.nt,n.dt,n.nb,n.db].every(Number.isFinite)||n.b<=0||n.h<=0||n.c<0||n.ds<=0||n.nt<1||n.nb<1||n.dt<=0||n.db<=0){
+  const n={b:read("gradeBeamWidth")*1000,h:read("gradeBeamHeight")*1000,c:read("gradeBeamCover"),ds:read("gradeBeamStirrupDia"),nt:read("gradeBeamTopBars"),dt:read("gradeBeamTopBarDia"),nb:read("gradeBeamBottomBars"),db:read("gradeBeamBottomBarDia"),clear:read("gradeBeamClearSpacing")};
+  if(![n.b,n.h,n.c,n.ds,n.nt,n.dt,n.nb,n.db].every(Number.isFinite)||n.b<=0||n.h<=0||n.c<0||n.ds<=0||!Number.isInteger(n.nt)||!Number.isInteger(n.nb)||n.nt<1||n.nb<1||n.dt<=0||n.db<=0){
    drawGradeBeamPlaceholder(svg,"ورودی‌های ابعاد، پوشش و آرماتور شناژ را کامل کنید");
+   return;
+  }
+  if(!Number.isFinite(n.clear)||n.clear<0){
+   drawGradeBeamPlaceholder(svg,"فاصله آزاد هدف بین میلگردها را به‌صورت عددی و نامنفی وارد کنید");
+   return;
+  }
+  const topWidthRequired=n.nt*n.dt+(n.nt-1)*n.clear;
+  const bottomWidthRequired=n.nb*n.db+(n.nb-1)*n.clear;
+  const topWidthAvailable=n.b-2*(n.c+n.ds+n.dt/2);
+  const bottomWidthAvailable=n.b-2*(n.c+n.ds+n.db/2);
+  const verticalClearAvailable=n.h-2*(n.c+n.ds)-n.dt/2-n.db/2;
+  if(topWidthAvailable<=0||bottomWidthAvailable<=0||topWidthRequired>topWidthAvailable+1e-9||bottomWidthRequired>bottomWidthAvailable+1e-9||verticalClearAvailable<n.clear-1e-9){
+   drawGradeBeamPlaceholder(svg,"آرایش میلگردها در مقطع جا نمی‌گیرد: تعداد، قطر، پوشش، خاموت یا فاصله آزاد را بازبینی کنید");
    return;
   }
   const ns="http://www.w3.org/2000/svg";svg.replaceChildren();
@@ -180,7 +193,7 @@
   el("circle",{cx:P[16][0],cy:P[16][1],r:3.5,fill:"#d18b25"});
   const topY=y+(n.c+n.ds+n.dt/2)*scale,bottomY=y+h-(n.c+n.ds+n.db/2)*scale;
   const drawBars=(count,yy,diam,color)=>{
-   const r=Math.max(3,diam*scale/2),required=(n.ds+diam)/2,edgeInset=bendRadiusMm+2*Math.sqrt(bendRadiusMm*required),span=2*(n.b/2-n.c-n.ds/2-edgeInset)*scale;
+   const r=Math.max(3,diam*scale/2),span=(n.b-2*(n.c+n.ds+diam/2))*scale;
    const start=320-span/2;
    for(let i=0;i<count;i++){const xx=count===1?320:start+span*i/(count-1);el("circle",{cx:xx,cy:yy,r,fill:color,stroke:color==="#c34b3f"?"#8d3029":"#174d79","stroke-width":1});}
   };
