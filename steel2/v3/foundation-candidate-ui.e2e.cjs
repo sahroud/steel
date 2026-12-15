@@ -26,11 +26,7 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
     await page.locator('[data-step="foundation"]').click();
 
     const cases=["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT","WIND_FROM_FRONT","WIND_FROM_REAR"];
-    await page.locator("#reactionComboName").fill("BROWSER-E2E");
-    for(const name of cases)await page.locator("#factor"+name).fill("1");
-    // Blur the last edited field first; its change event invalidates prior analysis.
-    await page.evaluate(()=>document.activeElement?.blur());
-    // Seed the deterministic solver fixture only after all form edits and blur events.
+    // Simulate analysis results already present before the user edits combination factors.
     await page.evaluate(cases=>{
       const select=document.getElementById("foundationReactionNode");
       select.innerHTML="";
@@ -45,7 +41,13 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
         };
       });
       window.SahroudSteelV3AnalysisResults=results;
+      select.dispatchEvent(new Event("change",{bubbles:true}));
     },cases);
+    await page.locator("#reactionComboName").fill("BROWSER-E2E");
+    for(const name of cases)await page.locator("#factor"+name).fill("1");
+    await page.evaluate(()=>document.activeElement?.blur());
+    assert.equal(await page.evaluate(()=>!!window.SahroudSteelV3AnalysisResults),true,
+      "editing combination name/factors or selecting a support node must not invalidate roof analysis");
 
     await page.locator("#reactionComboBuildCandidate").click();
     await page.waitForTimeout(100);
