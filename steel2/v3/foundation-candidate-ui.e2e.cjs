@@ -94,7 +94,8 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
       name:"candidate-sls.json",mimeType:"application/json",
       buffer:Buffer.from(slsJson)
     });
-    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="SLS");
+    await page.waitForFunction(()=>document.getElementById("reactionComboResult")?.textContent.includes("بسته نامزد از فایل بازیابی شد"));
+    assert.equal(await page.evaluate(()=>window.SahroudFoundationReactionPackage.getActiveCandidate().classification),"SLS");
     assert.equal(await page.evaluate(()=>window.SahroudFoundationReactionPackage.getActiveCandidate().verification.status),"UNVERIFIED");
 
     await page.locator("#foundationReactionNode").evaluate(el=>{el.value="";});
@@ -108,8 +109,8 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
     await importInput.setInputFiles({
       name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{invalid")
     });
-    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()===null);
-    assert.match(await page.locator("#reactionComboResult").textContent(),/بارگذاری بسته نامزد رد شد/);
+    await page.waitForFunction(()=>document.getElementById("reactionComboResult")?.textContent.includes("بارگذاری بسته نامزد رد شد"));
+    assert.equal(await page.evaluate(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()),null);
     assert.deepEqual(pageErrors,[],"browser runtime raised JavaScript errors during candidate UI workflow");
   }finally{
     if(browser)await browser.close();
