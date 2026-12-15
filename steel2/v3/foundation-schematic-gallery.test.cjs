@@ -45,7 +45,7 @@ function boot(values = {}, { nameOnly = false } = {}) {
     getElementById(id) {
       if (Object.prototype.hasOwnProperty.call(elements, id)) return elements[id];
       if (!nameOnly && Object.prototype.hasOwnProperty.call(values, id)) {
-        return { value: String(values[id]), addEventListener() {} };
+        return { value: String(values[id]), addEventListener(event, callback) { listeners[id + ":" + event] = callback; } };
       }
       return null;
     },
