@@ -57,6 +57,6 @@ test("SLS review candidates can be built and serialized but remain unverified an
 test("reaction candidate builder rejects unsupported class and incomplete analysis cases",()=>{
   const results={DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[0,1,0,0,0,0]}]}};
   const base={nodeId:"SUP-7",projectSignature:"p",combinationId:"c",loadCases:[{caseId:"DEAD_ROOF",factor:1}]};
-  assert.throws(()=>api.buildServiceCandidate(results,{...base,classification:"SERVICE"}),/SLS or ULS/);
+  assert.throws(()=>api.buildServiceCandidate(results,{...base,classification:"SERVICE"}),/classification must be explicitly SLS/);
   assert.throws(()=>api.buildServiceCandidate(results,{...base,classification:"SLS",loadCases:[{caseId:"MISSING",factor:1}]}),/not successful/);
 });
