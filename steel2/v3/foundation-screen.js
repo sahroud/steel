@@ -8,10 +8,14 @@
  */
 (function () {
  "use strict";
- function assertVerifiedSlsTransfer(meta){
-  if(!meta||meta.classification!=="SLS"||meta.status!=="verified"||typeof meta.sourceReference!=="string"||!meta.sourceReference.trim())
-   throw new Error("ترکیب دستی/تأییدنشده به کنترل فشار خاک SLS منتقل نمی‌شود؛ از بسته واکنش SLS با وضعیت verified و مرجع مستند استفاده کنید.");
-  return true;
+ function assertVerifiedSlsTransfer(pkg){
+  const api=window.SahroudFoundationReactionPackage;
+  if(!api||typeof api.toFootingServiceDemand!=="function")throw new Error("قرارداد اعتبارسنجی بسته واکنش SLS بارگذاری نشده است.");
+  if(!pkg)throw new Error("بسته واکنش SLS مستقل و تأییدشده وارد نشده است؛ ورود دستی یا ترکیب نامزد برای فشار خاک مجاز نیست.");
+  const expected={classification:"SLS"};
+  if(typeof currentProjectSignature==="function")expected.projectSignature=currentProjectSignature();
+  if(typeof nodeSelect!=="undefined"&&nodeSelect?.value)expected.nodeId=nodeSelect.value;
+  return api.toFootingServiceDemand(pkg,expected);
  }
  window.SahroudFoundationScreenGuards={assertVerifiedSlsTransfer};
  const form=document.getElementById("projectForm");
@@ -124,6 +128,19 @@
  const comboStorageKey="sahroudSteel.v3.reactionCombos";
  const comboStoreApi=window.SahroudSteelReactionComboStore;
  const currentProjectSignature=()=>comboStoreApi?comboStoreApi.signature(form.elements):"";
+ document.getElementById("foundationSlsPackageImportFile")?.addEventListener("change",async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+   if(file.size>2*1024*1024)throw Error("حجم فایل از 2 مگابایت بیشتر است.");
+   const pkg=JSON.parse(await file.text());
+   const demand=assertVerifiedSlsTransfer(pkg);
+   window.SahroudSteelVerifiedSLSReactionPackage=pkg;
+   for(const [name,val] of [["footingN",demand.N_kN],["footingMx",demand.Mx_kNm],["footingMz",demand.Mz_kNm],["footingHx",demand.Hx_kN],["footingMy",demand.My_kNm],["footingHz",demand.Hz_kN]])form.elements.namedItem(name).value=String(val);
+   if(reactionOutput)reactionOutput.textContent="بسته SLS مستقل اعتبارسنجی شد؛ گره "+demand.nodeId+" | ترکیب "+demand.combinationId+" | مرجع "+pkg.sourceReference+". مقادیر خدمت از بسته وارد شدند. اعتبار واقعی بازبینی باید خارج از نرم‌افزار احراز شود.";
+   if(output)output.textContent="بسته SLS تأییدشده بارگذاری شد؛ برای غربال مقدماتی فشار زیر پی، کنترل را اجرا کنید.";
+  }catch(err){window.SahroudSteelVerifiedSLSReactionPackage=null;if(reactionOutput)reactionOutput.textContent="بسته SLS رد شد: "+err.message;}
+  finally{e.target.value="";}
+ });
  const storedCombos=comboStoreApi?comboStoreApi.load(window.localStorage,comboStorageKey,currentProjectSignature()):[];
  const persistStoredCombos=()=>comboStoreApi?comboStoreApi.save(window.localStorage,comboStorageKey,currentProjectSignature(),storedCombos):false;
  if(storedCombos.length&&comboList){
@@ -734,6 +751,10 @@
  form.addEventListener("change",e=>{if(isFootingInput(e.target))clearFootingResults();});
  button.addEventListener("click",()=>{
   try{
+   const slsDemand=assertVerifiedSlsTransfer(window.SahroudSteelVerifiedSLSReactionPackage);
+   const close=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(b));
+   const transferred=[["footingN",slsDemand.N_kN],["footingMx",slsDemand.Mx_kNm],["footingMz",slsDemand.Mz_kNm],["footingHx",slsDemand.Hx_kN],["footingMy",slsDemand.My_kNm],["footingHz",slsDemand.Hz_kN]];
+   for(const [name,expected] of transferred)if(!close(value(name),expected))throw Error("ورودی "+name+" پس از انتقال با بسته SLS تأییدشده و ترکیب "+slsDemand.combinationId+" تطابق ندارد؛ بسته را دوباره بارگذاری کنید.");
    const B=value("footingWidth"),L=value("footingLength"),qa=value("soilQa");
    const N=value("footingN"),Mx=value("footingMx"),Mz=value("footingMz");
    const HxRaw=value("footingHx"),HzRaw=value("footingHz"),MyRaw=value("footingMy");
