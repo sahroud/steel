@@ -1,6 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const { spawn } = require("node:child_process");
 const { chromium } = require("playwright");
 
@@ -216,6 +217,11 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     await page.locator("#projectAuditBtn").click();
     const auditDownload = await auditDownloadPromise;
     assert.equal(auditDownload.suggestedFilename(), "sahroud-steel-input-audit.txt");
+    const auditDownloadPath = await auditDownload.path();
+    assert.ok(auditDownloadPath, "audit report download did not produce a readable file");
+    const auditFileContent = fs.readFileSync(auditDownloadPath, "utf8");
+    assert.match(auditFileContent, /گزارش ممیزی ورودی و دامنه طراحی SAHROUD STEEL V3/);
+    assert.match(auditFileContent, /این گزارش ممیزی ورودی و دامنه نرم‌افزار است؛ محاسبه، طراحی یا تأیید ایمنی سازه محسوب نمی‌شود/);
     assert.ok((await page.locator("#projectAuditResult").textContent()).includes("گزارش ممیزی ورودی"));
     assert.deepEqual(pageErrors, [], "browser runtime raised JavaScript errors");
   } finally {
