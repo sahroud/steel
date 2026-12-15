@@ -751,14 +751,15 @@
   const anchorageStatus=document.getElementById("foundationAnchorageStatus");
   if(anchorageStatus)anchorageStatus.textContent="ورودی مهاری تغییر کرده است؛ ممیزی را دوباره اجرا کنید.";
  };
- form.addEventListener("input",e=>{
-  if(isFootingInput(e.target))clearFootingResults();
-  else if(e.target?.id!=="foundationSlsPackageImportFile"&&window.SahroudSteelVerifiedSLSReactionPackage){window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;if(reactionOutput)reactionOutput.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ بسته SLS قبلی منقضی شد و باید دوباره بارگذاری شود." ;}
- });
- form.addEventListener("change",e=>{
-  if(isFootingInput(e.target))clearFootingResults();
-  else if(window.SahroudSteelVerifiedSLSReactionPackage){window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;if(reactionOutput)reactionOutput.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ بسته SLS قبلی منقضی شد و باید دوباره بارگذاری شود." ;}
- });
+ const invalidateSlsPackageIfProjectChanged=target=>{
+  const name=String(target?.name||"");
+  if(target?.id!=="foundationSlsPackageImportFile"&&!reactionTransferFields.has(name)&&window.SahroudSteelVerifiedSLSReactionPackage){
+   window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;
+   if(reactionOutput)reactionOutput.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ بسته SLS قبلی منقضی شد و باید دوباره بارگذاری شود.";
+  }
+ };
+ form.addEventListener("input",e=>{if(isFootingInput(e.target))clearFootingResults();invalidateSlsPackageIfProjectChanged(e.target);});
+ form.addEventListener("change",e=>{if(isFootingInput(e.target))clearFootingResults();invalidateSlsPackageIfProjectChanged(e.target);});
  button.addEventListener("click",()=>{
   try{
    const slsDemand=assertVerifiedSlsTransfer(window.SahroudSteelVerifiedSLSReactionPackage);
