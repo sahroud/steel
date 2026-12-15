@@ -206,6 +206,7 @@
     createdAt:new Date().toISOString()
    });
    window.SahroudSteelCandidateULSReactionPackage=pkg;
+   window.SahroudSteelCandidateReactionPackage=pkg;
    comboOut.textContent="بسته نامزد ULS ساخته شد؛ وضعیت آن UNVERIFIED است و برای کنترل مقاومت قابل انتقال نیست.\n"+
     "گره: "+pkg.nodeId+" | ترکیب: "+pkg.combinationId+"\n"+
     "واکنش‌ها (kN و kN.m): "+pkg.reaction.values.map((v,i)=>api.COMPONENTS[i]+"="+fmt(v)).join(" | ")+"\n"+
