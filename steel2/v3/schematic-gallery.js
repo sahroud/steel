@@ -58,7 +58,8 @@
  function drawFootingPlan(){
   const svg=document.getElementById("galleryFootingPlanPreview"),status=document.getElementById("galleryFootingStatus");
   if(!svg)return;
-  const get=id=>{const e=document.getElementById(id);return e?String(e.value).trim():"";};
+  const form=document.getElementById("projectForm");
+  const get=id=>{const e=document.getElementById(id)||form?.elements.namedItem(id);return e?String(e.value).trim():"";};
   const n={B:Number(get("footingWidth"))*1000,L:Number(get("footingLength"))*1000,cB:Number(get("footingSideCoverB")),cL:Number(get("footingSideCoverL")),dx:Number(get("footingBarDiaX")),sx:Number(get("footingBarSpacingX")),dz:Number(get("footingBarDiaZ")),sz:Number(get("footingBarSpacingZ"))};
   if(!Object.values(n).every(Number.isFinite)||n.B<=0||n.L<=0||n.cB<0||n.cL<0||n.dx<=0||n.dz<=0||n.sx<=0||n.sz<=0||2*n.cB>=n.B||2*n.cL>=n.L){drawPlanPlaceholder(svg,status);return;}
   const W=440,H=300,scale=Math.min(W/(n.B+100),H/(n.L+100)),bw=n.B*scale,lh=n.L*scale,x0=(640-bw)/2,y0=(350-lh)/2+22;
@@ -79,11 +80,12 @@
   const ly=y0+lh/2,lz=el("text",{x:x0+bw+18,y:ly,"text-anchor":"middle",fill:"#526b77","font-size":13,transform:"rotate(90 "+(x0+bw+18)+" "+ly+")"});lz.textContent="L = "+(n.L/1000).toFixed(2)+" m";
   if(status)status.textContent="نمای صرفاً شماتیک بر اساس ورودی‌ها: "+countX+" خط X و "+countZ+" خط Z. فاصله واقعی خطوط از تقسیم مساوی محدوده مفید محاسبه شده و ممکن است از فاصله هدف کمتر باشد؛ کنترل As، لایه‌ها، مهاری، پانچ و ضوابط اجرا از این تصویر نتیجه نمی‌شود.";
  }
- ["footingWidth","footingLength","footingSideCoverB","footingSideCoverL","footingBarDiaX","footingBarSpacingX","footingBarDiaZ","footingBarSpacingZ","columnWidthX","columnWidthZ"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawFootingPlan));
+ ["footingWidth","footingLength","footingSideCoverB","footingSideCoverL","footingBarDiaX","footingBarSpacingX","footingBarDiaZ","footingBarSpacingZ","columnWidthX","columnWidthZ"].forEach(id=>(document.getElementById(id)||document.getElementById("projectForm")?.elements.namedItem(id))?.addEventListener("input",drawFootingPlan));
  document.getElementById("schematicNext")?.addEventListener("click",drawFootingPlan);document.getElementById("schematicPrev")?.addEventListener("click",drawFootingPlan);dots.forEach(d=>d.addEventListener("click",drawFootingPlan));drawFootingPlan();
  function drawFootingSection(){
   const svg=document.getElementById("galleryFootingSectionPreview"),status=document.getElementById("galleryFootingSectionStatus");if(!svg)return;
-  const get=id=>{const e=document.getElementById(id);return e?String(e.value).trim():"";};
+  const form=document.getElementById("projectForm");
+  const get=id=>{const e=document.getElementById(id)||form?.elements.namedItem(id);return e?String(e.value).trim():"";};
   const n={h:Number(get("footingThickness"))*1000,cover:Number(get("footingRebarCover")),gap:Number(get("footingLayerClearGap")),topCover:Number(get("footingTopCover")),dx:Number(get("footingBarDiaX")),dz:Number(get("footingBarDiaZ")),axis:get("footingBottomLayerAxis")};
   if(![n.h,n.cover,n.gap,n.topCover,n.dx,n.dz].every(Number.isFinite)||n.h<=0||n.cover<0||n.gap<0||n.topCover<0||n.dx<=0||n.dz<=0||!["X","Z"].includes(n.axis)){drawSectionPlaceholder(svg,status);return;}
   const bottomDia=n.axis==="X"?n.dx:n.dz,topDia=n.axis==="X"?n.dz:n.dx;
@@ -105,7 +107,7 @@
   if(status)status.textContent=statusText;
   if(!fits){el("rect",{x:x-5,y:y-5,width:w+10,height:h+10,fill:"none",stroke:"#c0392b","stroke-width":3,"stroke-dasharray":"7 5"});}
  }
- ["footingThickness","footingRebarCover","footingLayerClearGap","footingTopCover","footingBarDiaX","footingBarDiaZ","footingBottomLayerAxis"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawFootingSection));
+ ["footingThickness","footingRebarCover","footingLayerClearGap","footingTopCover","footingBarDiaX","footingBarDiaZ","footingBottomLayerAxis"].forEach(id=>(document.getElementById(id)||document.getElementById("projectForm")?.elements.namedItem(id))?.addEventListener("input",drawFootingSection));
  ["footingBottomLayerAxis"].forEach(id=>document.getElementById(id)?.addEventListener("change",drawFootingSection));
  document.getElementById("schematicNext")?.addEventListener("click",drawFootingSection);document.getElementById("schematicPrev")?.addEventListener("click",drawFootingSection);dots.forEach(d=>d.addEventListener("click",drawFootingSection));drawFootingSection();
 
