@@ -150,7 +150,15 @@
   if(![demand.Mx_kNm,demand.Mz_kNm,demand.Hx_kN,demand.My_kNm,demand.Hz_kN].every(finite))throw new Error("SLS footing reaction components are invalid");
   return demand;
  }
- const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,buildCandidate,buildServiceCandidate,assertCandidate,assertServiceCandidate,serializeCandidate,serializeServiceCandidate,parseCandidate,parseServiceCandidate,assertTransferable,toFootingDemand,toFootingServiceDemand};
+ let activeCandidate=null;
+ function setActiveCandidate(pkg){
+  if(!pkg||!CLASSES.includes(pkg.classification))throw new Error("active candidate must be a validated SLS or ULS package");
+  activeCandidate=pkg;
+  return activeCandidate;
+ }
+ function getActiveCandidate(){return activeCandidate;}
+ function clearActiveCandidate(){activeCandidate=null;}
+ const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,buildCandidate,buildServiceCandidate,assertCandidate,assertServiceCandidate,serializeCandidate,serializeServiceCandidate,parseCandidate,parseServiceCandidate,assertTransferable,toFootingDemand,toFootingServiceDemand,setActiveCandidate,getActiveCandidate,clearActiveCandidate};
  root.SahroudFoundationReactionPackage=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
