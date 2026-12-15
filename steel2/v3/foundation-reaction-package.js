@@ -45,10 +45,10 @@
   }
   return {valid:issues.length===0,transferable:issues.length===0,issues};
  }
- function buildCandidate(results,config){
+ function buildReviewCandidate(results,config){
   const c=config||{};
   if(!results||typeof results!=="object"||!nonBlank(c.nodeId)||!nonBlank(c.projectSignature)||!nonBlank(c.combinationId))throw Error("candidate context is incomplete");
-  const classification=c.classification||"ULS";
+  const classification=c.classification;
   if(!CLASSES.includes(classification))throw Error("candidate classification must be explicitly SLS or ULS");
   if(!Array.isArray(c.loadCases)||!c.loadCases.length)throw Error("candidate load cases are required");
   const seenCases=new Set();
@@ -76,9 +76,9 @@
    sourceReference:"Generated from current V3 analysis results and user-entered factors; code combination basis not verified",
    createdAt:nonBlank(c.createdAt)?c.createdAt:new Date().toISOString()};
  }
- function assertCandidate(pkg){
+ function assertReviewCandidate(pkg,classification){
   if(!pkg||typeof pkg!=="object"||Array.isArray(pkg))throw Error("candidate package must be an object");
-  if(pkg.schema!==SCHEMA||!CLASSES.includes(pkg.classification))throw Error("only a V3 SLS or ULS candidate package can be archived");
+  if(pkg.schema!==SCHEMA||pkg.classification!==classification)throw Error("only a V3 "+classification+" candidate package can be archived");
   if(pkg.signConvention!==SIGN_CONVENTION)throw Error("candidate sign convention is missing or unsupported");
   if(!pkg.verification||pkg.verification.status!=="UNVERIFIED"||pkg.verification.independentReview!==false)
    throw Error("only explicitly UNVERIFIED candidates can be archived or imported");
@@ -104,6 +104,12 @@
   let pkg;
   try{pkg=JSON.parse(text);}catch(e){throw Error("candidate JSON is invalid: "+e.message);}
   return assertCandidate(pkg);
+ }
+ function parseServiceCandidate(text){
+  if(typeof text!=="string"||!text.trim())throw Error("candidate JSON text is empty");
+  let pkg;
+  try{pkg=JSON.parse(text);}catch(e){throw Error("candidate JSON is invalid: "+e.message);}
+  return assertServiceCandidate(pkg);
  }
  function assertTransferable(pkg,expected){
   const result=validate(pkg,expected);
@@ -131,7 +137,7 @@
   if(![demand.Mx_kNm,demand.Mz_kNm,demand.Hx_kN,demand.My_kNm,demand.Hz_kN].every(finite))throw new Error("SLS footing reaction components are invalid");
   return demand;
  }
- const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,buildCandidate,assertCandidate,serializeCandidate,parseCandidate,assertTransferable,toFootingDemand,toFootingServiceDemand};
+ const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,buildCandidate,buildServiceCandidate,assertCandidate,assertServiceCandidate,serializeCandidate,serializeServiceCandidate,parseCandidate,parseServiceCandidate,assertTransferable,toFootingDemand,toFootingServiceDemand};
  root.SahroudFoundationReactionPackage=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
