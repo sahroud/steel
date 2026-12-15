@@ -23,7 +23,12 @@
   const download=document.getElementById("memberReadinessReportDownload");
   const print=document.getElementById("memberReadinessReportPrint");
   const status=document.getElementById("memberReadinessReportStatus");
-  const getHtml=()=>buildReport(root.SahroudSteelV3MemberReadiness,root.SahroudSteelV3ProjectMeta);
+  const getHtml=()=>{
+   const form=document.getElementById("projectForm");
+   const value=name=>String(form?.elements?.namedItem(name)?.value??"").trim();
+   const project={...(root.SahroudSteelV3ProjectMeta||{}),name:value("projectName")||root.SahroudSteelV3ProjectMeta?.name||"SAHROUD STEEL",city:value("city"),span:value("span"),length:value("length"),columnHeight:value("columnHeight")};
+   return buildReport(root.SahroudSteelV3MemberReadiness,project);
+  };
   if(download)download.addEventListener("click",()=>{
    try{const blob=new Blob([getHtml()],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sahroud-member-readiness-report.html";a.hidden=true;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1500);if(status)status.textContent="گزارش HTML ذخیره شد؛ برای PDF آن را باز و چاپ کنید.";}
    catch(error){if(status)status.textContent="تولید گزارش ناموفق: "+error.message;}
