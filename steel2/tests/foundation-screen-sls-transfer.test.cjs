@@ -67,10 +67,16 @@ test("reaction candidate builder rejects unsupported class and incomplete analys
   assert.throws(()=>api.buildServiceCandidate(results,{...base,classification:"SLS",loadCases:[{caseId:"MISSING",factor:1}]}),/not successful/);
 });
 
-test("active candidate selection follows latest SLS/ULS build or import and clears stale candidates",()=>{
+
+test("active candidate selection validates packages and follows latest SLS/ULS build or import",()=>{
   api.clearActiveCandidate();
-  const make=(classification,id)=>({schema:api.SCHEMA,classification,combinationId:id,verification:{status:"UNVERIFIED",independentReview:false}});
-  const sls=make("SLS","SLS-1"),uls=make("ULS","ULS-1");
+  const results={CASE:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[1000,120000,1500,3000,24000,4000]}]}};
+  const build=(classification,id)=> {
+    const config={classification,nodeId:"SUP-7",projectSignature:"project:active:v3",combinationId:id,
+      loadCases:[{caseId:"CASE",factor:1}],analysisId:"analysis-active",analysisVersion:"v3",createdAt:"2026-12-15T00:00:00Z"};
+    return classification==="SLS"?api.buildServiceCandidate(results,config):api.buildCandidate(results,config);
+  };
+  const sls=build("SLS","SLS-1"),uls=build("ULS","ULS-1");
   assert.equal(api.getActiveCandidate(),null);
   api.setActiveCandidate(sls);
   assert.equal(api.getActiveCandidate(),sls);
@@ -78,12 +84,13 @@ test("active candidate selection follows latest SLS/ULS build or import and clea
   assert.equal(api.getActiveCandidate(),uls);
   api.setActiveCandidate(sls);
   assert.equal(api.getActiveCandidate(),sls);
-  // Import uses the same setter; the imported package becomes the sole active package.
+  // Import path uses the same validated setter and replaces the active package.
   api.setActiveCandidate(uls);
   assert.equal(api.getActiveCandidate(),uls);
   api.clearActiveCandidate();
   assert.equal(api.getActiveCandidate(),null);
   assert.throws(()=>api.setActiveCandidate({classification:"OTHER"}),/SLS or ULS/);
+  assert.throws(()=>api.setActiveCandidate({...sls,verification:{status:"VERIFIED",independentReview:true}}),/UNVERIFIED/);
   assert.equal(sls.verification.status,"UNVERIFIED");
   assert.equal(uls.verification.status,"UNVERIFIED");
 });
