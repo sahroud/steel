@@ -17,7 +17,15 @@
   if(window.SahroudSteelVerifiedSLSNodeId)expected.nodeId=window.SahroudSteelVerifiedSLSNodeId;
   return api.toFootingServiceDemand(pkg,expected);
  }
- window.SahroudFoundationScreenGuards={assertVerifiedSlsTransfer};
+ function assertSlsImportContext(pkg,projectSignature,nodeId){
+  if(!projectSignature)throw Error("project signature is required for SLS import");
+  if(!nodeId)throw Error("selected support node is required for SLS import");
+  if(String(pkg?.nodeId||"")!==String(nodeId))throw Error("SLS package support node does not match the selected project node");
+  window.SahroudSteelVerifiedSLSProjectSignature=projectSignature;
+  window.SahroudSteelVerifiedSLSNodeId=nodeId;
+  return assertVerifiedSlsTransfer(pkg);
+ }
+ window.SahroudFoundationScreenGuards={assertVerifiedSlsTransfer,assertSlsImportContext};
  const form=document.getElementById("projectForm");
  const button=document.getElementById("foundationScreenBtn");
  const output=document.getElementById("foundationScreenResult");
@@ -140,9 +148,7 @@
    if(!selectedNode)throw Error("ابتدا تحلیل را اجرا و گره تکیه‌گاهی مقصد را انتخاب کنید.");
    const pkg=JSON.parse(await file.text());
    if(String(pkg.nodeId||"")!==selectedNode)throw Error("گره بسته SLS با گره انتخاب‌شده در پروژه یکسان نیست.");
-   window.SahroudSteelVerifiedSLSProjectSignature=projectSignature;
-   window.SahroudSteelVerifiedSLSNodeId=selectedNode;
-   const demand=assertVerifiedSlsTransfer(pkg);
+   const demand=assertSlsImportContext(pkg,projectSignature,selectedNode);
    window.SahroudSteelVerifiedSLSReactionPackage=pkg;
    for(const [name,val] of [["footingN",demand.N_kN],["footingMx",demand.Mx_kNm],["footingMz",demand.Mz_kNm],["footingHx",demand.Hx_kN],["footingMy",demand.My_kNm],["footingHz",demand.Hz_kN]])form.elements.namedItem(name).value=String(val);
    if(reactionOutput)reactionOutput.textContent="بسته SLS مستقل اعتبارسنجی شد؛ گره "+demand.nodeId+" | ترکیب "+demand.combinationId+" | مرجع "+pkg.sourceReference+". مقادیر خدمت از بسته وارد شدند. اعتبار واقعی بازبینی باید خارج از نرم‌افزار احراز شود.";
