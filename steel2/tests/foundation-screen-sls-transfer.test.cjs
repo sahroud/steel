@@ -37,7 +37,7 @@ test("SLS review candidates can be built and serialized but remain unverified an
     DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[1000,120000,1500,3000,24000,4000]}]},
     LIVE_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[500,30000,0,500,0,1000]}]}
   };
-  const candidate=api.buildCandidate(results,{
+  const candidate=api.buildServiceCandidate(results,{
     classification:"SLS",nodeId:"SUP-7",projectSignature:"project:sls:v3",
     combinationId:"SLS-SERVICE-01",
     loadCases:[{caseId:"DEAD_ROOF",factor:1},{caseId:"LIVE_ROOF",factor:0.3}],
@@ -47,7 +47,7 @@ test("SLS review candidates can be built and serialized but remain unverified an
   assert.equal(candidate.verification.status,"UNVERIFIED");
   assert.equal(candidate.verification.independentReview,false);
   assert.deepEqual(candidate.reaction.values,[1.15,129,1.5,3.15,24,4.3]);
-  const restored=api.parseCandidate(api.serializeCandidate(candidate));
+  const restored=api.parseServiceCandidate(api.serializeServiceCandidate(candidate));
   assert.equal(restored.classification,"SLS");
   assert.equal(restored.verification.status,"UNVERIFIED");
   assert.throws(()=>api.toFootingServiceDemand(restored),/not transferable/);
@@ -57,6 +57,6 @@ test("SLS review candidates can be built and serialized but remain unverified an
 test("reaction candidate builder rejects unsupported class and incomplete analysis cases",()=>{
   const results={DEAD_ROOF:{success:true,equilibrium:{ok:true},supportReactionsAll:[{nodeId:"SUP-7",values:[0,1,0,0,0,0]}]}};
   const base={nodeId:"SUP-7",projectSignature:"p",combinationId:"c",loadCases:[{caseId:"DEAD_ROOF",factor:1}]};
-  assert.throws(()=>api.buildCandidate(results,{...base,classification:"SERVICE"}),/SLS or ULS/);
-  assert.throws(()=>api.buildCandidate(results,{...base,classification:"SLS",loadCases:[{caseId:"MISSING",factor:1}]}),/not successful/);
+  assert.throws(()=>api.buildServiceCandidate(results,{...base,classification:"SERVICE"}),/SLS or ULS/);
+  assert.throws(()=>api.buildServiceCandidate(results,{...base,classification:"SLS",loadCases:[{caseId:"MISSING",factor:1}]}),/not successful/);
 });
