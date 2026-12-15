@@ -102,6 +102,7 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
     await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()===null);
     assert.match(await page.locator("#reactionComboResult").textContent(),/ساخت بسته نامزد ناموفق/);
 
+    await page.locator("#foundationReactionNode").selectOption("SUP-7");
     await page.locator("#reactionComboBuildSlsCandidate").click();
     await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="SLS");
     await importInput.setInputFiles({
