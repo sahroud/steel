@@ -28,7 +28,9 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
     const cases=["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT","WIND_FROM_FRONT","WIND_FROM_REAR"];
     await page.locator("#reactionComboName").fill("BROWSER-E2E");
     for(const name of cases)await page.locator("#factor"+name).fill("1");
-    // Form edits invalidate previous analysis; seed the deterministic solver fixture only after all edits.
+    // Blur the last edited field first; its change event invalidates prior analysis.
+    await page.evaluate(()=>document.activeElement?.blur());
+    // Seed the deterministic solver fixture only after all form edits and blur events.
     await page.evaluate(cases=>{
       const select=document.getElementById("foundationReactionNode");
       select.innerHTML="";
