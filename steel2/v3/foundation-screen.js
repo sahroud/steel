@@ -789,8 +789,10 @@
    const qmax=q0+dx+dz,qmin=q0-dx-dz;
    const ex=Math.abs(Mz)/N,ez=Math.abs(Mx)/N;
    const kernX=B/6,kernZ=L/6;
-   const bearing=qmax<=qa;
    const fullContact=qmin>=0;
+   /* The linear full-contact pressure envelope is not valid once qmin is tensile. */
+   const bearing=fullContact&&qmax<=qa;
+   const bearingStatus=!fullContact?"قابل تأیید نیست؛ qmin منفی است و تحلیل تماس جزئی لازم است":qmax<=qa?"قبول در این غربال":"رد؛ ابعاد/بار/ظرفیت خاک باید بازبینی شود";
    /* Rectangular kern under biaxial bending: 6|ex|/B + 6|ez|/L <= 1. */
    const kernRatio=6*ex/B+6*ez/L;
    const kern=kernRatio<=1+1e-10;
@@ -805,7 +807,7 @@
     "q میانگین: "+fmt(q0)+" kPa | q حداقل تقریبی: "+fmt(qmin)+" kPa | q حداکثر تقریبی: "+fmt(qmax)+" kPa",
     "ظرفیت مجاز واردشده: "+fmt(qa)+" kPa ("+form.elements.namedItem("soilQaBasis").value+")",
     "خروج از مرکزیت: ex=|Mz|/N="+fmt(ex)+" m ، ez=|Mx|/N="+fmt(ez)+" m",
-    "کنترل مقدماتی qmax ≤ qa: "+(bearing?"قبول در این غربال":"رد؛ ابعاد/بار/ظرفیت خاک باید بازبینی شود"),
+    "کنترل مقدماتی qmax ≤ qa: "+bearingStatus,
     "تماس فشاری کامل (qmin ≥ 0): "+(fullContact?"برقرار":"برقرار نیست؛ تحلیل تماس جزئی و طراحی ویژه لازم است"),
     "کنترل هسته مرکزی مستطیل با اثر همزمان دو خروج از مرکزیت: 6ex/B + 6ez/L = "+fmt(kernRatio)+" (حداکثر 1)؛ "+(kern?"برقرار":"برقرار نیست"),
     "حدود یک‌سوم ابعاد به‌تنهایی معیار کافی برای خمش دومحوره نیستند؛ معیار بالا باید همزمان در هر دو جهت برقرار باشد.",
