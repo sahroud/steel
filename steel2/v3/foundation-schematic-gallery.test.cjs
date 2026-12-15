@@ -83,7 +83,8 @@ test("renders a non-empty grade-beam section from valid project inputs", () => {
     gradeBeamTopBars: 3,
     gradeBeamTopBarDia: 14,
     gradeBeamBottomBars: 3,
-    gradeBeamBottomBarDia: 14
+    gradeBeamBottomBarDia: 14,
+    gradeBeamClearSpacing: 25
   });
   assert.ok(result.gradeSvg.children.length > 10, "valid grade-beam inputs should render section geometry");
   assert.ok(result.gradeSvg.children.some(node => node.tagName === "path"), "continuous stirrup path should be drawn");
@@ -114,4 +115,35 @@ test("uses project dimensions and reinforcement inputs when they are valid", () 
   assert.match(result.statusSection.textContent, /فاصله آزاد واردشده/);
   assert.ok(!result.planSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
   assert.ok(!result.sectionSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
+});
+
+test("rejects grade-beam reinforcement that cannot fit within the section", () => {
+  const result = boot({
+    gradeBeamWidth: 0.5,
+    gradeBeamHeight: 0.6,
+    gradeBeamCover: 40,
+    gradeBeamStirrupDia: 10,
+    gradeBeamTopBars: 8,
+    gradeBeamTopBarDia: 25,
+    gradeBeamBottomBars: 3,
+    gradeBeamBottomBarDia: 14,
+    gradeBeamClearSpacing: 25
+  });
+  assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("غیر اجرایی")), "overcrowded bars must not be presented as a valid section");
+  assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("جا نمی‌گیرد")), "placeholder must explain the geometric fit failure");
+});
+
+test("rejects missing clear-spacing input rather than silently drawing reinforcement", () => {
+  const result = boot({
+    gradeBeamWidth: 0.5,
+    gradeBeamHeight: 0.6,
+    gradeBeamCover: 40,
+    gradeBeamStirrupDia: 10,
+    gradeBeamTopBars: 3,
+    gradeBeamTopBarDia: 14,
+    gradeBeamBottomBars: 3,
+    gradeBeamBottomBarDia: 14
+  });
+  assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
+  assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("فاصله آزاد")));
 });
