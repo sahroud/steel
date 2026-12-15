@@ -27,11 +27,19 @@ function boot(values = {}, { nameOnly = false } = {}) {
     addEventListener() {}
   };
   const listeners = {};
-  const projectForm = { elements: { namedItem(name) {
-    return Object.prototype.hasOwnProperty.call(values, name)
-      ? { value: String(values[name]), addEventListener(event, callback) { listeners[name + ":" + event] = callback; } }
-      : null;
-  } } };
+  const fields = {};
+  const field = name => {
+    if (!Object.prototype.hasOwnProperty.call(values, name)) return null;
+    if (!fields[name]) {
+      fields[name] = {
+        get value() { return String(values[name]); },
+        set value(next) { values[name] = next; },
+        addEventListener(event, callback) { listeners[name + ":" + event] = callback; }
+      };
+    }
+    return fields[name];
+  };
+  const projectForm = { elements: { namedItem: field } };
   const elements = {
     schematicViewport: viewport,
     galleryFootingPlanPreview: planSvg,
@@ -44,9 +52,7 @@ function boot(values = {}, { nameOnly = false } = {}) {
   const document = {
     getElementById(id) {
       if (Object.prototype.hasOwnProperty.call(elements, id)) return elements[id];
-      if (!nameOnly && Object.prototype.hasOwnProperty.call(values, id)) {
-        return { value: String(values[id]), addEventListener(event, callback) { listeners[id + ":" + event] = callback; } };
-      }
+      if (!nameOnly) return field(id);
       return null;
     },
     querySelectorAll() { return []; },
