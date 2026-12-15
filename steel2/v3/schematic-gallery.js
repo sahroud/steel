@@ -194,8 +194,8 @@
   const topY=y+(n.c+n.ds+n.dt/2)*scale,bottomY=y+h-(n.c+n.ds+n.db/2)*scale;
   const drawBars=(count,yy,diam,color)=>{
    const r=Math.max(3,diam*scale/2),span=(n.b-2*(n.c+n.ds+diam/2))*scale;
-   const start=320-span/2;
-   for(let i=0;i<count;i++){const xx=count===1?320:start+span*i/(count-1);el("circle",{cx:xx,cy:yy,r,fill:color,stroke:color==="#c34b3f"?"#8d3029":"#174d79","stroke-width":1});}
+   const centerX=x+w/2,start=centerX-span/2;
+   for(let i=0;i<count;i++){const xx=count===1?centerX:start+span*i/(count-1);el("circle",{cx:xx,cy:yy,r,fill:color,stroke:color==="#c34b3f"?"#8d3029":"#174d79","stroke-width":1});}
   };
   drawBars(n.nt,topY,n.dt,"#c34b3f");drawBars(n.nb,bottomY,n.db,"#236eaa");
   text(320,25,"مقطع شماتیک شناژ و آرایش میلگردها","middle","#294b5c",17);
