@@ -13,8 +13,8 @@
   if(!api||typeof api.toFootingServiceDemand!=="function")throw new Error("قرارداد اعتبارسنجی بسته واکنش SLS بارگذاری نشده است.");
   if(!pkg)throw new Error("بسته واکنش SLS مستقل و تأییدشده وارد نشده است؛ ورود دستی یا ترکیب نامزد برای فشار خاک مجاز نیست.");
   const expected={classification:"SLS"};
-  if(typeof currentProjectSignature==="function")expected.projectSignature=currentProjectSignature();
-  if(typeof nodeSelect!=="undefined"&&nodeSelect?.value)expected.nodeId=nodeSelect.value;
+  if(window.SahroudSteelVerifiedSLSProjectSignature)expected.projectSignature=window.SahroudSteelVerifiedSLSProjectSignature;
+  if(window.SahroudSteelVerifiedSLSNodeId)expected.nodeId=window.SahroudSteelVerifiedSLSNodeId;
   return api.toFootingServiceDemand(pkg,expected);
  }
  window.SahroudFoundationScreenGuards={assertVerifiedSlsTransfer};
@@ -135,12 +135,14 @@
   try{
    if(file.size>2*1024*1024)throw Error("حجم فایل از 2 مگابایت بیشتر است.");
    const pkg=JSON.parse(await file.text());
+   window.SahroudSteelVerifiedSLSProjectSignature=currentProjectSignature();
+   window.SahroudSteelVerifiedSLSNodeId=nodeSelect?.value||"";
    const demand=assertVerifiedSlsTransfer(pkg);
    window.SahroudSteelVerifiedSLSReactionPackage=pkg;
    for(const [name,val] of [["footingN",demand.N_kN],["footingMx",demand.Mx_kNm],["footingMz",demand.Mz_kNm],["footingHx",demand.Hx_kN],["footingMy",demand.My_kNm],["footingHz",demand.Hz_kN]])form.elements.namedItem(name).value=String(val);
    if(reactionOutput)reactionOutput.textContent="بسته SLS مستقل اعتبارسنجی شد؛ گره "+demand.nodeId+" | ترکیب "+demand.combinationId+" | مرجع "+pkg.sourceReference+". مقادیر خدمت از بسته وارد شدند. اعتبار واقعی بازبینی باید خارج از نرم‌افزار احراز شود.";
    if(output)output.textContent="بسته SLS تأییدشده بارگذاری شد؛ برای غربال مقدماتی فشار زیر پی، کنترل را اجرا کنید.";
-  }catch(err){window.SahroudSteelVerifiedSLSReactionPackage=null;if(reactionOutput)reactionOutput.textContent="بسته SLS رد شد: "+err.message;}
+  }catch(err){window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;if(reactionOutput)reactionOutput.textContent="بسته SLS رد شد: "+err.message;}
   finally{e.target.value="";}
  });
  const storedCombos=comboStoreApi?comboStoreApi.load(window.localStorage,comboStorageKey,currentProjectSignature()):[];
@@ -749,8 +751,14 @@
   const anchorageStatus=document.getElementById("foundationAnchorageStatus");
   if(anchorageStatus)anchorageStatus.textContent="ورودی مهاری تغییر کرده است؛ ممیزی را دوباره اجرا کنید.";
  };
- form.addEventListener("input",e=>{if(isFootingInput(e.target))clearFootingResults();});
- form.addEventListener("change",e=>{if(isFootingInput(e.target))clearFootingResults();});
+ form.addEventListener("input",e=>{
+  if(isFootingInput(e.target))clearFootingResults();
+  else if(window.SahroudSteelVerifiedSLSReactionPackage){window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;if(reactionOutput)reactionOutput.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ بسته SLS قبلی منقضی شد و باید دوباره بارگذاری شود." ;}
+ });
+ form.addEventListener("change",e=>{
+  if(isFootingInput(e.target))clearFootingResults();
+  else if(window.SahroudSteelVerifiedSLSReactionPackage){window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;if(reactionOutput)reactionOutput.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ بسته SLS قبلی منقضی شد و باید دوباره بارگذاری شود." ;}
+ });
  button.addEventListener("click",()=>{
   try{
    const slsDemand=assertVerifiedSlsTransfer(window.SahroudSteelVerifiedSLSReactionPackage);
