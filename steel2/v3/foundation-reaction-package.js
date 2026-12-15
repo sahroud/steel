@@ -96,8 +96,21 @@
    throw Error("candidate provenance is incomplete");
   return pkg;
  }
+ function assertCandidate(pkg){return assertReviewCandidate(pkg,"ULS");}
+ function assertServiceCandidate(pkg){return assertReviewCandidate(pkg,"SLS");}
+ function buildCandidate(results,config){
+  if(!config||config.classification!=="ULS")throw Error("candidate classification must be explicitly ULS");
+  return buildReviewCandidate(results,config);
+ }
+ function buildServiceCandidate(results,config){
+  if(!config||config.classification!=="SLS")throw Error("candidate classification must be explicitly SLS");
+  return buildReviewCandidate(results,config);
+ }
  function serializeCandidate(pkg){
   return JSON.stringify(assertCandidate(pkg),null,2);
+ }
+ function serializeServiceCandidate(pkg){
+  return JSON.stringify(assertServiceCandidate(pkg),null,2);
  }
  function parseCandidate(text){
   if(typeof text!=="string"||!text.trim())throw Error("candidate JSON text is empty");
