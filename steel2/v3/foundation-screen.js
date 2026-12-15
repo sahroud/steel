@@ -208,7 +208,7 @@
    const api=window.SahroudFoundationReactionPackage;
    if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
    const loadCases=comboCases.map(caseId=>({caseId,factor:r.factors[caseId]}));
-   const pkg=api.buildCandidate(window.SahroudSteelV3AnalysisResults,{
+   const pkg=api.buildServiceCandidate(window.SahroudSteelV3AnalysisResults,{
     classification:"SLS",nodeId:r.nodeId,projectSignature:currentProjectSignature(),
     combinationId:r.name,loadCases,analysisId:"V3-current-session",analysisVersion:"V3 linear first-order",
     createdAt:new Date().toISOString()
@@ -227,7 +227,7 @@
    const api=window.SahroudFoundationReactionPackage;
    const pkg=window.SahroudSteelCandidateReactionPackage||window.SahroudSteelCandidateULSReactionPackage;
    if(!api||!pkg)throw Error("ابتدا بسته نامزد SLS یا ULS را بسازید یا از فایل بارگذاری کنید.");
-   const json=api.serializeCandidate(pkg);
+   const json=pkg.classification==="SLS"?api.serializeServiceCandidate(pkg):api.serializeCandidate(pkg);
    const blob=new Blob([json],{type:"application/json;charset=utf-8"});
    const url=URL.createObjectURL(blob);
    const a=document.createElement("a");
@@ -246,7 +246,9 @@
    if(file.size>2*1024*1024)throw Error("حجم فایل از 2 مگابایت بیشتر است.");
    const api=window.SahroudFoundationReactionPackage;
    if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
-   const pkg=api.parseCandidate(await file.text());
+   const rawText=await file.text();
+   const rawPackage=JSON.parse(rawText);
+   const pkg=rawPackage.classification==="SLS"?api.parseServiceCandidate(rawText):api.parseCandidate(rawText);
    window.SahroudSteelCandidateReactionPackage=pkg;
    if(pkg.classification==="ULS")window.SahroudSteelCandidateULSReactionPackage=pkg;
    if(pkg.classification==="SLS")window.SahroudSteelCandidateSLSReactionPackage=pkg;
