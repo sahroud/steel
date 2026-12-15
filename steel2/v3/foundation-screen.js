@@ -127,7 +127,9 @@
  const envelopeOut=document.getElementById("reactionComboEnvelopeResult");
  const comboStorageKey="sahroudSteel.v3.reactionCombos";
  const comboStoreApi=window.SahroudSteelReactionComboStore;
- const currentProjectSignature=()=>comboStoreApi?comboStoreApi.signature(form.elements):"";
+ const reactionTransferFields=new Set(["footingN","footingMx","footingMz","footingMy","footingHx","footingHz"]);
+ const projectSignatureElements=Array.from(form.elements).filter(el=>!reactionTransferFields.has(String(el.name||"")));
+ const currentProjectSignature=()=>comboStoreApi?comboStoreApi.signature(projectSignatureElements):"";
  document.getElementById("foundationSlsPackageImportFile")?.addEventListener("change",async e=>{
   const file=e.target.files?.[0];if(!file)return;
   try{
