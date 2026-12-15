@@ -46,7 +46,15 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
     },cases);
 
     await page.locator("#reactionComboBuildCandidate").click();
-    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="ULS");
+    await page.waitForTimeout(100);
+    const buildDebug=await page.evaluate(()=>({
+      active:window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification||null,
+      message:document.getElementById("reactionComboResult")?.textContent||"",
+      node:document.getElementById("foundationReactionNode")?.value||"",
+      analysisAvailable:!!window.SahroudSteelV3AnalysisResults,
+      cases:Object.keys(window.SahroudSteelV3AnalysisResults||{})
+    }));
+    assert.equal(buildDebug.active,"ULS","ULS candidate was not activated: "+JSON.stringify(buildDebug));
     const uls=await page.evaluate(()=>window.SahroudFoundationReactionPackage.getActiveCandidate());
     assert.equal(uls.verification.status,"UNVERIFIED");
 
