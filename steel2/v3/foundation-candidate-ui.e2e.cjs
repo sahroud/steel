@@ -69,12 +69,6 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
     });
     await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="ULS");
 
-    const exportedSls=await page.evaluate(()=>{
-      const api=window.SahroudFoundationReactionPackage;
-      return api.serializeServiceCandidate(api.getActiveCandidate().classification==="SLS"
-        ?api.getActiveCandidate()
-        :window.__e2eSlsCandidate);
-    }).catch(()=>null);
     // Rebuild a fresh SLS candidate through the real UI before importing it.
     await page.locator("#reactionComboBuildSlsCandidate").click();
     await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="SLS");
