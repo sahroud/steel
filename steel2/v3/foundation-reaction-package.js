@@ -153,6 +153,8 @@
  let activeCandidate=null;
  function setActiveCandidate(pkg){
   if(!pkg||!CLASSES.includes(pkg.classification))throw new Error("active candidate must be a validated SLS or ULS package");
+  if(pkg.classification==="SLS")assertServiceCandidate(pkg);
+  else assertCandidate(pkg);
   activeCandidate=pkg;
   return activeCandidate;
  }
