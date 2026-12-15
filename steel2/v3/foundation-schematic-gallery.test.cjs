@@ -206,7 +206,7 @@ test("redraws grade-beam section when target clear spacing changes", () => {
   const result = boot(values);
   assert.ok(result.gradeSvg.children.some(node => node.tagName === "path"), "initial valid input should render the section");
   assert.equal(typeof result.listeners["gradeBeamClearSpacing:input"], "function", "clear spacing input must trigger a redraw");
-  values.gradeBeamClearSpacing = 100;
+  values.gradeBeamClearSpacing = 200;
   result.listeners["gradeBeamClearSpacing:input"]();
   assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("جا نمی‌گیرد")), "newly overcrowded spacing must immediately replace the drawing with a warning");
 });
