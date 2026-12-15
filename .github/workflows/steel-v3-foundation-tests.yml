@@ -15,6 +15,7 @@ on:
       - "steel2/v3/project-audit.js"
       - "steel2/v3/schematic-gallery.js"
       - "steel2/v3/foundation-schematic-gallery.test.cjs"
+      - "steel2/v3/schematic-gallery-visual.e2e.cjs"
       - "steel2/v3/app.js"
       - "steel2/v3/member-readiness-report.js"
       - "steel2/v3/member-readiness-report.test.cjs"
@@ -163,6 +164,7 @@ jobs:
           node --check steel2/v3/section-catalog.js
           node --check steel2/v3/section-catalog.test.cjs
           node --check steel2/v3/schematic-gallery.js
+          node --check steel2/v3/schematic-gallery-visual.e2e.cjs
           node --check steel2/v3/engine-geometry.js
           node --check steel2/v3/geometry-self-test.js
           node --check steel2/v3/foundation-tie-beams.js
@@ -229,6 +231,8 @@ jobs:
         run: node --test steel2/v3/member-design-pipeline.e2e.cjs
       - name: Run schematic gallery regression tests
         run: node --test steel2/v3/foundation-schematic-gallery.test.cjs
+      - name: Run responsive schematic gallery browser checks
+        run: node --test steel2/v3/schematic-gallery-visual.e2e.cjs
       - name: Run overhead crane runway geometry tests
         run: node --test steel2/v3/crane-runway-geometry.test.cjs
       - name: Run overhead crane wheel action adapter tests
