@@ -796,7 +796,8 @@
  };
  const invalidateSlsPackageIfProjectChanged=target=>{
   const name=String(target?.name||"");
-  if(target?.id!=="foundationSlsPackageImportFile"&&!reactionTransferFields.has(name)&&window.SahroudSteelVerifiedSLSReactionPackage){
+  if(!projectSignatureElements.includes(target))return;
+  if(!reactionTransferFields.has(name)&&window.SahroudSteelVerifiedSLSReactionPackage){
    window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;
    if(reactionOutput)reactionOutput.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ بسته SLS قبلی منقضی شد و باید دوباره بارگذاری شود.";
   }
