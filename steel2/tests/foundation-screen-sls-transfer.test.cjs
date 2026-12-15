@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const api=require("../v3/foundation-reaction-package.js");
 
 test("manual and unverified reactions cannot enter SLS bearing transfer; verified packages must match project",()=>{
-  global.window={document:{getElementById:()=>null},SahroudFoundationReactionPackage:api,SahroudSteelVerifiedSLSProjectSignature:"project:abc:v3"};
+  global.window={document:{getElementById:()=>null},SahroudFoundationReactionPackage:api,SahroudSteelVerifiedSLSProjectSignature:"project:abc:v3",SahroudSteelVerifiedSLSNodeId:"SUP-7"};
   global.document=global.window.document;
   delete require.cache[require.resolve("../v3/foundation-screen.js")];
   require("../v3/foundation-screen.js");
@@ -26,6 +26,12 @@ test("manual and unverified reactions cannot enter SLS bearing transfer; verifie
     nodeId:"SUP-7",combinationId:"SLS-01",projectSignature:"project:abc:v3"
   });
   assert.throws(()=>guard({...pkg,projectSignature:"other"}),/not transferable/);
+  const importContext=global.window.SahroudFoundationScreenGuards.assertSlsImportContext;
+  assert.throws(()=>importContext(pkg,"","SUP-7"),/project signature is required/);
+  assert.throws(()=>importContext(pkg,"project:abc:v3",""),/selected support node is required/);
+  assert.throws(()=>importContext(pkg,"project:abc:v3","SUP-8"),/does not match/);
+  assert.deepEqual(importContext(pkg,"project:abc:v3","SUP-7"),guard(pkg));
+  assert.throws(()=>importContext({...pkg,nodeId:"SUP-8"},"project:abc:v3","SUP-7"),/does not match/);
   assert.throws(()=>guard({...pkg,verification:{status:"UNVERIFIED",reviewer:"",reviewReference:"",independentReview:false}}),/not transferable/);
   delete global.window;
   delete global.document;
