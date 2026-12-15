@@ -185,6 +185,32 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     await page.locator("#memberReadinessReportDownload").click();
     const download = await downloadPromise;
     assert.equal(download.suggestedFilename(), "sahroud-member-readiness-report.html");
+    // Exercise the actual print button and its document payload without opening
+    // a native print dialog in headless CI. The stub records what the handler
+    // writes to the print window and confirms print() is invoked.
+    await page.evaluate(() => {
+      window.__printCapture = { opened: false, html: "", printed: false, focused: false };
+      window.open = () => {
+        window.__printCapture.opened = true;
+        return {
+          document: {
+            open() {},
+            write(html) { window.__printCapture.html = String(html); },
+            close() {}
+          },
+          focus() { window.__printCapture.focused = true; },
+          print() { window.__printCapture.printed = true; }
+        };
+      };
+    });
+    await page.locator("#memberReadinessReportPrint").click();
+    const printCapture = await page.evaluate(() => window.__printCapture);
+    assert.equal(printCapture.opened, true, "print handler did not open a print document");
+    assert.equal(printCapture.focused, true, "print document was not focused");
+    assert.equal(printCapture.printed, true, "print() was not invoked");
+    assert.match(printCapture.html, /Synthetic browser test project/);
+    assert.match(printCapture.html, /NOT_ASSESSABLE/);
+    assert.match(printCapture.html, /هیچ مقاومت، نسبت بهره‌برداری یا کنترل ظرفیت آیین‌نامه‌ای محاسبه نشده است/);
     assert.deepEqual(pageErrors, [], "browser runtime raised JavaScript errors");
   } finally {
     if (browser) await browser.close();
