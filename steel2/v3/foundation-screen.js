@@ -237,7 +237,7 @@
  document.getElementById("reactionCandidateExport")?.addEventListener("click",()=>{
   try{
    const api=window.SahroudFoundationReactionPackage;
-   const pkg=window.SahroudSteelCandidateReactionPackage||window.SahroudSteelCandidateULSReactionPackage;
+   const pkg=api?.getActiveCandidate?.();
    if(!api||!pkg)throw Error("ابتدا بسته نامزد SLS یا ULS را بسازید یا از فایل بارگذاری کنید.");
    const json=pkg.classification==="SLS"?api.serializeServiceCandidate(pkg):api.serializeCandidate(pkg);
    const blob=new Blob([json],{type:"application/json;charset=utf-8"});
