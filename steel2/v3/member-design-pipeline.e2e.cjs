@@ -181,6 +181,7 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.match(generatedReport, /NOT_ASSESSABLE/);
     assert.match(generatedReport, /هیچ مقاومت، نسبت بهره‌برداری یا کنترل ظرفیت آیین‌نامه‌ای محاسبه نشده است/);
     for (const memberId of report.memberIds) assert.ok(generatedReport.includes(memberId), `report omitted member ${memberId}`);
+    const liveProjectName = await page.locator('[name="projectName"]').inputValue();
     const downloadPromise = page.waitForEvent("download");
     await page.locator("#memberReadinessReportDownload").click();
     const download = await downloadPromise;
@@ -208,7 +209,7 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.equal(printCapture.opened, true, "print handler did not open a print document");
     assert.equal(printCapture.focused, true, "print document was not focused");
     assert.equal(printCapture.printed, true, "print() was not invoked");
-    assert.match(printCapture.html, /Synthetic browser test project/);
+    assert.ok(printCapture.html.includes(liveProjectName), "print report must use the current project name from the live form");
     assert.match(printCapture.html, /NOT_ASSESSABLE/);
     assert.match(printCapture.html, /هیچ مقاومت، نسبت بهره‌برداری یا کنترل ظرفیت آیین‌نامه‌ای محاسبه نشده است/);
     assert.deepEqual(pageErrors, [], "browser runtime raised JavaScript errors");
