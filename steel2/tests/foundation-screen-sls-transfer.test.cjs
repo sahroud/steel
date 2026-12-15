@@ -94,3 +94,80 @@ test("active candidate selection validates packages and follows latest SLS/ULS b
   assert.equal(sls.verification.status,"UNVERIFIED");
   assert.equal(uls.verification.status,"UNVERIFIED");
 });
+
+
+test("foundation screen activates the latest built or imported candidate and clears stale selection on failure",async()=>{
+  const listeners=new Map();
+  const make=(id,value="")=>({
+    id,value,textContent:"",dataset:{},files:[],disabled:false,
+    addEventListener(type,fn){listeners.set(id+":"+type,fn);}
+  });
+  const formElements=[];
+  formElements.namedItem=()=>null;
+  const form=make("projectForm");
+  form.elements=formElements;
+  const button=make("foundationScreenBtn");
+  const output=make("foundationScreenResult");
+  const ids={
+    projectForm:form,foundationScreenBtn:button,foundationScreenResult:output,
+    foundationReactionNode:make("foundationReactionNode","SUP-7"),
+    reactionComboResult:make("reactionComboResult"),
+    reactionComboName:make("reactionComboName","TEST-COMBO"),
+    reactionComboBuildCandidate:make("reactionComboBuildCandidate"),
+    reactionComboBuildSlsCandidate:make("reactionComboBuildSlsCandidate"),
+    reactionCandidateImportFile:make("reactionCandidateImportFile")
+  };
+  const cases=["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT","WIND_FROM_FRONT","WIND_FROM_REAR"];
+  for(const name of cases){
+    ids["factor"+name]=make("factor"+name,"1");
+  }
+  const results={};
+  for(const name of cases){
+    results[name]={success:true,equilibrium:{ok:true},supportReactionsAll:[{
+      nodeId:"SUP-7",values:[1000,120000,1500,3000,24000,4000]
+    }]};
+  }
+  const document={getElementById:id=>ids[id]||null};
+  global.document=document;
+  global.window={
+    document,
+    SahroudFoundationReactionPackage:api,
+    SahroudSteelV3AnalysisResults:results,
+    SahroudSteelReactionComboStore:{signature:()=>"project:ui:v3",load:()=>[],save:()=>true},
+    localStorage:{}
+  };
+  delete require.cache[require.resolve("../v3/foundation-screen.js")];
+  require("../v3/foundation-screen.js");
+
+  listeners.get("reactionComboBuildCandidate:click")();
+  assert.equal(api.getActiveCandidate().classification,"ULS");
+  assert.equal(api.getActiveCandidate().verification.status,"UNVERIFIED");
+
+  listeners.get("reactionComboBuildSlsCandidate:click")();
+  assert.equal(api.getActiveCandidate().classification,"SLS");
+  assert.equal(api.getActiveCandidate().verification.status,"UNVERIFIED");
+
+  const imported=api.buildCandidate(results,{
+    classification:"ULS",nodeId:"SUP-7",projectSignature:"project:ui:v3",
+    combinationId:"IMPORTED-ULS",loadCases:cases.map(caseId=>({caseId,factor:1})),
+    analysisId:"test-import",analysisVersion:"v3",createdAt:"2026-12-15T00:00:00Z"
+  });
+  ids.reactionCandidateImportFile.files=[{size:100,text:async()=>JSON.stringify(imported)}];
+  await listeners.get("reactionCandidateImportFile:change")();
+  assert.equal(api.getActiveCandidate().combinationId,"IMPORTED-ULS");
+  assert.equal(api.getActiveCandidate().verification.status,"UNVERIFIED");
+
+  ids.foundationReactionNode.value="";
+  listeners.get("reactionComboBuildCandidate:click")();
+  assert.equal(api.getActiveCandidate(),null);
+  assert.match(ids["reactionComboResult"].textContent,/ساخت بسته نامزد ناموفق/);
+
+  ids.reactionCandidateImportFile.files=[{size:100,text:async()=>"{invalid"}];
+  await listeners.get("reactionCandidateImportFile:change")();
+  assert.equal(api.getActiveCandidate(),null);
+  assert.match(ids["reactionComboResult"].textContent,/بارگذاری بسته نامزد رد شد/);
+
+  api.clearActiveCandidate();
+  delete global.window;
+  delete global.document;
+});
