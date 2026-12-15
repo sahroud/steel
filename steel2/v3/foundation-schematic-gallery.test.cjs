@@ -123,7 +123,7 @@ test("rejects grade-beam reinforcement that cannot fit within the section", () =
     gradeBeamHeight: 0.6,
     gradeBeamCover: 40,
     gradeBeamStirrupDia: 10,
-    gradeBeamTopBars: 8,
+    gradeBeamTopBars: 9,
     gradeBeamTopBarDia: 25,
     gradeBeamBottomBars: 3,
     gradeBeamBottomBarDia: 14,
