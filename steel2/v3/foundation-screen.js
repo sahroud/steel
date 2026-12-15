@@ -202,20 +202,40 @@
     JSON.stringify(pkg,null,2);
   }catch(e){comboOut.textContent="ساخت بسته نامزد ناموفق: "+e.message;}
  });
+ document.getElementById("reactionComboBuildSlsCandidate")?.addEventListener("click",()=>{
+  try{
+   const r=getCombo();
+   const api=window.SahroudFoundationReactionPackage;
+   if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
+   const loadCases=comboCases.map(caseId=>({caseId,factor:r.factors[caseId]}));
+   const pkg=api.buildCandidate(window.SahroudSteelV3AnalysisResults,{
+    classification:"SLS",nodeId:r.nodeId,projectSignature:currentProjectSignature(),
+    combinationId:r.name,loadCases,analysisId:"V3-current-session",analysisVersion:"V3 linear first-order",
+    createdAt:new Date().toISOString()
+   });
+   window.SahroudSteelCandidateReactionPackage=pkg;
+   window.SahroudSteelCandidateSLSReactionPackage=pkg;
+   comboOut.textContent="بسته نامزد SLS ساخته شد؛ وضعیت UNVERIFIED است و برای کنترل فشار خاک خدمت قابل انتقال نیست.\n"+
+    "گره: "+pkg.nodeId+" | ترکیب: "+pkg.combinationId+"\n"+
+    "واکنش‌ها (kN و kN.m): "+pkg.reaction.values.map((v,i)=>api.COMPONENTS[i]+"="+fmt(v)).join(" | ")+"\n"+
+    "ضرایب دستی‌اند؛ مبنای آیین‌نامه‌ای و خدمت‌پذیری باید مستقل بررسی شوند.\n"+
+    JSON.stringify(pkg,null,2);
+  }catch(e){comboOut.textContent="ساخت بسته نامزد SLS ناموفق: "+e.message;}
+ });
  document.getElementById("reactionCandidateExport")?.addEventListener("click",()=>{
   try{
    const api=window.SahroudFoundationReactionPackage;
-   const pkg=window.SahroudSteelCandidateULSReactionPackage;
-   if(!api||!pkg)throw Error("ابتدا بسته نامزد ULS را بسازید یا از فایل بارگذاری کنید.");
+   const pkg=window.SahroudSteelCandidateReactionPackage||window.SahroudSteelCandidateULSReactionPackage;
+   if(!api||!pkg)throw Error("ابتدا بسته نامزد SLS یا ULS را بسازید یا از فایل بارگذاری کنید.");
    const json=api.serializeCandidate(pkg);
    const blob=new Blob([json],{type:"application/json;charset=utf-8"});
    const url=URL.createObjectURL(blob);
    const a=document.createElement("a");
    a.href=url;
-   a.download="SAHROUD-ULS-CANDIDATE-"+String(pkg.combinationId).replace(/[^a-zA-Z0-9_-]/g,"_")+".json";
+   a.download="SAHROUD-"+pkg.classification+"-CANDIDATE-"+String(pkg.combinationId).replace(/[^a-zA-Z0-9_-]/g,"_")+".json";
    document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),1000);
-   comboOut.textContent="فایل JSON بسته نامزد ULS ذخیره شد. وضعیت همچنان UNVERIFIED است و این فایل برای کنترل مقاومت قابل انتقال نیست.\n"+json;
+   comboOut.textContent="فایل JSON بسته نامزد "+pkg.classification+" ذخیره شد. وضعیت همچنان UNVERIFIED است و به کنترل طراحی منتقل نمی‌شود.\n"+json;
   }catch(e){comboOut.textContent="خروجی JSON ناموفق: "+e.message;}
  });
  const candidateImport=document.getElementById("reactionCandidateImportFile");
@@ -227,7 +247,9 @@
    const api=window.SahroudFoundationReactionPackage;
    if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
    const pkg=api.parseCandidate(await file.text());
-   window.SahroudSteelCandidateULSReactionPackage=pkg;
+   window.SahroudSteelCandidateReactionPackage=pkg;
+   if(pkg.classification==="ULS")window.SahroudSteelCandidateULSReactionPackage=pkg;
+   if(pkg.classification==="SLS")window.SahroudSteelCandidateSLSReactionPackage=pkg;
    const sameProject=pkg.projectSignature===currentProjectSignature();
    comboOut.textContent="بسته نامزد از فایل بازیابی شد؛ وضعیت UNVERIFIED باقی ماند.\n"+
     "تطبیق امضای پروژه جاری: "+(sameProject?"مطابق":"نامطابق/قابل احراز نیست")+"\n"+
