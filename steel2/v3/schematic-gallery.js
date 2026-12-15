@@ -206,7 +206,7 @@
   text(320,y+h+35,"عرض "+(n.b/1000).toFixed(2)+" m  ×  ارتفاع "+(n.h/1000).toFixed(2)+" m","middle","#526b77",14);
   text(320,415,"خاموت پیوسته: ۳ خم گوشه ۹۰° + ۲ قلاب داخلی "+hookAngleDeg+"° | شعاع محور "+bendRadiusMm+" mm | دنباله "+hookExtensionMm+" mm","middle","#718590",11);
  }
- ["gradeBeamWidth","gradeBeamHeight","gradeBeamCover","gradeBeamStirrupDia","gradeBeamTopBars","gradeBeamTopBarDia","gradeBeamBottomBars","gradeBeamBottomBarDia"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawGradeBeamSection));
+ ["gradeBeamWidth","gradeBeamHeight","gradeBeamCover","gradeBeamStirrupDia","gradeBeamTopBars","gradeBeamTopBarDia","gradeBeamBottomBars","gradeBeamBottomBarDia","gradeBeamClearSpacing"].forEach(id=>(document.getElementById(id)||document.getElementById("projectForm")?.elements.namedItem(id))?.addEventListener("input",drawGradeBeamSection));
  drawGradeBeamSection();
  show(0);
 })();
