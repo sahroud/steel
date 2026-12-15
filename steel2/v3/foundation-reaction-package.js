@@ -122,7 +122,15 @@
   if(!finite(demand.Mux_kNm)||!finite(demand.Muz_kNm))throw new Error("ULS footing moments are invalid");
   return demand;
  }
- const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,buildCandidate,assertCandidate,serializeCandidate,parseCandidate,assertTransferable,toFootingDemand};
+ function toFootingServiceDemand(pkg,expected){
+  assertTransferable(pkg,{...(expected||{}),classification:"SLS"});
+  const v=pkg.reaction.values;
+  const demand={N_kN:v[1],Mx_kNm:-v[3],Mz_kNm:-v[5],Hx_kN:-v[0],My_kNm:-v[4],Hz_kN:-v[2],nodeId:pkg.nodeId,combinationId:pkg.combinationId,projectSignature:pkg.projectSignature};
+  if(!finite(demand.N_kN)||demand.N_kN<=0)throw new Error("SLS vertical support reaction must be positive compression");
+  if(![demand.Mx_kNm,demand.Mz_kNm,demand.Hx_kN,demand.My_kNm,demand.Hz_kN].every(finite))throw new Error("SLS footing reaction components are invalid");
+  return demand;
+ }
+ const api={SCHEMA,COMPONENTS,SIGN_CONVENTION,validate,buildCandidate,assertCandidate,serializeCandidate,parseCandidate,assertTransferable,toFootingDemand,toFootingServiceDemand};
  root.SahroudFoundationReactionPackage=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
