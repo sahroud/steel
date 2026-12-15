@@ -212,6 +212,11 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.ok(printCapture.html.includes(liveProjectName), "print report must use the current project name from the live form");
     assert.match(printCapture.html, /NOT_ASSESSABLE/);
     assert.match(printCapture.html, /هیچ مقاومت، نسبت بهره‌برداری یا کنترل ظرفیت آیین‌نامه‌ای محاسبه نشده است/);
+    const auditDownloadPromise = page.waitForEvent("download");
+    await page.locator("#projectAuditBtn").click();
+    const auditDownload = await auditDownloadPromise;
+    assert.equal(auditDownload.suggestedFilename(), "sahroud-steel-input-audit.txt");
+    assert.ok((await page.locator("#projectAuditResult").textContent()).includes("گزارش ممیزی ورودی"));
     assert.deepEqual(pageErrors, [], "browser runtime raised JavaScript errors");
   } finally {
     if (browser) await browser.close();
