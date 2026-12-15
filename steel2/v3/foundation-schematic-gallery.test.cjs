@@ -89,6 +89,9 @@ test("renders a non-empty grade-beam section from valid project inputs", () => {
   assert.ok(result.gradeSvg.children.length > 10, "valid grade-beam inputs should render section geometry");
   assert.ok(result.gradeSvg.children.some(node => node.tagName === "path"), "continuous stirrup path should be drawn");
   assert.ok(result.gradeSvg.children.some(node => node.tagName === "circle"), "longitudinal reinforcement bars should be drawn");
+  const barCircles = result.gradeSvg.children.filter(node => node.tagName === "circle" && ["#c34b3f", "#236eaa"].includes(node.attributes.fill));
+  assert.equal(barCircles.length, 6, "all top and bottom bars should be drawn");
+  assert.ok(barCircles.every(node => Math.abs(Number(node.attributes.cx) - 295) < 1e-9), "reinforcement rows must be centered on the concrete section, not a hard-coded canvas coordinate");
   assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("مقطع شماتیک شناژ")), "section title should be visible");
   assert.ok(!result.gradeSvg.children.some(node => node.textContent.includes("غیر اجرایی")), "valid inputs should not fall back to the educational placeholder");
 });
@@ -146,4 +149,19 @@ test("rejects missing clear-spacing input rather than silently drawing reinforce
   });
   assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
   assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("فاصله آزاد")));
+});
+
+test("rejects insufficient vertical clear spacing between top and bottom bar layers", () => {
+  const result = boot({
+    gradeBeamWidth: 0.5,
+    gradeBeamHeight: 0.15,
+    gradeBeamCover: 40,
+    gradeBeamStirrupDia: 10,
+    gradeBeamTopBars: 3,
+    gradeBeamTopBarDia: 25,
+    gradeBeamBottomBars: 3,
+    gradeBeamBottomBarDia: 25,
+    gradeBeamClearSpacing: 25
+  });
+  assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("جا نمی‌گیرد")), "insufficient vertical clearance must be rejected");
 });
