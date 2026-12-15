@@ -26,9 +26,10 @@ function boot(values = {}, { nameOnly = false } = {}) {
     querySelectorAll() { return slides; },
     addEventListener() {}
   };
+  const listeners = {};
   const projectForm = { elements: { namedItem(name) {
     return Object.prototype.hasOwnProperty.call(values, name)
-      ? { value: String(values[name]), addEventListener() {} }
+      ? { value: String(values[name]), addEventListener(event, callback) { listeners[name + ":" + event] = callback; } }
       : null;
   } } };
   const elements = {
@@ -59,7 +60,7 @@ function boot(values = {}, { nameOnly = false } = {}) {
     }
   };
   vm.runInNewContext(source, { document });
-  return { planSvg, sectionSvg, gradeSvg, statusPlan, statusSection };
+  return { planSvg, sectionSvg, gradeSvg, statusPlan, statusSection, listeners };
 }
 
 test("shows clearly labeled educational footing schematics when project inputs are incomplete", () => {
@@ -181,4 +182,25 @@ test("renders footing views when project inputs are available by form name only"
   assert.ok(result.sectionSvg.children.length > 10, "name-only footing thickness must render the section");
   assert.match(result.statusPlan.textContent, /نمای صرفاً شماتیک بر اساس ورودی‌ها/);
   assert.match(result.statusSection.textContent, /فاصله آزاد واردشده/);
+});
+
+
+test("redraws grade-beam section when target clear spacing changes", () => {
+  const values = {
+    gradeBeamWidth: 0.5,
+    gradeBeamHeight: 0.6,
+    gradeBeamCover: 40,
+    gradeBeamStirrupDia: 10,
+    gradeBeamTopBars: 3,
+    gradeBeamTopBarDia: 14,
+    gradeBeamBottomBars: 3,
+    gradeBeamBottomBarDia: 14,
+    gradeBeamClearSpacing: 25
+  };
+  const result = boot(values);
+  assert.ok(result.gradeSvg.children.some(node => node.tagName === "path"), "initial valid input should render the section");
+  assert.equal(typeof result.listeners["gradeBeamClearSpacing:input"], "function", "clear spacing input must trigger a redraw");
+  values.gradeBeamClearSpacing = 100;
+  result.listeners["gradeBeamClearSpacing:input"]();
+  assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("جا نمی‌گیرد")), "newly overcrowded spacing must immediately replace the drawing with a warning");
 });
