@@ -7,7 +7,7 @@ const path = require("node:path");
 
 const source = fs.readFileSync(path.join(__dirname, "schematic-gallery.js"), "utf8");
 
-function boot(values = {}) {
+function boot(values = {}, { nameOnly = false } = {}) {
   const makeSvg = () => ({
     children: [],
     replaceChildren() { this.children = []; },
@@ -43,7 +43,7 @@ function boot(values = {}) {
   const document = {
     getElementById(id) {
       if (Object.prototype.hasOwnProperty.call(elements, id)) return elements[id];
-      if (Object.prototype.hasOwnProperty.call(values, id)) {
+      if (!nameOnly && Object.prototype.hasOwnProperty.call(values, id)) {
         return { value: String(values[id]), addEventListener() {} };
       }
       return null;
@@ -164,4 +164,21 @@ test("rejects insufficient vertical clear spacing between top and bottom bar lay
     gradeBeamClearSpacing: 25
   });
   assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("جا نمی‌گیرد")), "insufficient vertical clearance must be rejected");
+});
+
+
+test("renders footing views when project inputs are available by form name only", () => {
+  const result = boot({
+    footingWidth: 1.5, footingLength: 1.5,
+    footingSideCoverB: 75, footingSideCoverL: 75,
+    footingBarDiaX: 16, footingBarSpacingX: 150,
+    footingBarDiaZ: 16, footingBarSpacingZ: 150,
+    footingThickness: 0.8, footingRebarCover: 75,
+    footingLayerClearGap: 50, footingTopCover: 50,
+    footingBottomLayerAxis: "X", columnWidthX: 0.4, columnWidthZ: 0.4
+  }, { nameOnly: true });
+  assert.ok(result.planSvg.children.length > 10, "name-only footing dimensions must render the plan");
+  assert.ok(result.sectionSvg.children.length > 10, "name-only footing thickness must render the section");
+  assert.match(result.statusPlan.textContent, /نمای صرفاً شماتیک بر اساس ورودی‌ها/);
+  assert.match(result.statusSection.textContent, /فاصله آزاد واردشده/);
 });
