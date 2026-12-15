@@ -66,3 +66,24 @@ test("reaction candidate builder rejects unsupported class and incomplete analys
   assert.throws(()=>api.buildServiceCandidate(results,{...base,classification:"SERVICE"}),/classification must be explicitly SLS/);
   assert.throws(()=>api.buildServiceCandidate(results,{...base,classification:"SLS",loadCases:[{caseId:"MISSING",factor:1}]}),/not successful/);
 });
+
+test("active candidate selection follows latest SLS/ULS build or import and clears stale candidates",()=>{
+  api.clearActiveCandidate();
+  const make=(classification,id)=>({schema:api.SCHEMA,classification,combinationId:id,verification:{status:"UNVERIFIED",independentReview:false}});
+  const sls=make("SLS","SLS-1"),uls=make("ULS","ULS-1");
+  assert.equal(api.getActiveCandidate(),null);
+  api.setActiveCandidate(sls);
+  assert.equal(api.getActiveCandidate(),sls);
+  api.setActiveCandidate(uls);
+  assert.equal(api.getActiveCandidate(),uls);
+  api.setActiveCandidate(sls);
+  assert.equal(api.getActiveCandidate(),sls);
+  // Import uses the same setter; the imported package becomes the sole active package.
+  api.setActiveCandidate(uls);
+  assert.equal(api.getActiveCandidate(),uls);
+  api.clearActiveCandidate();
+  assert.equal(api.getActiveCandidate(),null);
+  assert.throws(()=>api.setActiveCandidate({classification:"OTHER"}),/SLS or ULS/);
+  assert.equal(sls.verification.status,"UNVERIFIED");
+  assert.equal(uls.verification.status,"UNVERIFIED");
+});
