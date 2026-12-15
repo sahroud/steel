@@ -26,7 +26,11 @@ function boot(values = {}) {
     querySelectorAll() { return slides; },
     addEventListener() {}
   };
-  const projectForm = { elements: { namedItem() { return null; } } };
+  const projectForm = { elements: { namedItem(name) {
+    return Object.prototype.hasOwnProperty.call(values, name)
+      ? { value: String(values[name]), addEventListener() {} }
+      : null;
+  } } };
   const elements = {
     schematicViewport: viewport,
     galleryFootingPlanPreview: planSvg,
@@ -68,6 +72,24 @@ test("shows clearly labeled educational footing schematics when project inputs a
   assert.ok(result.planSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
   assert.ok(result.sectionSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
   assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("غیر اجرایی")));
+});
+
+test("renders a non-empty grade-beam section from valid project inputs", () => {
+  const result = boot({
+    gradeBeamWidth: 0.5,
+    gradeBeamHeight: 0.6,
+    gradeBeamCover: 40,
+    gradeBeamStirrupDia: 10,
+    gradeBeamTopBars: 3,
+    gradeBeamTopBarDia: 14,
+    gradeBeamBottomBars: 3,
+    gradeBeamBottomBarDia: 14
+  });
+  assert.ok(result.gradeSvg.children.length > 10, "valid grade-beam inputs should render section geometry");
+  assert.ok(result.gradeSvg.children.some(node => node.tagName === "path"), "continuous stirrup path should be drawn");
+  assert.ok(result.gradeSvg.children.some(node => node.tagName === "circle"), "longitudinal reinforcement bars should be drawn");
+  assert.ok(result.gradeSvg.children.some(node => node.textContent.includes("مقطع شماتیک شناژ")), "section title should be visible");
+  assert.ok(!result.gradeSvg.children.some(node => node.textContent.includes("غیر اجرایی")), "valid inputs should not fall back to the educational placeholder");
 });
 
 test("uses project dimensions and reinforcement inputs when they are valid", () => {
