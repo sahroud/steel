@@ -48,7 +48,8 @@
  function buildCandidate(results,config){
   const c=config||{};
   if(!results||typeof results!=="object"||!nonBlank(c.nodeId)||!nonBlank(c.projectSignature)||!nonBlank(c.combinationId))throw Error("candidate context is incomplete");
-  if(c.classification!=="ULS")throw Error("candidate classification must be explicitly ULS");
+  const classification=c.classification||"ULS";
+  if(!CLASSES.includes(classification))throw Error("candidate classification must be explicitly SLS or ULS");
   if(!Array.isArray(c.loadCases)||!c.loadCases.length)throw Error("candidate load cases are required");
   const seenCases=new Set();
   const total=[0,0,0,0,0,0];
@@ -65,7 +66,7 @@
     if(!finite(total[i]))throw Error("candidate reaction accumulation is non-finite");
    }
   }
-  return {schema:SCHEMA,classification:"ULS",signConvention:SIGN_CONVENTION,
+  return {schema:SCHEMA,classification,signConvention:SIGN_CONVENTION,
    projectSignature:c.projectSignature,combinationId:c.combinationId,nodeId:c.nodeId,
    units:{force:UNITS.force,moment:UNITS.moment},
    reaction:{components:[...COMPONENTS],values:total.map(v=>v/1000)},
@@ -77,7 +78,7 @@
  }
  function assertCandidate(pkg){
   if(!pkg||typeof pkg!=="object"||Array.isArray(pkg))throw Error("candidate package must be an object");
-  if(pkg.schema!==SCHEMA||pkg.classification!=="ULS")throw Error("only a V3 ULS candidate package can be archived");
+  if(pkg.schema!==SCHEMA||!CLASSES.includes(pkg.classification))throw Error("only a V3 SLS or ULS candidate package can be archived");
   if(pkg.signConvention!==SIGN_CONVENTION)throw Error("candidate sign convention is missing or unsupported");
   if(!pkg.verification||pkg.verification.status!=="UNVERIFIED"||pkg.verification.independentReview!==false)
    throw Error("only explicitly UNVERIFIED candidates can be archived or imported");
