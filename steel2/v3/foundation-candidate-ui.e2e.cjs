@@ -1,0 +1,108 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const {spawn}=require("node:child_process");
+const {chromium}=require("playwright");
+
+test("foundation candidate UI builds, exports, imports and clears active SLS/ULS packages in Chromium",async()=>{
+  const server=spawn("python3",["-m","http.server","8768","--bind","127.0.0.1"],{cwd:process.cwd(),stdio:"ignore"});
+  let browser;
+  try{
+    let ready=false;
+    for(let i=0;i<40;i++){
+      try{const response=await fetch("http://127.0.0.1:8768/steel2/v3/index.html");if(response.ok){ready=true;break;}}
+      catch{}
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    assert.equal(ready,true,"static test server did not start");
+    browser=await chromium.launch({headless:true});
+    const page=await browser.newPage({acceptDownloads:true});
+    const pageErrors=[];
+    page.on("pageerror",error=>pageErrors.push(error.message));
+    await page.goto("http://127.0.0.1:8768/steel2/v3/index.html",{waitUntil:"load"});
+    await page.waitForFunction(()=>!!window.SahroudFoundationReactionPackage&&!!window.SahroudSteelReactionComboStore);
+
+    const cases=["DEAD_ROOF","LIVE_ROOF","BALANCED_SNOW_ROOF","WIND_FROM_LEFT","WIND_FROM_RIGHT","WIND_FROM_FRONT","WIND_FROM_REAR"];
+    await page.evaluate(cases=>{
+      const select=document.getElementById("foundationReactionNode");
+      select.innerHTML="";
+      const option=document.createElement("option");
+      option.value="SUP-7";option.textContent="گره SUP-7";select.appendChild(option);
+      select.value="SUP-7";
+      const results={};
+      cases.forEach((name,index)=>{
+        results[name]={
+          success:true,equilibrium:{ok:true},
+          supportReactionsAll:[{nodeId:"SUP-7",values:[1000,120000,1500,3000,24000,4000].map(v=>v*(index+1))}]
+        };
+      });
+      window.SahroudSteelV3AnalysisResults=results;
+    },cases);
+    await page.locator("#reactionComboName").fill("BROWSER-E2E");
+    for(const name of cases)await page.locator("#factor"+name).fill("1");
+
+    await page.locator("#reactionComboBuildCandidate").click();
+    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="ULS");
+    const uls=await page.evaluate(()=>window.SahroudFoundationReactionPackage.getActiveCandidate());
+    assert.equal(uls.verification.status,"UNVERIFIED");
+
+    const [download]=await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#reactionCandidateExport").click()
+    ]);
+    const downloadPath=await download.path();
+    assert.ok(downloadPath,"candidate export did not create a downloadable file");
+    const exportedUls=JSON.parse(fs.readFileSync(downloadPath,"utf8"));
+    assert.equal(exportedUls.classification,"ULS");
+    assert.equal(exportedUls.verification.status,"UNVERIFIED");
+
+    await page.locator("#reactionComboBuildSlsCandidate").click();
+    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="SLS");
+    const sls=await page.evaluate(()=>window.SahroudFoundationReactionPackage.getActiveCandidate());
+    assert.equal(sls.verification.status,"UNVERIFIED");
+
+    const importInput=page.locator("#reactionCandidateImportFile");
+    await importInput.setInputFiles({
+      name:"candidate-uls.json",mimeType:"application/json",
+      buffer:Buffer.from(JSON.stringify(exportedUls))
+    });
+    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="ULS");
+
+    const exportedSls=await page.evaluate(()=>{
+      const api=window.SahroudFoundationReactionPackage;
+      return api.serializeServiceCandidate(api.getActiveCandidate().classification==="SLS"
+        ?api.getActiveCandidate()
+        :window.__e2eSlsCandidate);
+    }).catch(()=>null);
+    // Rebuild a fresh SLS candidate through the real UI before importing it.
+    await page.locator("#reactionComboBuildSlsCandidate").click();
+    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="SLS");
+    const slsJson=await page.evaluate(()=>window.SahroudFoundationReactionPackage.serializeServiceCandidate(
+      window.SahroudFoundationReactionPackage.getActiveCandidate()
+    ));
+    await importInput.setInputFiles({
+      name:"candidate-sls.json",mimeType:"application/json",
+      buffer:Buffer.from(slsJson)
+    });
+    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="SLS");
+    assert.equal(await page.evaluate(()=>window.SahroudFoundationReactionPackage.getActiveCandidate().verification.status),"UNVERIFIED");
+
+    await page.locator("#foundationReactionNode").evaluate(el=>{el.value="";});
+    await page.locator("#reactionComboBuildCandidate").click();
+    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()===null);
+    assert.match(await page.locator("#reactionComboResult").textContent(),/ساخت بسته نامزد ناموفق/);
+
+    await page.locator("#reactionComboBuildSlsCandidate").click();
+    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()?.classification==="SLS");
+    await importInput.setInputFiles({
+      name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{invalid")
+    });
+    await page.waitForFunction(()=>window.SahroudFoundationReactionPackage.getActiveCandidate()===null);
+    assert.match(await page.locator("#reactionComboResult").textContent(),/بارگذاری بسته نامزد رد شد/);
+    assert.deepEqual(pageErrors,[],"browser runtime raised JavaScript errors during candidate UI workflow");
+  }finally{
+    if(browser)await browser.close();
+    server.kill("SIGTERM");
+  }
+});
