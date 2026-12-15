@@ -17,6 +17,8 @@ function updateGeometry(){const span=Number(field("span").value),length=Number(f
 function drawFrame(span,height,rise,type){const svg=document.getElementById("framePreview");svg.innerHTML="";const ns="http://www.w3.org/2000/svg";const el=(tag,attrs)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));svg.appendChild(e);return e;};const left=130,right=510,base=218,top=base- Math.min(145,height*18),peak=base-Math.min(205,(height+rise)*18),mid=(left+right)/2;el("line",{x1:40,y1:base,x2:600,y2:base,stroke:"#8a9ca5","stroke-width":2});el("line",{x1:left,y1:base,x2:left,y2:top,stroke:"#176b9b","stroke-width":8,"stroke-linecap":"round"});el("line",{x1:right,y1:base,x2:right,y2:top,stroke:"#176b9b","stroke-width":8,"stroke-linecap":"round"});if(type==="mono"){el("line",{x1:left,y1:top,x2:right,y2:peak,stroke:"#d97706","stroke-width":8,"stroke-linecap":"round"});}else{el("line",{x1:left,y1:top,x2:mid,y2:peak,stroke:"#d97706","stroke-width":8,"stroke-linecap":"round"});el("line",{x1:mid,y1:peak,x2:right,y2:top,stroke:"#d97706","stroke-width":8,"stroke-linecap":"round"});}const t=el("text",{x:320,y:25,"text-anchor":"middle",fill:"#345766","font-size":14});t.textContent=type==="mono"?"قاب تک‌شیب":"قاب دوشیب";const gallery=document.getElementById("galleryFramePreview");if(gallery)gallery.innerHTML=svg.innerHTML;}
 function invalidateAnalysisResults(){
  if(window.SahroudSteelV3AnalysisResults){
+  window.SahroudSteelV3AnalysisInvalidatedAt=new Date().toISOString();
+  window.SahroudSteelV3AnalysisInvalidationReason="ورودی‌های پروژه پس از آخرین تحلیل تغییر کرده‌اند.";
   window.SahroudSteelV3AnalysisResults=null;
   window.SahroudSteelV3LoadCases=null;
   window.SahroudSteelV3ReactionCombos=null;
@@ -283,6 +285,8 @@ document.getElementById("loadCombinationAnalyzeBtn").addEventListener("click",()
    solverOptions:{sectionResolver:resolver,supports,releasePurlinRafterRotation:true}
   });
   window.SahroudSteelV3CombinationResults=batch.results;
+  window.SahroudSteelV3AnalysisInvalidatedAt=null;
+  window.SahroudSteelV3AnalysisInvalidationReason=null;
   window.SahroudSteelV3MemberDemand=null;
   window.SahroudSteelV3MemberReadiness=null;
   const lines=batch.results.map(r=>{
