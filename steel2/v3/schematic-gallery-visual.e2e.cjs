@@ -71,6 +71,7 @@ test("schematic gallery renders visible, unclipped drawings on desktop and mobil
           };
         });
         assert.equal(result.error, undefined, result.error);
+        assert.equal(result.slide, String(slide), "gallery navigation selected the wrong slide");
         assert.ok(result.svgWidth > 100 && result.svgHeight > 80, `slide ${slide} SVG is not visibly sized at ${viewport.width}px`);
         assert.ok(result.childCount >= 3, `slide ${slide} contains too little drawing content`);
         assert.ok(result.rootBox.width > 0 && result.rootBox.height > 0, `slide ${slide} has an empty SVG drawing`);
@@ -82,7 +83,7 @@ test("schematic gallery renders visible, unclipped drawings on desktop and mobil
           assert.ok(item.bottom <= result.viewBox.height + 2, `text is clipped at bottom: ${item.text} (bottom=${item.bottom})`);
         }
       }
-      for (let i = 0; i < 4; i++) await page.locator("#schematicPrev").click();
+      await page.locator("#schematicNext").click();
     }
     assert.deepEqual(pageErrors, [], "browser runtime raised JavaScript errors during visual checks");
   } finally {
