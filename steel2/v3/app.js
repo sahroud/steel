@@ -31,8 +31,22 @@ function invalidateAnalysisResults(){
   if(node){node.innerHTML="";node.add(new Option("ابتدا تحلیل بار را دوباره اجرا کنید",""));}
  }
 }
-form.addEventListener("input",()=>{window.SahroudSteelV3Model=null;invalidateAnalysisResults();updateGeometry();schedule();});
-form.addEventListener("change",()=>{window.SahroudSteelV3Model=null;invalidateAnalysisResults();updateGeometry();schedule();});
+const isAnalysisAffectingInput=target=>{
+ const id=String(target?.id||"");
+ if(id==="reactionComboName"||/^factor(?:DEAD_ROOF|LIVE_ROOF|BALANCED_SNOW_ROOF|WIND_FROM_LEFT|WIND_FROM_RIGHT|WIND_FROM_FRONT|WIND_FROM_REAR)$/.test(id))return false;
+ if(id==="foundationReactionCase"||id==="foundationReactionNode"||id==="reactionCandidateImportFile"||id==="foundationSlsPackageImportFile")return false;
+ return true;
+};
+const handleProjectFieldChange=e=>{
+ if(isAnalysisAffectingInput(e.target)){
+  window.SahroudSteelV3Model=null;
+  invalidateAnalysisResults();
+ }
+ updateGeometry();
+ schedule();
+};
+form.addEventListener("input",handleProjectFieldChange);
+form.addEventListener("change",handleProjectFieldChange);
 // مدیریت پروفایل اقلیمی شهر فقط در climate-profile.js انجام می‌شود تا دو منبع متعارض فعال نباشند.
 nav.forEach((b,i)=>b.addEventListener("click",()=>go(i)));
 document.getElementById("prevBtn").addEventListener("click",()=>go(index-1));
