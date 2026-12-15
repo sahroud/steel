@@ -157,6 +157,17 @@ test("foundation screen activates the latest built or imported candidate and cle
   assert.equal(api.getActiveCandidate().combinationId,"IMPORTED-ULS");
   assert.equal(api.getActiveCandidate().verification.status,"UNVERIFIED");
 
+  const importedSls=api.buildServiceCandidate(results,{
+    classification:"SLS",nodeId:"SUP-7",projectSignature:"project:ui:v3",
+    combinationId:"IMPORTED-SLS",loadCases:cases.map(caseId=>({caseId,factor:1})),
+    analysisId:"test-import-sls",analysisVersion:"v3",createdAt:"2026-12-15T00:00:00Z"
+  });
+  ids.reactionCandidateImportFile.files=[{size:100,text:async()=>JSON.stringify(importedSls)}];
+  await listeners.get("reactionCandidateImportFile:change")();
+  assert.equal(api.getActiveCandidate().classification,"SLS");
+  assert.equal(api.getActiveCandidate().combinationId,"IMPORTED-SLS");
+  assert.equal(api.getActiveCandidate().verification.status,"UNVERIFIED");
+
   ids.foundationReactionNode.value="";
   listeners.get("reactionComboBuildCandidate:click")();
   assert.equal(api.getActiveCandidate(),null);
