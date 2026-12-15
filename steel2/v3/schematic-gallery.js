@@ -140,9 +140,9 @@
   }
   const topWidthRequired=n.nt*n.dt+(n.nt-1)*n.clear;
   const bottomWidthRequired=n.nb*n.db+(n.nb-1)*n.clear;
-  const topWidthAvailable=n.b-2*(n.c+n.ds+n.dt/2);
-  const bottomWidthAvailable=n.b-2*(n.c+n.ds+n.db/2);
-  const verticalClearAvailable=n.h-2*(n.c+n.ds)-n.dt/2-n.db/2;
+  const topWidthAvailable=n.b-2*(n.c+n.ds);
+  const bottomWidthAvailable=n.b-2*(n.c+n.ds);
+  const verticalClearAvailable=n.h-2*(n.c+n.ds)-n.dt-n.db;
   if(topWidthAvailable<=0||bottomWidthAvailable<=0||topWidthRequired>topWidthAvailable+1e-9||bottomWidthRequired>bottomWidthAvailable+1e-9||verticalClearAvailable<n.clear-1e-9){
    drawGradeBeamPlaceholder(svg,"آرایش میلگردها در مقطع جا نمی‌گیرد: تعداد، قطر، پوشش، خاموت یا فاصله آزاد را بازبینی کنید");
    return;
