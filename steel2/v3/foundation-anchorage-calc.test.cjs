@@ -13,7 +13,7 @@ test("caps square-root concrete strength at 8.3 MPa",()=>{
  const x=base();x.fcMpa=100;const r=calc(x);assert.equal(r.geometry.sqrtFcUsed,8.3);
 });
 test("applies top-cast, epoxy and high-grade steel factors",()=>{
- const x=base();x.barOrientation="horizontal";x.freshConcreteBelowMm=300;x.coating="epoxy";x.clearCoverMm=20;x.barGrade="S500";
+ const x=base();x.barOrientation="horizontal";x.freshConcreteBelowMm=300;x.coating="epoxy";x.clearCoverMm=20;x.barGrade="S500";x.fyMpa=500;
  const r=calc(x);assert.equal(r.factors.psiT,1.3);assert.equal(r.factors.psiE,1.5);assert.equal(r.factors.psiG,1.15);
 });
 test("normal and lightweight concrete factors are distinguished",()=>{
