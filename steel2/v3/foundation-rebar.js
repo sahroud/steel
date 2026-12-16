@@ -342,7 +342,8 @@
   });
   const obstacleStatus=result.planObstacleCheck?.status;
   if(obstacleStatus==="conflict")reasons.push("تداخل میلگرد با مانع تشخیص داده شده است.");
-  if(obstacleStatus==="incomplete_3d")reasons.push("کنترل سه‌بعدی موانع ناقص است؛ تراز شبکه‌ها کامل نیست.");
+  else if(obstacleStatus==="incomplete_3d")reasons.push("کنترل سه‌بعدی موانع ناقص است؛ تراز شبکه‌ها کامل نیست.");
+  else if(obstacleStatus!=="clear")reasons.push("کنترل تداخل میلگرد با موانع باید کامل و با وضعیت clear ثبت شود؛ وضعیت فعلی: "+String(obstacleStatus||"ثبت‌نشده")+".");
   return {ready:reasons.length===0,reasons};
  }
  root.SahroudSteelFoundationRebar={calculate,assessPrintReadiness};
