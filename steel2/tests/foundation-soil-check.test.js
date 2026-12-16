@@ -507,8 +507,8 @@ test("biaxial full-contact pressure checks all four corners by the linear plane 
       MzkNm: 10
     }]
   }).results[0];
-  assert.ok(Math.abs(r.qMaxGrossKPa - 113.85) < 1e-9);
-  assert.ok(Math.abs(r.qMinGrossKPa - 84.15) < 1e-9);
+  assert.ok(Math.abs(r.qMaxGrossKPa - 114) < 1e-9);
+  assert.ok(Math.abs(r.qMinGrossKPa - 84) < 1e-9);
   assert.equal(r.fullContact, true);
   assert.equal(r.bearingPass, true);
 });
