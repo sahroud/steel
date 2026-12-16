@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict"),fs=require(
 const sandbox={};sandbox.window=sandbox;vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname,"foundation-anchorage-calc.js"),"utf8"),sandbox);
 const calc=sandbox.SahroudFoundationAnchorageCalc.calculateStraightTensionDevelopment;
-const base=()=>({forceType:"tension",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",topCastEffect:false});
+const base=()=>({forceType:"tension",barSurface:"deformed",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",barOrientation:"vertical",freshConcreteBelowMm:0});
 test("ABA straight tension development uses equation factors and minimum 300 mm",()=>{
  const r=calc(base());assert.equal(r.status,"calculated-unverified");assert.equal(r.ready,false);
  assert.ok(Math.abs(r.requiredDevelopmentLengthMm-353.3467763)<1e-6);
@@ -13,7 +13,7 @@ test("caps square-root concrete strength at 8.3 MPa",()=>{
  const x=base();x.fcMpa=100;const r=calc(x);assert.equal(r.geometry.sqrtFcUsed,8.3);
 });
 test("applies top-cast, epoxy and high-grade steel factors",()=>{
- const x=base();x.topCastEffect=true;x.coating="epoxy";x.clearCoverMm=20;x.barGrade="S500";
+ const x=base();x.barOrientation="horizontal";x.freshConcreteBelowMm=300;x.coating="epoxy";x.clearCoverMm=20;x.barGrade="S500";
  const r=calc(x);assert.equal(r.factors.psiT,1.3);assert.equal(r.factors.psiE,1.5);assert.equal(r.factors.psiG,1.15);
 });
 test("normal and lightweight concrete factors are distinguished",()=>{
@@ -38,7 +38,7 @@ test("enforces 300 mm minimum development and splice lengths",()=>{
 test("rejects compression, hooks and unsupported or missing inputs by design",()=>{
  assert.equal(calc(null).status,"not_assessable");
  const x=base();x.barGrade="ST37";assert.equal(calc(x).status,"not_assessable");
- const y=base();y.topCastEffect=null;assert.equal(calc(y).status,"not_assessable");
+ const y=base();y.barOrientation="";assert.equal(calc(y).status,"not_assessable");\n const z=base();z.barSurface="plain";assert.equal(calc(z).status,"not_assessable");\n const mismatch=base();mismatch.fyMpa=500;assert.equal(calc(mismatch).status,"not_assessable");
 });
 test("checks provided development and lap lengths without turning the result into verified",()=>{
  const x=base();x.providedDevelopmentLengthMm=300;x.lapSplice={required:true,providedToRequiredSteelRatio:1,splicedFraction:1,providedLengthMm:300};
