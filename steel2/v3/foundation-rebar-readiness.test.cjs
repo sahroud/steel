@@ -12,10 +12,10 @@ const good=()=>({
  verticalLayerCheck:{status:"geometric_fit"},
  planObstacleCheck:{status:"clear"}
 });
-test("preliminary rebar drawing may print when geometric checks and entered steel demand pass",()=>{
+test("rebar drawing may print only with geometric checks and explicitly verified anchorage audit",()=>{
  const r=gate(good());assert.equal(r.ready,true);assert.deepEqual(Array.from(r.reasons),[]);
 });
-test("printing is blocked when vertical layer fit is not verified",()=>{
+test("printing is blocked when anchorage audit is missing, unverified, or only an input comparison",()=>{\n const missing=good();delete missing.anchorageAudit;\n assert.equal(gate(missing).ready,false);assert.match(gate(missing).reasons.join(" "),/مهاری/);\n const unverified=good();unverified.anchorageAudit={status:"incomplete-or-unverified",ready:false};\n assert.equal(gate(unverified).ready,false);\n const comparison=good();comparison.anchorageAudit={status:"input-comparison-pass",ready:false};\n assert.equal(gate(comparison).ready,false);\n});\ntest("printing is blocked when vertical layer fit is not verified",()=>{
  const x=good();x.verticalLayerCheck={status:"incomplete"};
  const r=gate(x);assert.equal(r.ready,false);assert.match(r.reasons.join(" "),/چیدمان قائم/);
 });
