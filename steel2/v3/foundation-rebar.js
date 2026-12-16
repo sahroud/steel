@@ -324,7 +324,7 @@
   const planObstacleCheck=checkPlanObstacles(input,results,B,L,coverB,coverL,shortLayout,verticalLayerCheck,cover);
   return {axes:results,shortDirectionDistribution:shortDirection,shortDirectionLayout:shortLayout,verticalLayerCheck,planObstacleCheck};
  }
- function assessPrintReadiness(result){
+ function assessPrintReadiness(result,anchorageAudit){
   const reasons=[];
   if(!result||typeof result!=="object")return {ready:false,reasons:["نتیجه کنترل آرماتور موجود نیست."]};
   if(result.verticalLayerCheck?.status!=="geometric_fit")
@@ -344,6 +344,8 @@
   if(obstacleStatus==="conflict")reasons.push("تداخل میلگرد با مانع تشخیص داده شده است.");
   else if(obstacleStatus==="incomplete_3d")reasons.push("کنترل سه‌بعدی موانع ناقص است؛ تراز شبکه‌ها کامل نیست.");
   else if(obstacleStatus!=="clear")reasons.push("کنترل تداخل میلگرد با موانع باید کامل و با وضعیت clear ثبت شود؛ وضعیت فعلی: "+String(obstacleStatus||"ثبت‌نشده")+".");
+  if(anchorageAudit?.status!=="verified"||anchorageAudit?.ready!==true)
+   reasons.push("ممیزی مستقل مهاری/وصله با وضعیت verified در دسترس نیست؛ چاپ نقشه تا تکمیل محاسبه و تأیید مهاری/وصله مسدود است.");
   return {ready:reasons.length===0,reasons};
  }
  root.SahroudSteelFoundationRebar={calculate,assessPrintReadiness};
