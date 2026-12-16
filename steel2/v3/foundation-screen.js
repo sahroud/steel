@@ -455,15 +455,10 @@
    const MuX=maxAbs([mxPerM(-L/2),mxPerM(L/2)]);
    const MuZ=maxAbs([mzPerM(-B/2),mzPerM(B/2)]);
    if(!window.SahroudSteelFoundationFlexure)throw Error("موتور مقاومت خمشی آبا بارگذاری نشده است.");
-   let punchingForMinimum=null,AsMinOverride=0;
-   if(form.elements.namedItem("footingBehavior")?.value==="two-way"&&window.SahroudSteelFoundationPunching){
-    try{
-     punchingForMinimum=window.SahroudSteelFoundationPunching.design({Pu,q:q0,B,L,cx,cz,d,fc,fy,Mux,Muz,gx,gz});
-     if(punchingForMinimum.relation3_10Applies)AsMinOverride=punchingForMinimum.AsMinRelation3_10;
-    }catch(punchingMinimumError){punchingForMinimum={error:punchingMinimumError.message};}
-   }
-   const designX=window.SahroudSteelFoundationFlexure.design({Mu:MuX,d,h,fc,fy,AsMinOverride});
-   const designZ=window.SahroudSteelFoundationFlexure.design({Mu:MuZ,d,h,fc,fy,AsMinOverride});
+   // Do not feed the unvalidated punching analogy relation 3-10 into
+   // the flexural minimum-steel design. Keep the footing-specific baseline only.
+   const designX=window.SahroudSteelFoundationFlexure.design({Mu:MuX,d,h,fc,fy});
+   const designZ=window.SahroudSteelFoundationFlexure.design({Mu:MuZ,d,h,fc,fy});
    const asX=Math.ceil(designX.As),asZ=Math.ceil(designZ.As);
    const fieldX=document.getElementById("footingAsReqX"),fieldZ=document.getElementById("footingAsReqZ");
    if(!fieldX||!fieldZ)throw Error("فیلدهای سطح فولاد دو راستا در فرم پیدا نشدند.");
@@ -475,7 +470,7 @@
     "تقاضای خمشی X: MuX="+fmt(MuX)+" kN.m/m | As مقاومت="+fmt(designX.AsStrength)+" mm²/m | As حداقل="+fmt(designX.AsMin)+" mm²/m | As حاکم="+fmt(designX.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designX.governingPhiMn)+" kN.m/m | εt="+designX.governingEpsT.toExponential(3)+".",
     "تقاضای خمشی Z: MuZ="+fmt(MuZ)+" kN.m/m | As مقاومت="+fmt(designZ.AsStrength)+" mm²/m | As حداقل="+fmt(designZ.AsMin)+" mm²/m | As حاکم="+fmt(designZ.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designZ.governingPhiMn)+" kN.m/m | εt="+designZ.governingEpsT.toExponential(3)+".",
     "As حاکم به‌صورت خودکار در فیلدهای As موردنیاز X و Z قرار گرفت تا آرایش هندسی و BBS با این مقدار مقایسه شود.",
-    (punchingForMinimum&&!punchingForMinimum.error?(punchingForMinimum.relation3_10Applies?"رابطه ۳-۱۰ آبا فعال شد و As حداقل ویژه پانچ="+fmt(punchingForMinimum.AsMinRelation3_10)+" mm²/m در هر دو راستا در محاسبه فولاد حاکم منظور شد.":"کنترل محدود پانچ انجام شد؛ آستانه رابطه ۳-۱۰ فعال نیست و حداقل پایه 0.0018Ag در موتور خمش باقی ماند."):(punchingForMinimum?.error?"کنترل ویژه حداقل فولاد انجام نشد: "+punchingForMinimum.error:"رابطه ۳-۱۰ به علت لنگر غیرصفر، رفتار یک‌طرفه یا نبود موتور پانچ در حداقل فولاد منظور نشد.")),
+    "رابطه ۳-۱۰ ویژه پانچ به دلیل تأیید نشدن تعمیم روش پانچ به پی منفرد، در حداقل فولاد به‌صورت خودکار اعمال نشده است؛ موتور خمش فقط حداقل پایه 0.0018Ag را منظور می‌کند و کفایت حداقل آرماتور باید با ضوابط فصل شالوده‌ها بازبینی شود.",
     "مبنای مقطع: نوار یک‌متری، بلوک فشاری معادل آبا بند ۸-۲-۲-۶ و ضریب کاهش مقاومت جدول ۷-۲ و بند ۷-۴-۲؛ بتن معمولی 17 تا 55 MPa.",
     "توجه: سهم γvMsc فقط در تنش برشی محیط پانچ لحاظ شده است؛ کنترل مقاومت خمشی لازم برای سهم γfMsc در عرض مؤثر b_slab هنوز انجام نشده و نتیجه، تأیید کامل اتصال ستون به پی نیست.",
     "طبق بند ۱۵-۳-۱-۷، حداقل فولاد بر اساس رفتار یک‌طرفه یا دوطرفه انتخاب می‌شود. در حالت دوطرفه، کنترل پانچ و انتقال لنگر فقط برای ستون مربعی داخلی با محیط بسته و تماس کامل خطی انجام شده است؛ برای ستون مستطیلی، لبه‌ای/گوشه‌ای، تماس جزئی و سایر حالت‌ها حداقل آیین‌نامه‌ای نهایی تعیین نشده است. کنترل مقاومت خمشی با آرماتور نهایی، ظرفیت سهم γfMsc در عرض مؤثر، فاصله، ترک‌خوردگی، مهاری/وصله، وزن پی و خاک و برش یک‌طرفه کامل نیست؛ خروجی مجاز اجرا نیست."
