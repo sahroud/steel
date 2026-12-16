@@ -503,7 +503,7 @@
   }catch(e){if(anchorageList)anchorageList.textContent="افزودن انجام نشد: "+e.message;}
  });
  document.getElementById("anchorageReviewNow")?.addEventListener("click",()=>{
-  try{const items=anchorageItems();if(!window.SahroudFoundationAnchorageReview)throw Error("ماژول ممیزی مهاری بارگذاری نشده است.");const r=window.SahroudFoundationAnchorageReview.review(items,null);if(anchorageList)anchorageList.textContent=[r.status,...r.reasons,...r.rows.map(x=>{const c=x.calculation;const detail=c&&c.status==="calculated-unverified"?" | ld="+Number(c.requiredDevelopmentLengthMm).toFixed(1)+" mm"+(c.lapSplice?.requiredLengthMm?" | lst="+Number(c.lapSplice.requiredLengthMm).toFixed(1)+" mm":"")+" | cb/db="+Number(c.geometry?.cbOverDb).toFixed(2):"";return x.mark+": "+x.status+" — "+x.checks.join(" ")+detail;}),"محاسبه/مقایسه ورودی فقط غربال مقدماتی است؛ بسته ULS تأییدشده و بازبینی مستقل موجود نیست و ready=false باقی می‌ماند."].join("\\n");}
+  try{const items=anchorageItems();if(!window.SahroudFoundationAnchorageReview)throw Error("ماژول ممیزی مهاری بارگذاری نشده است.");const r=window.SahroudFoundationAnchorageReview.review(items,null);if(anchorageList)anchorageList.textContent=[r.status,...r.reasons,...r.rows.map(x=>{const c=x.calculation;const detail=c&&c.status==="calculated-unverified"?" | ld="+Number(c.requiredDevelopmentLengthMm).toFixed(1)+" mm"+(c.lapSplice?.requiredLengthMm?" | lst="+Number(c.lapSplice.requiredLengthMm).toFixed(1)+" mm":"")+" | cb/db="+Number(c.geometry?.cbOverDb).toFixed(2)+" | ψtψe="+Number(c.factors?.psiTeProduct).toFixed(2):"";return x.mark+": "+x.status+" — "+x.checks.join(" ")+detail;}),"محاسبه/مقایسه ورودی فقط غربال مقدماتی است؛ بسته ULS تأییدشده و بازبینی مستقل موجود نیست و ready=false باقی می‌ماند."].join("\\n");}
   catch(e){if(anchorageList)anchorageList.textContent="ممیزی انجام نشد: "+e.message;}
  });
  anchorageInput?.addEventListener("input",anchorageRender);anchorageRender();
@@ -676,7 +676,7 @@
    const anchorageAudit=window.SahroudFoundationAnchorageReview.review(anchorageItems,null);
    lines.push("ممیزی مهاری/وصله میلگرد انتظار: "+anchorageAudit.status+"؛ محاسبه محدود طول گیرایی کششی میلگرد مستقیم و وصله کششی در صورت ورود calculationInputs انجام می‌شود؛ سایر حالت‌ها خارج از دامنه‌اند و نتیجه نیازمند بازبینی مستقل است.");
    anchorageAudit.reasons.forEach(reason=>lines.push("هشدار مهاری: "+reason));
-   anchorageAudit.rows.forEach(row=>{const c=row.calculation;const detail=c&&c.status==="calculated-unverified"?" | ld محاسبه‌شده="+fmt(c.requiredDevelopmentLengthMm)+" mm"+(c.lapSplice?.requiredLengthMm?" | lst محاسبه‌شده="+fmt(c.lapSplice.requiredLengthMm)+" mm":"")+" | cb/db="+fmt(c.geometry?.cbOverDb)+" | Ktr=0 (محافظه‌کارانه)":"";lines.push("میلگرد "+row.mark+" | وضعیت "+row.status+" | "+row.checks.join(" ؛ ")+detail);});
+   anchorageAudit.rows.forEach(row=>{const c=row.calculation;const detail=c&&c.status==="calculated-unverified"?" | ld محاسبه‌شده="+fmt(c.requiredDevelopmentLengthMm)+" mm"+(c.lapSplice?.requiredLengthMm?" | lst محاسبه‌شده="+fmt(c.lapSplice.requiredLengthMm)+" mm":"")+" | cb/db="+fmt(c.geometry?.cbOverDb)+" | ψtψe="+fmt(c.factors?.psiTeProduct)+" | Ktr=0 (محافظه‌کارانه)":"";lines.push("میلگرد "+row.mark+" | وضعیت "+row.status+" | "+row.checks.join(" ؛ ")+detail);});
    const anchorageStatus=document.getElementById("foundationAnchorageStatus");
    if(anchorageStatus)anchorageStatus.textContent=anchorageAudit.status+" — "+(anchorageAudit.reasons.length?anchorageAudit.reasons.join(" | "):anchorageAudit.note);
    lines.push(anchorageAudit.note);
