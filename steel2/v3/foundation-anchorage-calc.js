@@ -32,19 +32,20 @@
   const psiT=orientation==="horizontal"&&freshBelow>=300?1.3:1.0;
   const psiS=db<20?0.8:1.0;
   const psiE=coating==="epoxy"?(cover<3*db||spacing<6*db?1.5:1.2):1.0;
+  const psiTeProduct=Math.min(psiT*psiE,1.7);
   const lambda=concrete==="normal"?1.0:0.75;
   const cb=Math.min(cover+db/2,(spacing+db)/2);
   const cbOverDb=Math.min(2.5,cb/db);
   const ktr=0;
   const sqrtFc=Math.min(Math.sqrt(fc),8.3);
-  const ldRaw=(psiT*psiE*psiS*gradeFactor*0.9*fy*db)/(lambda*cbOverDb*sqrtFc);
+  const ldRaw=(psiTeProduct*psiS*gradeFactor*0.9*fy*db)/(lambda*cbOverDb*sqrtFc);
   const ld=Math.max(300,ldRaw);
   const result={
    status:"calculated-unverified",ready:false,forceType:"tension",barType:"straight_deformed",
    requiredDevelopmentLengthMm:ld,rawDevelopmentLengthMm:ldRaw,
-   factors:{psiT,psiE,psiS,psiG:gradeFactor,lambda},
+   factors:{psiT,psiE,psiTeProduct,psiS,psiG:gradeFactor,lambda},
    geometry:{cbMm:cb,cbOverDb,kTrMm:ktr,sqrtFcUsed:sqrtFc},
-   code:{document:"ABA 1-120-1400, Volume 1",clauses:["21-3-2-1","Table 21-3","21-4-2-1","21-4-4-1"],pages:[492,493,503]},
+   code:{document:"ABA 1-120-1400, Volume 1",clauses:["21-3-2-1","21-2-3-2","Table 21-3","21-4-2-1","21-4-4-1"],pages:[492,493,503]},
    reasons:["محاسبه محدود طول گیرایی کششی میلگرد مستقیم انجام شد؛ خروجی نیازمند بازبینی مستقل است و مجوز اجرا یا چاپ نیست.","فاصله هندسی وصله غیرتماسی، محدودیت محل وصله و الزامات لرزه‌ای در این موتور کنترل نمی‌شوند."]
   };
   if(input.lapSplice&&input.lapSplice.required===true){
