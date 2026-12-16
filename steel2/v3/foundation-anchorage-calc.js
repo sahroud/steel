@@ -10,6 +10,7 @@
  function calculateStraightTensionDevelopment(input){
   if(!input||typeof input!=="object")return fail("ورودی محاسبه مهاری معتبر نیست.");
   if(input.forceType!=="tension")return fail("محاسبه در این موتور فقط برای میلگرد مستقیم تحت کشش است؛ فشار و سایر حالت‌ها خارج از دامنه‌اند.");
+  if(input.barSurface!=="deformed")return fail("این محاسبه فقط برای میلگرد آجدار است؛ میلگرد ساده خارج از دامنه است.");
   const db=Number(input.barDiameterMm),fy=Number(input.fyMpa),fc=Number(input.fcMpa);
   const cover=Number(input.clearCoverMm),spacing=Number(input.clearSpacingMm);
   if(![db,fy,fc,cover,spacing].every(Number.isFinite)||![db,fy,fc,cover,spacing].every(positive))
@@ -18,12 +19,17 @@
   const grade=String(input.barGrade||"");
   const gradeFactor=({S340:1,S350:1,S400:1,S420:1,S500:1.15,S520:1.15})[grade];
   if(!gradeFactor)return fail("رده فولاد باید یکی از S340، S350، S400، S420، S500 یا S520 باشد.");
+  const gradeFy=Number(grade.slice(1));
+  if(Math.abs(fy-gradeFy)>1e-6)return fail("fy باید با رده فولاد انتخاب‌شده تطابق داشته باشد؛ مقدار fy ناسازگار است.");
   const coating=String(input.coating||"");
   if(!["uncoated","galvanized","epoxy"].includes(coating))return fail("نوع پوشش میلگرد باید uncoated، galvanized یا epoxy مشخص شود.");
   const concrete=String(input.concreteType||"");
   if(!["normal","lightweight"].includes(concrete))return fail("نوع بتن باید normal یا lightweight مشخص شود.");
-  if(typeof input.topCastEffect!=="boolean")return fail("اثر میلگرد بالایی باید صریحاً تعیین شود.");
-  const psiT=input.topCastEffect?1.3:1.0;
+  const orientation=String(input.barOrientation||"");
+  const freshBelow=Number(input.freshConcreteBelowMm);
+  if(!["horizontal","vertical"].includes(orientation)||!Number.isFinite(freshBelow)||freshBelow<0)
+   return fail("جهت میلگرد و ارتفاع بتن تازه زیر آن باید صریحاً مشخص شود.");
+  const psiT=orientation==="horizontal"&&freshBelow>=300?1.3:1.0;
   const psiS=db<20?0.8:1.0;
   const psiE=coating==="epoxy"?(cover<3*db||spacing<6*db?1.5:1.2):1.0;
   const lambda=concrete==="normal"?1.0:0.75;
@@ -38,8 +44,8 @@
    requiredDevelopmentLengthMm:ld,rawDevelopmentLengthMm:ldRaw,
    factors:{psiT,psiE,psiS,psiG:gradeFactor,lambda},
    geometry:{cbMm:cb,cbOverDb,kTrMm:ktr,sqrtFcUsed:sqrtFc},
-   code:{document:"ABA 1-120-1400, Volume 1",clauses:["21-3-2-1","Table 21-3","21-4-2-1"],pages:[492,493,503]},
-   reasons:["محاسبه محدود طول گیرایی کششی میلگرد مستقیم انجام شد؛ خروجی نیازمند بازبینی مستقل است و مجوز اجرا یا چاپ نیست."]
+   code:{document:"ABA 1-120-1400, Volume 1",clauses:["21-3-2-1","Table 21-3","21-4-2-1","21-4-4-1"],pages:[492,493,503]},
+   reasons:["محاسبه محدود طول گیرایی کششی میلگرد مستقیم انجام شد؛ خروجی نیازمند بازبینی مستقل است و مجوز اجرا یا چاپ نیست.","فاصله هندسی وصله غیرتماسی، محدودیت محل وصله و الزامات لرزه‌ای در این موتور کنترل نمی‌شوند."]
   };
   if(input.lapSplice&&input.lapSplice.required===true){
    const lap=input.lapSplice;
