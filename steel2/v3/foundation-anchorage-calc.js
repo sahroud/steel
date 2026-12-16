@@ -1,0 +1,69 @@
+/* SAHROUD STEEL V3 — narrow-scope ABA 1-120-1400 development/lap calculator.
+ * Scope: straight deformed bars in tension only; no hooks, compression, headed bars,
+ * bundled bars, welded wire, group splices, seismic restrictions or connection capacity.
+ * Ktr is deliberately set to zero (permitted by ABA) unless independently reviewed later.
+ */
+(function(root){
+ "use strict";
+ const positive=v=>Number.isFinite(v)&&v>0;
+ const fail=reason=>({status:"not_assessable",ready:false,reasons:[reason]});
+ function calculateStraightTensionDevelopment(input){
+  if(!input||typeof input!=="object")return fail("ورودی محاسبه مهاری معتبر نیست.");
+  const db=Number(input.barDiameterMm),fy=Number(input.fyMpa),fc=Number(input.fcMpa);
+  const cover=Number(input.clearCoverMm),spacing=Number(input.clearSpacingMm);
+  if(![db,fy,fc,cover,spacing].every(Number.isFinite)||![db,fy,fc,cover,spacing].every(positive))
+   return fail("قطر میلگرد، fy، مقاومت بتن، پوشش خالص و فاصله آزاد میلگردها باید مثبت و معتبر باشند.");
+  if(db>34)return fail("قطر بیش از ۳۴ میلی‌متر خارج از دامنه این محاسبه محدود است.");
+  const grade=String(input.barGrade||"");
+  const gradeFactor=({S340:1,S350:1,S400:1,S420:1,S500:1.15,S520:1.15})[grade];
+  if(!gradeFactor)return fail("رده فولاد باید یکی از S340، S350، S400، S420، S500 یا S520 باشد.");
+  const coating=String(input.coating||"");
+  if(!["uncoated","galvanized","epoxy"].includes(coating))return fail("نوع پوشش میلگرد باید uncoated، galvanized یا epoxy مشخص شود.");
+  const concrete=String(input.concreteType||"");
+  if(!["normal","lightweight"].includes(concrete))return fail("نوع بتن باید normal یا lightweight مشخص شود.");
+  if(typeof input.topCastEffect!=="boolean")return fail("اثر میلگرد بالایی باید صریحاً تعیین شود.");
+  const psiT=input.topCastEffect?1.3:1.0;
+  const psiS=db<20?0.8:1.0;
+  const psiE=coating==="epoxy"?(cover<3*db||spacing<6*db?1.5:1.2):1.0;
+  const lambda=concrete==="normal"?1.0:0.75;
+  const cb=Math.min(cover+db/2,(spacing+db)/2);
+  const cbOverDb=Math.min(2.5,cb/db);
+  const ktr=0;
+  const sqrtFc=Math.min(Math.sqrt(fc),8.3);
+  const ldRaw=(psiT*psiE*psiS*gradeFactor*0.9*fy*db)/(lambda*cbOverDb*sqrtFc);
+  const ld=Math.max(300,ldRaw);
+  const result={
+   status:"calculated-unverified",ready:false,forceType:"tension",barType:"straight_deformed",
+   requiredDevelopmentLengthMm:ld,rawDevelopmentLengthMm:ldRaw,
+   factors:{psiT,psiE,psiS,psiG:gradeFactor,lambda},
+   geometry:{cbMm:cb,cbOverDb,kTrMm:ktr,sqrtFcUsed:sqrtFc},
+   code:{document:"ABA 1-120-1400, Volume 1",clauses:["21-3-2-1","Table 21-3","21-4-2-1"],pages:[492,493,503]},
+   reasons:["محاسبه محدود طول گیرایی کششی میلگرد مستقیم انجام شد؛ خروجی نیازمند بازبینی مستقل است و مجوز اجرا یا چاپ نیست."]
+  };
+  if(input.lapSplice&&input.lapSplice.required===true){
+   const lap=input.lapSplice;
+   const providedRatio=Number(lap.providedToRequiredSteelRatio),splicedFraction=Number(lap.splicedFraction);
+   const providedLength=Number(lap.providedLengthMm);
+   if(!positive(providedRatio)||!Number.isFinite(splicedFraction)||splicedFraction<0||splicedFraction>1||!positive(providedLength))
+    return fail("برای وصله کششی، نسبت فولاد موجود به موردنیاز، کسر میلگردهای وصله‌شده و طول تأمین‌شده باید معتبر باشند.");
+   const classA=providedRatio>=2&&splicedFraction<=0.5;
+   const requiredLap=Math.max(300,(classA?1.0:1.3)*ld);
+   result.lapSplice={class:classA?"A":"B",requiredLengthMm:requiredLap,providedLengthMm:providedLength,pass:providedLength+1e-8>=requiredLap,
+    conditions:{providedToRequiredSteelRatio:providedRatio,splicedFraction,meetsClassA:classA}};
+   if(!result.lapSplice.pass)result.reasons.push("طول وصله تأمین‌شده از مقدار محاسبه‌شده کمتر است.");
+  }else if(input.lapSplice&&input.lapSplice.required===false){
+   result.lapSplice={required:false};
+  }else if(input.lapSplice!==undefined){
+   return fail("نیاز یا عدم نیاز به وصله باید صریحاً با lapSplice.required مشخص شود.");
+  }
+  if(input.providedDevelopmentLengthMm!==undefined){
+   const provided=Number(input.providedDevelopmentLengthMm);
+   if(!positive(provided))return fail("طول مهاری تأمین‌شده باید مثبت باشد.");
+   result.providedDevelopmentLengthMm=provided;
+   result.developmentPass=provided+1e-8>=ld;
+   if(!result.developmentPass)result.reasons.push("طول مهاری تأمین‌شده از طول محاسبه‌شده کمتر است.");
+  }
+  return result;
+ }
+ root.SahroudFoundationAnchorageCalc={calculateStraightTensionDevelopment};
+})(typeof window!=="undefined"?window:globalThis);
