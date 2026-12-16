@@ -38,7 +38,9 @@ test("enforces 300 mm minimum development and splice lengths",()=>{
 test("rejects compression, hooks and unsupported or missing inputs by design",()=>{
  assert.equal(calc(null).status,"not_assessable");
  const x=base();x.barGrade="ST37";assert.equal(calc(x).status,"not_assessable");
- const y=base();y.barOrientation="";assert.equal(calc(y).status,"not_assessable");\n const z=base();z.barSurface="plain";assert.equal(calc(z).status,"not_assessable");\n const mismatch=base();mismatch.fyMpa=500;assert.equal(calc(mismatch).status,"not_assessable");
+ const y=base();y.barOrientation="";assert.equal(calc(y).status,"not_assessable");
+ const z=base();z.barSurface="plain";assert.equal(calc(z).status,"not_assessable");
+ const mismatch=base();mismatch.fyMpa=500;assert.equal(calc(mismatch).status,"not_assessable");
 });
 test("checks provided development and lap lengths without turning the result into verified",()=>{
  const x=base();x.providedDevelopmentLengthMm=300;x.lapSplice={required:true,providedToRequiredSteelRatio:1,splicedFraction:1,providedLengthMm:300};
