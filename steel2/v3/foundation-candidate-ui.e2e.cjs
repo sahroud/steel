@@ -136,6 +136,7 @@ test("footing UI calculates scoped ABA tension development and keeps print gate 
     await page.goto("http://127.0.0.1:8769/steel2/v3/index.html",{waitUntil:"load"});
     await page.waitForFunction(()=>!!window.SahroudFoundationAnchorageCalc&&!!window.SahroudFoundationAnchorageReview&&!!window.SahroudSteelFoundationRebar);
     await page.locator('[data-step="foundation"]').click();
+    await page.locator("#foundationAnchorageInput").evaluate(el=>{el.closest("details").open=true;});
     const item={type:"starter_bar",barMark:"E2E-S1",anchorageReview:{
       sourceReference:"ABA 1-120-1400",codeEdition:"1400",bendRequired:false,hookRequired:false,
       calculationInputs:{forceType:"tension",barSurface:"deformed",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,
