@@ -379,7 +379,8 @@
     try{
      const punch=punchingEngine.design({Pu,q:q0,B,L,cx,cz,d:d*1000,fc:value("footingFc"),fy:value("footingFy"),Mux,Muz,gx,gz});
      punchingReport=[
-      "کنترل محدود ظرفیت پانچ آبا — "+(punch.status==="punching_shear_component_pass"?"مؤلفه برشی انتقال پانچ تأمین است":"مؤلفه برشی انتقال پانچ کافی نیست"),
+      "وضعیت پانچ: NOT_ASSESSABLE — تعمیم روش انتقال لنگر به پی منفرد هنوز تأیید نشده است.",
+      "مقایسه عددی غربال (نه قبولی/رد طراحی): "+(punch.screeningComparison?"تقاضای محاسباتی از حد غربال بیشتر نیست":"تقاضای محاسباتی از حد غربال بیشتر است")+" | نسبت Vu/φVc="+fmt(punch.screeningRatio),
       "مقطع بحرانی در فاصله d/2 از وجه ستون: b0="+fmt(punch.b0)+" mm | A داخل="+fmt(punch.area)+" m² | Vu="+fmt(punch.Vu)+" kN | vu="+fmt(punch.vu)+" MPa",
       "vuv مستقیم="+fmt(punch.vuv)+" MPa | سهم برش لنگر X="+fmt(punch.shearFromMx)+" MPa | سهم برش لنگر Z="+fmt(punch.shearFromMz)+" MPa | vu,max="+fmt(punch.vu)+" MPa",
       "γf="+fmt(punch.gammaF)+" | γv="+fmt(punch.gammaV)+" | MscX="+fmt(punch.MscX)+" kN.m | MscZ="+fmt(punch.MscZ)+" kN.m | γfMscX="+fmt(punch.flexuralTransferX)+" kN.m | γfMscZ="+fmt(punch.flexuralTransferZ)+" kN.m | Jc="+fmt(punch.Jc)+" mm⁴",
