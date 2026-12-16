@@ -23,6 +23,8 @@ test("printing is blocked when anchorage audit is missing, unverified, or only a
  assert.equal(gate(unverified,unverified.anchorageAudit).ready,false);
  const comparison=good();comparison.anchorageAudit={status:"input-comparison-pass",ready:false};
  assert.equal(gate(comparison,comparison.anchorageAudit).ready,false);
+ const calculated=good();calculated.anchorageAudit={status:"calculated-unverified",ready:false};
+ assert.equal(gate(calculated,calculated.anchorageAudit).ready,false);
 });
 test("printing is blocked when vertical layer fit is not verified",()=>{
  const x=good();x.verticalLayerCheck={status:"incomplete"};
