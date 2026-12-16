@@ -5,9 +5,12 @@ const vm=require("node:vm");
 const context={window:{}};
 vm.runInNewContext(fs.readFileSync(__dirname+"/foundation-punching.js","utf8"),context);
 const engine=context.window.SahroudSteelFoundationPunching;
-test("ABA punching: enclosed concentric interior footing passes and reports section",()=>{
+test("ABA punching numeric screening is explicitly NOT_ASSESSABLE for isolated footing scope",()=>{
  const r=engine.design({Pu:500,q:500/4.84,B:2.2,L:2.2,cx:.4,cz:.4,d:650,fc:25,fy:400});
- assert.equal(r.status,"punching_shear_component_pass");
+ assert.equal(r.status,"not_assessable_scope_unverified");
+ assert.equal(r.screeningComparison,true);
+ assert.equal(r.screeningStatus,"screening_inequality_below_limit");
+ assert.ok(r.screeningRatio>=0);
  assert.equal(r.b0,4200);
  assert.ok(r.phiVc>=r.vu);
  assert.ok(r.lambdaS<1);
@@ -19,9 +22,11 @@ test("ABA relation 3-10 threshold activates minimum flexural steel",()=>{
  assert.ok(r.AsMinRelation3_10>0);
  assert.ok(r.minSteelThreshold<=r.vuv);
 });
-test("punching failure is detected",()=>{
+test("screening inequality above the limit remains NOT_ASSESSABLE, not a design failure status",()=>{
  const r=engine.design({Pu:4000,q:4000/4.84,B:2.2,L:2.2,cx:.4,cz:.4,d:650,fc:25,fy:400});
- assert.equal(r.status,"punching_shear_component_fail");
+ assert.equal(r.status,"not_assessable_scope_unverified");
+ assert.equal(r.screeningComparison,false);
+ assert.equal(r.screeningStatus,"screening_inequality_above_limit");
 });
 test("edge/corner or truncated critical perimeter is rejected",()=>{
  assert.throws(()=>engine.design({Pu:500,q:500/4.84,B:1.0,L:1.0,cx:.4,cz:.4,d:650,fc:25,fy:400}),/محیط بحرانی/);
