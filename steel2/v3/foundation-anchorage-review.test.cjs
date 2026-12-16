@@ -1,7 +1,8 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const sandbox={};sandbox.window=sandbox;vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(__dirname,"foundation-anchorage-calc.js"),"utf8"),sandbox);\nvm.runInContext(fs.readFileSync(path.join(__dirname,"foundation-anchorage-review.js"),"utf8"),sandbox);
+vm.runInContext(fs.readFileSync(path.join(__dirname,"foundation-anchorage-calc.js"),"utf8"),sandbox);
+vm.runInContext(fs.readFileSync(path.join(__dirname,"foundation-anchorage-review.js"),"utf8"),sandbox);
 const review=sandbox.SahroudFoundationAnchorageReview.review;
 const pkg={classification:"ULS",status:"verified",sourceReference:"Approved ULS package / calc ref"};
 const bar=()=>({type:"starter_bar",barMark:"S1",anchorageReview:{sourceReference:"Approved detail A-01",codeEdition:"Project-approved edition",developmentRequired:true,developmentLengthMm:600,requiredDevelopmentLengthMm:550,lapSpliceRequired:true,lapSpliceLengthMm:800,requiredLapSpliceLengthMm:750,bendRequired:true,providedBendMandrelDiameterMm:80,requiredBendMandrelDiameterMm:75,hookRequired:true,providedHookAngleDeg:135,requiredHookAngleDeg:135}});
