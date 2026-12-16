@@ -390,16 +390,22 @@
      ].join("\n");
     }catch(punchError){punchingReport="کنترل ظرفیت پانچ انجام نشد: "+punchError.message;}
    }
-   let oneWayReport="ظرفیت برش یک‌طرفه محاسبه نشد؛ ابتدا محاسبه خمش را اجرا کنید تا As دو راستا در فرم ثبت شود.";
+   let oneWayReport="ظرفیت برش یک‌طرفه محاسبه نشد؛ ابتدا تقاضای خمش و آرایش واقعی میلگردهای دو راستا را ثبت کنید.";
    if(vx!==null&&vz!==null&&window.SahroudSteelFoundationOneWayShear){
     try{
+     const diaX=value("footingBarDiaX"),spacingX=value("footingBarSpacingX");
+     const diaZ=value("footingBarDiaZ"),spacingZ=value("footingBarSpacingZ");
+     if(!(diaX>0&&spacingX>0&&diaZ>0&&spacingZ>0))throw Error("برای برش، قطر و فاصله واقعی میلگردهای هر دو راستا باید مثبت باشند.");
+     // Shear concrete contribution uses longitudinal steel actually laid out, not required As.
+     const providedAsX=Math.PI*diaX*diaX*250/spacingX;
+     const providedAsZ=Math.PI*diaZ*diaZ*250/spacingZ;
      const oneWay=window.SahroudSteelFoundationOneWayShear.design({
       VuX:vx,VuZ:vz,d:d*1000,fc:value("footingFc"),
-      AsX:value("footingAsReqX"),AsZ:value("footingAsReqZ"),B,L,
+      AsX:providedAsX,AsZ:providedAsZ,B,L,
       fyt:value("footingShearFy")
      });
      const line=(r)=>{const state=r.status==="one_way_shear_fail"?"مقاومت بتن کافی نیست؛ Av/s مقاومتی="+fmt(r.AvOverSStrength)+" و حداقل="+fmt(r.AvOverSMin)+"؛ مقدار لازم="+fmt(r.AvOverSReq)+" mm²/mm":"مقاومت بتن در این غربال کافی است و حداقل آرماتور برشی طبق آستانه بند ۹-۶-۲ فعال نشده است";return r.axis+": Vu="+fmt(r.Vu)+" kN | Vc="+fmt(r.Vc)+" kN | φVc="+fmt(r.phiVc)+" kN | ρ="+r.rho.toExponential(3)+" | λs="+fmt(r.lambdaS)+" | "+state+" | آستانه بند ۹-۶-۲ (Vu>φVc)="+fmt(r.shearMinThreshold)+" kN"+(r.minShearTrigger?" (فعال)":" (غیرفعال)")+". "+r.note;};
-     oneWayReport=["کنترل محدود ظرفیت برش یک‌طرفه آبا — رابطه ۸-۱۳ و ضریب φ="+fmt(oneWay.phi),line(oneWay.X),line(oneWay.Z),oneWay.scope].join("\n");
+     oneWayReport=["غربال محدود ظرفیت برش یک‌طرفه آبا — رابطه ۸-۱۳؛ As طولی از قطر/فاصله واقعی ثبت‌شده استخراج شده است؛ ضریب φ="+fmt(oneWay.phi),line(oneWay.X),line(oneWay.Z),oneWay.scope].join("\n");
     }catch(oneWayError){oneWayReport="کنترل ظرفیت برش یک‌طرفه انجام نشد: "+oneWayError.message+"؛ عمق مؤثر واردشده باید کمترین عمق مؤثر دو راستا باشد.";}
    }
    shearOut.textContent=[
