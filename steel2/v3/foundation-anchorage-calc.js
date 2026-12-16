@@ -9,7 +9,7 @@
  const fail=reason=>({status:"not_assessable",ready:false,reasons:[reason]});
  function calculateStraightTensionDevelopment(input){
   if(!input||typeof input!=="object")return fail("ورودی محاسبه مهاری معتبر نیست.");
-  if(input.forceType!=="tension")return fail("این موتور فقط برای میلگرد مستقیم تحت کشش است؛ فشار و سایر حالت‌ها خارج از دامنه‌اند.");
+  if(input.forceType!=="tension")return fail("محاسبه در این موتور فقط برای میلگرد مستقیم تحت کشش است؛ فشار و سایر حالت‌ها خارج از دامنه‌اند.");
   const db=Number(input.barDiameterMm),fy=Number(input.fyMpa),fc=Number(input.fcMpa);
   const cover=Number(input.clearCoverMm),spacing=Number(input.clearSpacingMm);
   if(![db,fy,fc,cover,spacing].every(Number.isFinite)||![db,fy,fc,cover,spacing].every(positive))
