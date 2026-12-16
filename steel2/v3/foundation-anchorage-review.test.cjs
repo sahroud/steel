@@ -34,7 +34,7 @@ test("integrates scoped ABA straight tension calculation but never marks it veri
 });
 test("blocks unsupported compression or hook development instead of extrapolating tension formula",()=>{
  const a={sourceReference:"ABA 1-120-1400",codeEdition:"1400",bendRequired:false,hookRequired:false,
-  calculationInputs:{barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",topCastEffect:false,forceType:"compression",providedDevelopmentLengthMm:500}};
+  calculationInputs:{forceType:"compression",barSurface:"deformed",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",barOrientation:"vertical",freshConcreteBelowMm:0,providedDevelopmentLengthMm:500}};
  const r=review([{type:"starter_bar",barMark:"S3",anchorageReview:a}],null);
  assert.equal(r.status,"incomplete-or-unverified");assert.equal(r.ready,false);
  assert.match(r.reasons.join(" "),/محاسبه/);
