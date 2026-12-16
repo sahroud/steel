@@ -680,8 +680,8 @@
    const anchorageStatus=document.getElementById("foundationAnchorageStatus");
    if(anchorageStatus)anchorageStatus.textContent=anchorageAudit.status+" — "+(anchorageAudit.reasons.length?anchorageAudit.reasons.join(" | "):anchorageAudit.note);
    lines.push(anchorageAudit.note);
-   const printReadiness=window.SahroudSteelFoundationRebar.assessPrintReadiness(result);
-   lines.push(printReadiness.ready?"وضعیت چاپ نقشه مقدماتی: کنترل‌های هندسی قائم، کفایت سطح فولاد ورودی و تداخل‌های ثبت‌شده مانع چاپ ندارند؛ این وضعیت تأیید آیین‌نامه‌ای یا نقشه اجرایی نیست.":"چاپ نقشه متوقف است؛ موارد زیر باید اصلاح شوند: "+printReadiness.reasons.join(" | "));
+   const printReadiness=window.SahroudSteelFoundationRebar.assessPrintReadiness(result,anchorageAudit);
+   lines.push(printReadiness.ready?"وضعیت چاپ: کنترل‌های هندسی، موانع و ممیزی مهاری تأییدشده‌اند؛ این وضعیت به‌تنهایی جایگزین کنترل کامل طراحی و تأیید مهندس مسئول نیست.":"چاپ نقشه متوقف است؛ موارد زیر باید تکمیل/اصلاح شوند: "+printReadiness.reasons.join(" | "));
    if(pc.status==="not_checked")lines.push("هشدار چاپ: موانع صفحه‌ای/انکربولت‌ها ثبت نشده‌اند؛ نبود تداخل تأیید نشده است.");
    rebarOut.textContent=lines.join("\\n");
    const drawing=document.getElementById("foundationRebarDrawing");
