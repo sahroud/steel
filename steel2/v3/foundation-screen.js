@@ -503,7 +503,7 @@
   }catch(e){if(anchorageList)anchorageList.textContent="افزودن انجام نشد: "+e.message;}
  });
  document.getElementById("anchorageReviewNow")?.addEventListener("click",()=>{
-  try{const items=anchorageItems();if(!window.SahroudFoundationAnchorageReview)throw Error("ماژول ممیزی مهاری بارگذاری نشده است.");const r=window.SahroudFoundationAnchorageReview.review(items,null);if(anchorageList)anchorageList.textContent=[r.status,...r.reasons,...r.rows.map(x=>x.mark+": "+x.status+" — "+x.checks.join(" ")),"این فقط مقایسه ورودی است؛ بسته ULS معتبر موجود نیست و ready=false باقی می‌ماند."].join("\\n");}
+  try{const items=anchorageItems();if(!window.SahroudFoundationAnchorageReview)throw Error("ماژول ممیزی مهاری بارگذاری نشده است.");const r=window.SahroudFoundationAnchorageReview.review(items,null);if(anchorageList)anchorageList.textContent=[r.status,...r.reasons,...r.rows.map(x=>x.mark+": "+x.status+" — "+x.checks.join(" ")),"محاسبه/مقایسه ورودی فقط غربال مقدماتی است؛ بسته ULS تأییدشده و بازبینی مستقل موجود نیست و ready=false باقی می‌ماند."].join("\\n");}
   catch(e){if(anchorageList)anchorageList.textContent="ممیزی انجام نشد: "+e.message;}
  });
  anchorageInput?.addEventListener("input",anchorageRender);anchorageRender();
@@ -674,7 +674,7 @@
    lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. در پی مستطیلی، آرایش سه‌نوار به راستای میلگردهای کوتاه‌تر منتقل می‌شود. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
    const anchorageAudit=window.SahroudFoundationAnchorageReview.review(anchorageItems,null);
-   lines.push("ممیزی مهاری/وصله میلگرد انتظار: "+anchorageAudit.status+"؛ این نسخه فقط مقادیر دارای مرجع را مقایسه می‌کند و طول مهاری/وصله یا ظرفیت اتصال را محاسبه نمی‌کند.");
+   lines.push("ممیزی مهاری/وصله میلگرد انتظار: "+anchorageAudit.status+"؛ محاسبه محدود طول گیرایی کششی میلگرد مستقیم و وصله کششی در صورت ورود calculationInputs انجام می‌شود؛ سایر حالت‌ها خارج از دامنه‌اند و نتیجه نیازمند بازبینی مستقل است.");
    anchorageAudit.reasons.forEach(reason=>lines.push("هشدار مهاری: "+reason));
    anchorageAudit.rows.forEach(row=>lines.push("میلگرد "+row.mark+" | وضعیت "+row.status+" | "+row.checks.join(" ؛ ")));
    const anchorageStatus=document.getElementById("foundationAnchorageStatus");
