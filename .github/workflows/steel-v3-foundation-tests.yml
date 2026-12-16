@@ -57,6 +57,7 @@ on:
       - "steel2/v3/foundation-anchorage-calc.test.cjs"
       - "steel2/v3/foundation-anchorage-review.js"
       - "steel2/v3/foundation-anchorage-review.test.cjs"
+      - "steel2/v3/foundation-rebar-readiness.test.cjs"
       - "steel2/v3/foundation-rebar.js"
       - "steel2/v3/foundation-flexure.js"
       - "steel2/v3/foundation-flexure.test.cjs"
@@ -117,6 +118,7 @@ on:
       - "steel2/v3/foundation-anchorage-calc.test.cjs"
       - "steel2/v3/foundation-anchorage-review.js"
       - "steel2/v3/foundation-anchorage-review.test.cjs"
+      - "steel2/v3/foundation-rebar-readiness.test.cjs"
       - "steel2/v3/foundation-rebar.js"
       - "steel2/v3/foundation-flexure.js"
       - "steel2/v3/foundation-flexure.test.cjs"
@@ -190,6 +192,7 @@ jobs:
           node --check steel2/v3/foundation-anchorage-calc.test.cjs
           node --check steel2/v3/foundation-anchorage-review.js
           node --check steel2/v3/foundation-anchorage-review.test.cjs
+          node --check steel2/v3/foundation-rebar-readiness.test.cjs
           node --check steel2/v3/foundation-rebar.js
           node --check steel2/v3/foundation-flexure.js
           node --check steel2/v3/foundation-flexure.test.cjs
@@ -288,6 +291,6 @@ jobs:
       - name: Run foundation screen scope safeguards
         run: node --test steel2/v3/foundation-screen-scope.test.cjs
       - name: Run ABA anchorage development and lap splice tests
-        run: node --test steel2/v3/foundation-anchorage-calc.test.cjs steel2/v3/foundation-anchorage-review.test.cjs
+        run: node --test steel2/v3/foundation-anchorage-calc.test.cjs steel2/v3/foundation-anchorage-review.test.cjs steel2/v3/foundation-rebar-readiness.test.cjs
       - name: Run deterministic foundation geometry and ABA flexural checks
         run: node --test steel2/v3/node-foundation-rebar.test.cjs steel2/v3/foundation-flexure.test.cjs steel2/v3/foundation-punching.test.cjs steel2/v3/foundation-one-way-shear.test.cjs steel2/v3/foundation-tie-beams.test.cjs steel2/v3/foundation-tie-beam-section.test.cjs
