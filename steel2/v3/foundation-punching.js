@@ -58,8 +58,14 @@
   const relation3_10Applies=vuv>=minSteelThreshold;
   const AsMinRelation3_10=relation3_10Applies?
    5*vuv*1000*b0/(phi*alphaS*fy):0; // 1 m strip, mm2/m
+  const screeningComparison=phiVc>=vu;
+  const screeningRatio=phiVc>0?vu/phiVc:null;
   return {
-   status:phiVc>=vu?"punching_shear_component_pass":"punching_shear_component_fail",
+   // The adopted moment-transfer analogy has not been validated for isolated footings.
+   // Preserve the numeric screening comparison, but never expose a design PASS/FAIL.
+   status:"not_assessable_scope_unverified",
+   screeningComparison,screeningRatio,
+   screeningStatus:screeningComparison?"screening_inequality_below_limit":"screening_inequality_above_limit",
    Vu,vuv,vu,b0,area,soilInside,beta,alphaS,lambdaS,lambda:1,
    vcA,vcB,vcP,vc,phi,phiVc,minSteelThreshold,relation3_10Applies,AsMinRelation3_10,
    MscX,MscZ,soilMomentX,soilMomentZ,gammaF,gammaV,
