@@ -30,7 +30,7 @@ test("tension lap splice class A requires both steel ratio and no more than half
  x.lapSplice.splicedFraction=0.51;const b=calc(x);assert.equal(b.lapSplice.class,"B");
 });
 test("enforces 300 mm minimum development and splice lengths",()=>{
- const x=base();x.barDiameterMm=10;x.fyMpa=340;x.fcMpa=55;x.clearCoverMm=200;x.clearSpacingMm=200;
+ const x=base();x.barDiameterMm=10;x.fyMpa=340;x.barGrade="S340";x.fcMpa=55;x.clearCoverMm=200;x.clearSpacingMm=200;
  const r=calc(x);assert.equal(r.requiredDevelopmentLengthMm,300);
  x.lapSplice={required:true,providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:300};
  assert.equal(calc(x).lapSplice.requiredLengthMm,300);
