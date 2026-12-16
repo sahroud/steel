@@ -117,3 +117,53 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
     server.kill("SIGTERM");
   }
 });
+
+test("footing UI calculates scoped ABA tension development and keeps print gate blocked",async()=>{
+  const server=spawn("python3",["-m","http.server","8769","--bind","127.0.0.1"],{cwd:process.cwd(),stdio:"ignore"});
+  let browser;
+  try{
+    let ready=false;
+    for(let i=0;i<40;i++){
+      try{const response=await fetch("http://127.0.0.1:8769/steel2/v3/index.html");if(response.ok){ready=true;break;}}
+      catch{}
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    assert.equal(ready,true,"static test server did not start");
+    browser=await chromium.launch({headless:true});
+    const page=await browser.newPage();
+    const pageErrors=[];
+    page.on("pageerror",error=>pageErrors.push(error.message));
+    await page.goto("http://127.0.0.1:8769/steel2/v3/index.html",{waitUntil:"load"});
+    await page.waitForFunction(()=>!!window.SahroudFoundationAnchorageCalc&&!!window.SahroudFoundationAnchorageReview&&!!window.SahroudSteelFoundationRebar);
+    await page.locator('[data-step="foundation"]').click();
+    const item={type:"starter_bar",barMark:"E2E-S1",anchorageReview:{
+      sourceReference:"ABA 1-120-1400",codeEdition:"1400",bendRequired:false,hookRequired:false,
+      calculationInputs:{forceType:"tension",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,
+        barGrade:"S420",coating:"uncoated",concreteType:"normal",topCastEffect:false,providedDevelopmentLengthMm:400,
+        lapSplice:{required:true,providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400}}
+    }};
+    await page.locator("#foundationAnchorageInput").fill(JSON.stringify([item]));
+    await page.locator("#anchorageReviewNow").click();
+    const output=await page.locator("#anchorageEditorList").textContent();
+    assert.match(output,/calculated-unverified/);
+    assert.match(output,/ld=353\.3 mm/);
+    assert.match(output,/lst=353\.3 mm/);
+    assert.doesNotMatch(output,/NaN/);
+    const gate=await page.evaluate(item=>{
+      const audit=window.SahroudFoundationAnchorageReview.review([item],null);
+      const readiness=window.SahroudSteelFoundationRebar.assessPrintReadiness({
+        axes:[{name:"X",provided:1200,req:1000},{name:"Z",provided:1200,req:1000}],
+        verticalLayerCheck:{status:"geometric_fit"},planObstacleCheck:{status:"clear"}
+      },audit);
+      return {auditStatus:audit.status,auditReady:audit.ready,printReady:readiness.ready,reasons:readiness.reasons};
+    },item);
+    assert.equal(gate.auditStatus,"calculated-unverified");
+    assert.equal(gate.auditReady,false);
+    assert.equal(gate.printReady,false);
+    assert.match(gate.reasons.join(" "),/مهاری/);
+    assert.deepEqual(pageErrors,[]);
+  }finally{
+    if(browser)await browser.close();
+    server.kill("SIGTERM");
+  }
+});
