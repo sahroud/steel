@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict"),fs=require(
 const sandbox={};sandbox.window=sandbox;vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname,"foundation-anchorage-calc.js"),"utf8"),sandbox);
 const calc=sandbox.SahroudFoundationAnchorageCalc.calculateStraightTensionDevelopment;
-const base=()=>({barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",topCastEffect:false});
+const base=()=>({forceType:"tension",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",topCastEffect:false});
 test("ABA straight tension development uses equation factors and minimum 300 mm",()=>{
  const r=calc(base());assert.equal(r.status,"calculated-unverified");assert.equal(r.ready,false);
  assert.ok(Math.abs(r.requiredDevelopmentLengthMm-353.3467763)<1e-6);
