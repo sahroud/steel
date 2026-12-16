@@ -35,7 +35,12 @@ test("printing is blocked for detected clashes and incomplete 3D obstacle checks
  const b=good();b.planObstacleCheck={status:"incomplete_3d"};
  assert.equal(gate(b).ready,false);
 });
-test("unrecorded obstacles are disclosed but do not masquerade as a clash-free check",()=>{
+test("unrecorded or missing obstacle checks block reinforcement drawing readiness",()=>{
  const x=good();x.planObstacleCheck={status:"not_checked"};
+ const r=gate(x);assert.equal(r.ready,false);assert.match(r.reasons.join(" "),/کنترل تداخل میلگرد/);
+ const missing=gate(good());assert.equal(missing.ready,false);assert.match(missing.reasons.join(" "),/کنترل تداخل میلگرد/);
+});
+test("reinforcement drawing readiness requires an explicit clear obstacle result",()=>{
+ const x=good();x.planObstacleCheck={status:"clear"};
  assert.equal(gate(x).ready,true);
 });
