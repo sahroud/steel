@@ -27,15 +27,11 @@
   if(!finite(hookExtensionMm)||hookExtensionMm<=0)
    throw new Error("طول مستقیم قلاب باید صریح و مثبت وارد شود؛ مقدار پیش‌فرض وجود ندارد.");
 
-  if(dia<10||dia>25)
-   throw new Error("جدول ۲۱-۲ آبا برای این کنترل هندسی، قطر خاموت ۱۰ تا ۲۵ میلی‌متر را پوشش می‌دهد؛ قطر خارج از این بازه نیازمند بررسی جداگانه است.");
-  const minInnerBendDiameter=dia<=16?4*dia:6*dia;
-  const minCentrelineBendRadius=(minInnerBendDiameter+dia)/2;
-  if(r+1e-9<minCentrelineBendRadius)
-   throw new Error("شعاع محور خم کمتر از حداقل آبا است؛ حداقل قطر داخلی خم "+minInnerBendDiameter+" mm و حداقل شعاع محور "+minCentrelineBendRadius+" mm برای قطر خاموت "+dia+" mm لازم است.");
-  const minHookExtension=Math.max(6*dia,75);
-  if(hookExtensionMm+1e-9<minHookExtension)
-   throw new Error("طول مستقیم پس از خم باید حداقل "+minHookExtension+" mm (بزرگ‌ترِ ۶db و ۷۵ mm) باشد.");
+  // Geometry is modelled only. M9-1399 hook bend/extension tables have not yet
+  // been independently transcribed and validated; do not apply the retired ABA limits.
+  const minInnerBendDiameter=null;
+  const minCentrelineBendRadius=null;
+  const minHookExtension=null;
   const k=Math.SQRT1_2,rad=Math.PI/180,half=hookAngleDeg/2;
   const polar=(cx,cy,angle)=>[cx+r*Math.cos(angle*rad),cy+r*Math.sin(angle*rad)];
   // Open, continuous bar path: first inward hook, three 90-degree corners,
@@ -200,7 +196,7 @@
    closureVerified:false,
    note:"این مدل دو انتهای بازِ جدا از هم دارد؛ هم‌پوشانی قلاب‌ها یا بسته‌شدن مربع را تأیید نمی‌کند."
   };
-  return {status:"geometry_only",bars,routes,totalStirrups:bars.length,clearanceChecks,hookClearanceMm,hookArrangement,hookDetailing:{standardAnglesDeg:[90,135,180],selectedAngleDeg:hookAngleDeg,minInnerBendDiameterMm:minInnerBendDiameter,minCentrelineBendRadiusMm:minCentrelineBendRadius,providedCentrelineBendRadiusMm:r,minHookExtensionMm:minHookExtension,providedHookExtensionMm:hookExtensionMm,abaClause:"آبا ۱۴۰۰، جدول ۲۱-۲ و بند ۲۱-۲-۴-۴"},warning:"این خروجی هندسه بازِ یک میلگرد پیوسته با سه خم گوشه ۹۰ درجه، دو قوس قلاب "+hookAngleDeg+" درجه و دو دنباله مستقیم "+hookExtensionMm+" mm را نشان می‌دهد. شعاع محور خم با حداقل قطر داخلی جدول ۲۱-۲ آبا و طول مستقیم قلاب با بزرگ‌ترِ ۶db و ۷۵ mm کنترل هندسی شده است. این کنترل به‌تنهایی مهار کامل خاموت، الزامات ویژه فصل ۲۰، پیچش و تأیید نقشه اجرایی را اثبات نمی‌کند؛ خروجی مجوز اجرا نیست."};
+  return {status:"geometry_only",bars,routes,totalStirrups:bars.length,clearanceChecks,hookClearanceMm,hookArrangement,hookDetailing:{standardAnglesDeg:[90,135,180],selectedAngleDeg:hookAngleDeg,minInnerBendDiameterMm:minInnerBendDiameter,minCentrelineBendRadiusMm:minCentrelineBendRadius,providedCentrelineBendRadiusMm:r,minHookExtensionMm:minHookExtension,providedHookExtensionMm:hookExtensionMm,codeCheckStatus:"NOT_ASSESSABLE",codeReference:"مبحث نهم ۱۳۹۹؛ جدول‌های فصل ۹-۲۱ در انتظار استخراج و تطبیق"},warning:"این خروجی هندسه بازِ یک میلگرد پیوسته با سه خم گوشه ۹۰ درجه، دو قوس قلاب "+hookAngleDeg+" درجه و دو دنباله مستقیم "+hookExtensionMm+" mm را نشان می‌دهد. شعاع محور خم و طول مستقیم قلاب صرفاً ورودی هندسی هستند؛ حداقل‌های آیین‌نامه‌ای خم و قلاب هنوز از جداول فصل ۹-۲۱ مبحث نهم استخراج و کنترل نشده‌اند. این کنترل به‌تنهایی مهار کامل خاموت، الزامات ویژه فصل ۲۰، پیچش و تأیید نقشه اجرایی را اثبات نمی‌کند؛ خروجی مجوز اجرا نیست."};
  }
  root.SahroudSteelGradeBeamStirrups={calculate};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.SahroudSteelGradeBeamStirrups;
