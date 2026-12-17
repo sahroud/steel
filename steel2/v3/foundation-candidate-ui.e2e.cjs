@@ -146,7 +146,7 @@ test("footing UI blocks legacy ABA tension calculation pending M9 implementation
     await page.locator("#foundationAnchorageInput").fill(JSON.stringify([item]));
     await page.locator("#anchorageReviewNow").click();
     const output=await page.locator("#anchorageEditorList").textContent();
-    assert.match(output,/not_assessable/);
+    assert.match(output,/incomplete-or-unverified/);
     assert.match(output,/آبا غیرفعال/);
     assert.doesNotMatch(output,/ld=|lst=|NaN/);
     const gate=await page.evaluate(item=>{
