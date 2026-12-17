@@ -21,18 +21,18 @@ test("normal and lightweight concrete factors are distinguished",()=>{
  assert.ok(b.requiredDevelopmentLengthMm>a.requiredDevelopmentLengthMm);
 });
 test("tension lap splice defaults to class B and uses 1.3 ld",()=>{
- const x=base();x.lapSplice={required:true,providedToRequiredSteelRatio:1.5,splicedFraction:0.75,providedLengthMm:600};
+ const x=base();x.lapSplice={required:true,contactType:"contact",providedToRequiredSteelRatio:1.5,splicedFraction:0.75,providedLengthMm:600};
  const r=calc(x);assert.equal(r.lapSplice.class,"B");assert.ok(Math.abs(r.lapSplice.requiredLengthMm-1.3*r.requiredDevelopmentLengthMm)<1e-8);
 });
 test("tension lap splice class A requires both steel ratio and no more than half spliced",()=>{
- const x=base();x.lapSplice={required:true,providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400};
+ const x=base();x.lapSplice={required:true,contactType:"contact",providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400};
  const a=calc(x);assert.equal(a.lapSplice.class,"A");assert.ok(Math.abs(a.lapSplice.requiredLengthMm-a.requiredDevelopmentLengthMm)<1e-8);
  x.lapSplice.splicedFraction=0.51;const b=calc(x);assert.equal(b.lapSplice.class,"B");
 });
 test("enforces 300 mm minimum development and splice lengths",()=>{
  const x=base();x.barDiameterMm=10;x.fyMpa=340;x.barGrade="S340";x.fcMpa=55;x.clearCoverMm=200;x.clearSpacingMm=200;
  const r=calc(x);assert.equal(r.requiredDevelopmentLengthMm,300);
- x.lapSplice={required:true,providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:300};
+ x.lapSplice={required:true,contactType:"contact",providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:300};
  assert.equal(calc(x).lapSplice.requiredLengthMm,300);
 });
 test("rejects compression, hooks and unsupported or missing inputs by design",()=>{
@@ -42,7 +42,18 @@ test("rejects compression, hooks and unsupported or missing inputs by design",()
  const z=base();z.barSurface="plain";assert.equal(calc(z).status,"not_assessable");
  const mismatch=base();mismatch.fyMpa=500;assert.equal(calc(mismatch).status,"not_assessable");
 });
+test("checks noncontact flexural splice spacing against the lesser of one-fifth lap length and 150 mm",()=>{
+ const x=base();x.lapSplice={required:true,contactType:"noncontact",memberType:"flexural",centerToCenterMm:70,providedToRequiredSteelRatio:1,splicedFraction:1,providedLengthMm:500};
+ const ok=calc(x);assert.equal(ok.lapSplice.noncontactSpacing.maximumAllowedMm,70);assert.equal(ok.lapSplice.noncontactSpacing.pass,true);
+ x.lapSplice.centerToCenterMm=70.1;const bad=calc(x);assert.equal(bad.lapSplice.noncontactSpacing.pass,false);assert.match(bad.reasons.join(" "),/فاصله مرکز تا مرکز/);
+});
+test("blocks missing contact type and non-flexural noncontact spacing without a separate code rule",()=>{
+ const x=base();x.lapSplice={required:true,providedToRequiredSteelRatio:1,splicedFraction:1,providedLengthMm:500};
+ assert.equal(calc(x).status,"not_assessable");
+ x.lapSplice={required:true,contactType:"noncontact",memberType:"column",centerToCenterMm:50,providedToRequiredSteelRatio:1,splicedFraction:1,providedLengthMm:500};
+ assert.equal(calc(x).status,"not_assessable");
+});
 test("checks provided development and lap lengths without turning the result into verified",()=>{
- const x=base();x.providedDevelopmentLengthMm=300;x.lapSplice={required:true,providedToRequiredSteelRatio:1,splicedFraction:1,providedLengthMm:300};
+ const x=base();x.providedDevelopmentLengthMm=300;x.lapSplice={required:true,contactType:"contact",providedToRequiredSteelRatio:1,splicedFraction:1,providedLengthMm:300};
  const r=calc(x);assert.equal(r.developmentPass,false);assert.equal(r.lapSplice.pass,false);assert.equal(r.ready,false);
 });
