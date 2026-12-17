@@ -38,6 +38,7 @@
      else if(!calculation.developmentPass)row.checks.push("طول مهاری تأمین‌شده از مقدار محاسبه‌شده کمتر است.");
      if(!calcInput.lapSplice||typeof calcInput.lapSplice.required!=="boolean")row.checks.push("نیاز یا عدم نیاز به وصله باید صریحاً در calculationInputs مشخص شود.");
      else if(calcInput.lapSplice.required&&(!calculation.lapSplice||!calculation.lapSplice.pass))row.checks.push("طول وصله تأمین‌شده از مقدار محاسبه‌شده کمتر است یا داده وصله ناقص است.");
+     if(calculation.lapSplice?.noncontactSpacing&&!calculation.lapSplice.noncontactSpacing.pass)row.checks.push("فاصله مرکز تا مرکز وصله غیرتماسی از حد مجاز آبا بیشتر است.");
      if(typeof a.bendRequired!=="boolean")row.checks.push("وجود یا نبود خم در جزئیات میلگرد باید مشخص شود.");
      else if(a.bendRequired){
       if(!positive(a.providedBendMandrelDiameterMm)||!positive(a.requiredBendMandrelDiameterMm))row.checks.push("قطر داخلی/ماندرل خمِ موردنیاز و تأمین‌شده ثبت نشده است.");
