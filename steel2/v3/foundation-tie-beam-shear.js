@@ -6,7 +6,7 @@
 (function(root){
  "use strict";
  const area=d=>Math.PI*d*d/4;
- function design(q){
+ function designLegacyAba(q){
   const {Vu,bw,h,d,fc,fyt,AsTension,stirrupDia,legs=2,spacing,cover=40,lambda=1,phi=0.75}=q||{};
   if(q&&Object.prototype.hasOwnProperty.call(q,"Nu")&&(!Number.isFinite(q.Nu)||Math.abs(q.Nu)>1e-9))
    throw Error("این موتور فقط برای Nu=0 اعتبارسنجی شده است؛ نیروی محوری غیرصفر را نمی‌توان نادیده گرفت.");
@@ -58,6 +58,7 @@
    scope:"غربال مقدماتی برش یک‌طرفه شناژ با Nu=0، بتن معمولی، خاموت قائم دو یا چندساق و بدون پیچش؛ فاصله‌های طولی و عرضی طبق بند ۱۱-۵-۶-۳ غربال شده‌اند، اما طبقه‌بندی عضو، استثناهای جدول حداقل خاموت، قلاب و مهاری، ضوابط لرزه‌ای فصل ۲۰، برش-پیچش، ترک و جزئیات اجرایی کامل نشده است. نتیجه مجوز اجرا نیست."
   };
  }
+ function design(){throw Error("موتور برش شناژ قدیمی مبتنی بر آبا غیرفعال است؛ تا استخراج و اعتبارسنجی روابط فصل‌های ۹-۱۴، ۹-۱۵ و ضوابط لرزه‌ای ۹-۲۳ مبحث نهم ویرایش ۱۳۹۹، کنترل برش و خاموت شناژ قابل ارزیابی نیست.");}
  root.SahroudSteelGradeBeamShear={design};
  if(typeof module!=="undefined"&&module.exports)module.exports=root.SahroudSteelGradeBeamShear;
 })(typeof window!=="undefined"?window:globalThis);
