@@ -38,7 +38,7 @@
      else if(!calculation.developmentPass)row.checks.push("طول مهاری تأمین‌شده از مقدار محاسبه‌شده کمتر است.");
      if(!calcInput.lapSplice||typeof calcInput.lapSplice.required!=="boolean")row.checks.push("نیاز یا عدم نیاز به وصله باید صریحاً در calculationInputs مشخص شود.");
      else if(calcInput.lapSplice.required&&(!calculation.lapSplice||!calculation.lapSplice.pass))row.checks.push("طول وصله تأمین‌شده از مقدار محاسبه‌شده کمتر است یا داده وصله ناقص است.");
-     if(calculation.lapSplice?.noncontactSpacing&&!calculation.lapSplice.noncontactSpacing.pass)row.checks.push("فاصله مرکز تا مرکز وصله غیرتماسی از حد مجاز آبا بیشتر است.");
+     if(calculation.lapSplice?.noncontactSpacing&&!calculation.lapSplice.noncontactSpacing.pass)row.checks.push("فاصله مرکز تا مرکز وصله غیرتماسی از حد مجاز مبحث نهم بیشتر است.");
      if(typeof a.bendRequired!=="boolean")row.checks.push("وجود یا نبود خم در جزئیات میلگرد باید مشخص شود.");
      else if(a.bendRequired){
       if(!positive(a.providedBendMandrelDiameterMm)||!positive(a.requiredBendMandrelDiameterMm))row.checks.push("قطر داخلی/ماندرل خمِ موردنیاز و تأمین‌شده ثبت نشده است.");
@@ -51,7 +51,7 @@
      }
      if(row.checks.length===0){
       row.status="calculated-unverified";
-      row.checks.push("طول گیرایی کششی میلگرد مستقیم طبق دامنه محدود آبا محاسبه شد؛ این نتیجه هنوز بازبینی مستقل و تأیید ULS ندارد.");
+      row.checks.push("طول گیرایی کششی بر مبنای مبحث نهم محاسبه شد؛ این نتیجه هنوز بازبینی مستقل و تأیید ULS ندارد.");
      }
     }
    }else{
@@ -87,7 +87,7 @@
   const allInputs=relevant&&rows.every(r=>r.status==="input-comparison-pass");
   const status=allCalculated?"calculated-unverified":allInputs?"input-comparison-pass":"incomplete-or-unverified";
   return {status,ready:false,reasons,rows,
-   note:"محاسبه مستقیم کششی فقط برای میلگرد آجدار مستقیم در دامنه محدود آبا انجام می‌شود. فشار، قلاب، میلگرد سردار، مهار مکانیکی، اثرات لرزه‌ای، وصله‌های خاص، اندرکنش اتصال و ظرفیت صفحه‌ستون/انکر خارج از دامنه‌اند. حتی خروجی محاسبه‌شده نیازمند بازبینی مستقل و بسته ULS تأییدشده است و مجوز اجرا یا چاپ نیست."};
+   note:"موتور محاسبات قدیمی مبتنی بر آبا غیرفعال شده است. محاسبات مهاری و وصله باید بر اساس مبحث نهم ویرایش پنجم ۱۳۹۹ بازنویسی و اعتبارسنجی شوند؛ مقایسه دستی مقادیر صرفاً کنترل ورودی است و مجوز اجرا یا چاپ نیست."};
  }
  root.SahroudFoundationAnchorageReview={review};
 })(typeof window!=="undefined"?window:globalThis);
