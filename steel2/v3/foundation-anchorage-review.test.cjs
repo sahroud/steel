@@ -21,16 +21,11 @@ test("rejects malformed entries instead of silently ignoring them",()=>{
 });
 test("does not claim a pass when no starter bars are listed",()=>{const r=review([],pkg);assert.equal(r.ready,false);assert.match(r.reasons.join(" "),/هیچ میلگرد/);});
 
-test("integrates scoped ABA straight tension calculation but never marks it verified",()=>{
- const a={sourceReference:"ABA 1-120-1400",codeEdition:"1400",bendRequired:false,hookRequired:false,
-  calculationInputs:{forceType:"tension",barSurface:"deformed",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",barOrientation:"vertical",freshConcreteBelowMm:0,providedDevelopmentLengthMm:400,
-   lapSplice:{required:true,contactType:"contact",providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400}}};
- const r=review([{type:"starter_bar",barMark:"S2",anchorageReview:a}],null);
- assert.equal(r.status,"calculated-unverified");assert.equal(r.ready,false);
- assert.equal(r.rows[0].calculation.status,"calculated-unverified");
- assert.ok(Math.abs(r.rows[0].calculation.requiredDevelopmentLengthMm-353.3467763)<1e-6);
- assert.equal(r.rows[0].calculation.lapSplice.class,"A");
- assert.match(r.reasons.join(" "),/ULS/);
+test("blocks legacy ABA calculation inputs until M9 engine is implemented",()=>{
+ const a={sourceReference:"legacy",codeEdition:"old",bendRequired:false,hookRequired:false,
+  calculationInputs:{forceType:"tension",barSurface:"deformed",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",barOrientation:"vertical",freshConcreteBelowMm:0,providedDevelopmentLengthMm:400,lapSplice:{required:true,contactType:"contact",providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400}}};
+ const r=review([{type:"starter_bar",barMark:"S2",anchorageReview:a}],pkg);
+ assert.equal(r.ready,false);assert.equal(r.rows[0].calculation.status,"not_assessable");assert.match(r.reasons.join(" "),/آبا غیرفعال/);
 });
 test("blocks unsupported compression or hook development instead of extrapolating tension formula",()=>{
  const a={sourceReference:"ABA 1-120-1400",codeEdition:"1400",bendRequired:false,hookRequired:false,
