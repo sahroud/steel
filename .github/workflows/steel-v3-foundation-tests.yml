@@ -290,7 +290,7 @@ jobs:
         run: node --test steel2/v3/foundation-candidate-ui.e2e.cjs
       - name: Run foundation screen scope safeguards
         run: node --test steel2/v3/foundation-screen-scope.test.cjs
-      - name: Run ABA anchorage development and lap splice tests
+      - name: Run M9 anchorage fail-closed regression tests
         run: node --test steel2/v3/foundation-anchorage-calc.test.cjs steel2/v3/foundation-anchorage-review.test.cjs steel2/v3/foundation-rebar-readiness.test.cjs
-      - name: Run deterministic foundation geometry and ABA flexural checks
+      - name: Run deterministic foundation geometry and M9 flexure fail-closed checks
         run: node --test steel2/v3/node-foundation-rebar.test.cjs steel2/v3/foundation-flexure.test.cjs steel2/v3/foundation-punching.test.cjs steel2/v3/foundation-one-way-shear.test.cjs steel2/v3/foundation-tie-beams.test.cjs steel2/v3/foundation-tie-beam-section.test.cjs
