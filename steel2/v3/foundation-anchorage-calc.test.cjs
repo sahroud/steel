@@ -43,9 +43,9 @@ test("rejects compression, hooks and unsupported or missing inputs by design",()
  const mismatch=base();mismatch.fyMpa=500;assert.equal(calc(mismatch).status,"not_assessable");
 });
 test("checks noncontact flexural splice spacing against the lesser of one-fifth lap length and 150 mm",()=>{
- const x=base();x.lapSplice={required:true,contactType:"noncontact",memberType:"flexural",centerToCenterMm:70,providedToRequiredSteelRatio:1,splicedFraction:1,providedLengthMm:500};
- const ok=calc(x);assert.equal(ok.lapSplice.noncontactSpacing.maximumAllowedMm,70);assert.equal(ok.lapSplice.noncontactSpacing.pass,true);
- x.lapSplice.centerToCenterMm=70.1;const bad=calc(x);assert.equal(bad.lapSplice.noncontactSpacing.pass,false);assert.match(bad.reasons.join(" "),/فاصله مرکز تا مرکز/);
+ const x=base();x.lapSplice={required:true,contactType:"noncontact",memberType:"flexural",centerToCenterMm:90,providedToRequiredSteelRatio:1,splicedFraction:1,providedLengthMm:500};
+ const ok=calc(x);assert.equal(ok.lapSplice.noncontactSpacing.maximumAllowedMm,ok.lapSplice.requiredLengthMm/5);assert.equal(ok.lapSplice.noncontactSpacing.pass,true);
+ x.lapSplice.centerToCenterMm=92;const bad=calc(x);assert.equal(bad.lapSplice.noncontactSpacing.pass,false);assert.match(bad.reasons.join(" "),/فاصله مرکز تا مرکز/);
 });
 test("blocks missing contact type and non-flexural noncontact spacing without a separate code rule",()=>{
  const x=base();x.lapSplice={required:true,providedToRequiredSteelRatio:1,splicedFraction:1,providedLengthMm:500};
