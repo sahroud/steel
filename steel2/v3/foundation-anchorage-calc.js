@@ -54,11 +54,24 @@
    const providedLength=Number(lap.providedLengthMm);
    if(!positive(providedRatio)||!Number.isFinite(splicedFraction)||splicedFraction<0||splicedFraction>1||!positive(providedLength))
     return fail("برای وصله کششی، نسبت فولاد موجود به موردنیاز، کسر میلگردهای وصله‌شده و طول تأمین‌شده باید معتبر باشند.");
+   if(!["contact","noncontact"].includes(lap.contactType))
+    return fail("نوع وصله باید صریحاً contact یا noncontact مشخص شود.");
    const classA=providedRatio>=2&&splicedFraction<=0.5;
    const requiredLap=Math.max(300,(classA?1.0:1.3)*ld);
    result.lapSplice={class:classA?"A":"B",requiredLengthMm:requiredLap,providedLengthMm:providedLength,pass:providedLength+1e-8>=requiredLap,
-    conditions:{providedToRequiredSteelRatio:providedRatio,splicedFraction,meetsClassA:classA}};
+    conditions:{providedToRequiredSteelRatio:providedRatio,splicedFraction,meetsClassA:classA,contactType:lap.contactType}};
    if(!result.lapSplice.pass)result.reasons.push("طول وصله تأمین‌شده از مقدار محاسبه‌شده کمتر است.");
+   if(lap.contactType==="noncontact"){
+    if(lap.memberType!=="flexural")
+     return fail("کنترل فاصله وصله غیرتماسی در این دامنه فقط برای عضو خمشی طبق بند ۲۱-۴-۴-۱ آبا پیاده‌سازی شده است؛ سایر اعضا نیازمند مرجع و کنترل جداگانه‌اند.");
+    const centerToCenter=Number(lap.centerToCenterMm);
+    if(!positive(centerToCenter))
+     return fail("برای وصله غیرتماسی عضو خمشی، فاصله عرضی مرکز تا مرکز باید مثبت و بر حسب میلی‌متر ثبت شود.");
+    const maxSpacing=Math.min(requiredLap/5,150);
+    const spacingPass=centerToCenter<=maxSpacing+1e-8;
+    result.lapSplice.noncontactSpacing={memberType:"flexural",centerToCenterMm:centerToCenter,maximumAllowedMm:maxSpacing,pass:spacingPass,codeClause:"21-4-4-1"};
+    if(!spacingPass)result.reasons.push("فاصله مرکز تا مرکز وصله غیرتماسی از حد مجاز کوچک‌ترِ یک‌پنجم طول وصله و ۱۵۰ میلی‌متر بیشتر است.");
+   }
   }else if(input.lapSplice&&input.lapSplice.required===false){
    result.lapSplice={required:false};
   }else if(input.lapSplice!==undefined){
