@@ -141,7 +141,7 @@ test("footing UI calculates scoped ABA tension development and keeps print gate 
       sourceReference:"ABA 1-120-1400",codeEdition:"1400",bendRequired:false,hookRequired:false,
       calculationInputs:{forceType:"tension",barSurface:"deformed",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,
         barGrade:"S420",coating:"uncoated",concreteType:"normal",barOrientation:"vertical",freshConcreteBelowMm:0,providedDevelopmentLengthMm:400,
-        lapSplice:{required:true,providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400}}
+        lapSplice:{required:true,contactType:"contact",providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400}}
     }};
     await page.locator("#foundationAnchorageInput").fill(JSON.stringify([item]));
     await page.locator("#anchorageReviewNow").click();
