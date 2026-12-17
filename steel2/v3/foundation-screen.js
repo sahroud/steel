@@ -460,7 +460,7 @@
    const maxAbs=arr=>Math.max(...arr.flatMap(v=>[Math.abs(v.pos),Math.abs(v.neg)]));
    const MuX=maxAbs([mxPerM(-L/2),mxPerM(L/2)]);
    const MuZ=maxAbs([mzPerM(-B/2),mzPerM(B/2)]);
-   if(!window.SahroudSteelFoundationFlexure)throw Error("موتور مقاومت خمشی آبا بارگذاری نشده است.");
+   if(!window.SahroudSteelFoundationFlexure)throw Error("موتور مقاومت خمشی قدیمی بارگذاری نشده است؛ تطبیق با مبحث نهم لازم است.");
    // Do not feed the unvalidated punching analogy relation 3-10 into
    // the flexural minimum-steel design. Keep the footing-specific baseline only.
    const designX=window.SahroudSteelFoundationFlexure.design({Mu:MuX,d,h,fc,fy});
@@ -470,14 +470,14 @@
    if(!fieldX||!fieldZ)throw Error("فیلدهای سطح فولاد دو راستا در فرم پیدا نشدند.");
    fieldX.value=String(asX);fieldZ.value=String(asZ);
    flexOut.textContent=[
-    "تقاضای خمشی و فولاد لازم از مقاومت مقطع نواری — روش طرح مقاومت آبا",
+    "تقاضای خمشی و فولاد لازم از مقاومت مقطع نواری — روش طرح مقاومت قدیمی — نیازمند بازبینی مبحث نهم",
     "فرض: فشار خطی زیر پی و تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
     "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m | qmin="+fmt(qmin)+" تا qmax="+fmt(qmax)+" kPa.",
     "تقاضای خمشی X: MuX="+fmt(MuX)+" kN.m/m | As مقاومت="+fmt(designX.AsStrength)+" mm²/m | As حداقل="+fmt(designX.AsMin)+" mm²/m | As حاکم="+fmt(designX.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designX.governingPhiMn)+" kN.m/m | εt="+designX.governingEpsT.toExponential(3)+".",
     "تقاضای خمشی Z: MuZ="+fmt(MuZ)+" kN.m/m | As مقاومت="+fmt(designZ.AsStrength)+" mm²/m | As حداقل="+fmt(designZ.AsMin)+" mm²/m | As حاکم="+fmt(designZ.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designZ.governingPhiMn)+" kN.m/m | εt="+designZ.governingEpsT.toExponential(3)+".",
     "As حاکم به‌صورت خودکار در فیلدهای As موردنیاز X و Z قرار گرفت تا آرایش هندسی و BBS با این مقدار مقایسه شود.",
     "رابطه ۳-۱۰ ویژه پانچ به دلیل تأیید نشدن تعمیم روش پانچ به پی منفرد، در حداقل فولاد به‌صورت خودکار اعمال نشده است؛ موتور خمش فقط حداقل پایه 0.0018Ag را منظور می‌کند و کفایت حداقل آرماتور باید با ضوابط فصل شالوده‌ها بازبینی شود.",
-    "مبنای مقطع: نوار یک‌متری، بلوک فشاری معادل آبا بند ۸-۲-۲-۶ و ضریب کاهش مقاومت جدول ۷-۲ و بند ۷-۴-۲؛ بتن معمولی 17 تا 55 MPa.",
+    "مبنای مقطع: نوار یک‌متری، بلوک فشاری و ضرایب موتور فعلی هنوز با مبحث نهم ویرایش ۱۳۹۹ تطبیق نهایی نشده‌اند؛ بتن معمولی 17 تا 55 MPa.",
     "توجه: سهم γvMsc فقط در تنش برشی محیط پانچ لحاظ شده است؛ کنترل مقاومت خمشی لازم برای سهم γfMsc در عرض مؤثر b_slab هنوز انجام نشده و نتیجه، تأیید کامل اتصال ستون به پی نیست.",
     "طبق بند ۱۵-۳-۱-۷، حداقل فولاد بر اساس رفتار یک‌طرفه یا دوطرفه انتخاب می‌شود. در حالت دوطرفه، کنترل پانچ و انتقال لنگر فقط برای ستون مربعی داخلی با محیط بسته و تماس کامل خطی انجام شده است؛ برای ستون مستطیلی، لبه‌ای/گوشه‌ای، تماس جزئی و سایر حالت‌ها حداقل آیین‌نامه‌ای نهایی تعیین نشده است. کنترل مقاومت خمشی با آرماتور نهایی، ظرفیت سهم γfMsc در عرض مؤثر، فاصله، ترک‌خوردگی، مهاری/وصله، وزن پی و خاک و برش یک‌طرفه کامل نیست؛ خروجی مجاز اجرا نیست."
    ].join("\n");
@@ -674,7 +674,7 @@
    lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. در پی مستطیلی، آرایش سه‌نوار به راستای میلگردهای کوتاه‌تر منتقل می‌شود. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
    const anchorageAudit=window.SahroudFoundationAnchorageReview.review(anchorageItems,null);
-   lines.push("ممیزی مهاری/وصله میلگرد انتظار: "+anchorageAudit.status+"؛ محاسبه محدود طول گیرایی کششی میلگرد مستقیم و وصله کششی در صورت ورود calculationInputs انجام می‌شود؛ سایر حالت‌ها خارج از دامنه‌اند و نتیجه نیازمند بازبینی مستقل است.");
+   lines.push("ممیزی مهاری/وصله میلگرد انتظار: "+anchorageAudit.status+"؛ موتور محاسبه قدیمی مهاری مبتنی بر آبا غیرفعال است؛ تا بازنویسی و آزمون بر مبنای مبحث نهم، محاسبه مهاری/وصله انجام نمی‌شود.");
    anchorageAudit.reasons.forEach(reason=>lines.push("هشدار مهاری: "+reason));
    anchorageAudit.rows.forEach(row=>{const c=row.calculation;const detail=c&&c.status==="calculated-unverified"?" | ld محاسبه‌شده="+fmt(c.requiredDevelopmentLengthMm)+" mm"+(c.lapSplice?.requiredLengthMm?" | lst محاسبه‌شده="+fmt(c.lapSplice.requiredLengthMm)+" mm":"")+(c.lapSplice?.noncontactSpacing?" | فاصله غیرتماسی="+fmt(c.lapSplice.noncontactSpacing.centerToCenterMm)+"/"+fmt(c.lapSplice.noncontactSpacing.maximumAllowedMm)+" mm":"")+" | cb/db="+fmt(c.geometry?.cbOverDb)+" | ψtψe="+fmt(c.factors?.psiTeProduct)+" | Ktr=0 (محافظه‌کارانه)":"";lines.push("میلگرد "+row.mark+" | وضعیت "+row.status+" | "+row.checks.join(" ؛ ")+detail);});
    const anchorageStatus=document.getElementById("foundationAnchorageStatus");
