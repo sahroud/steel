@@ -118,7 +118,7 @@ test("foundation candidate UI builds, exports, imports and clears active SLS/ULS
   }
 });
 
-test("footing UI calculates scoped ABA tension development and keeps print gate blocked",async()=>{
+test("footing UI blocks legacy ABA tension calculation pending M9 implementation and keeps print gate blocked",async()=>{
   const server=spawn("python3",["-m","http.server","8769","--bind","127.0.0.1"],{cwd:process.cwd(),stdio:"ignore"});
   let browser;
   try{
@@ -138,7 +138,7 @@ test("footing UI calculates scoped ABA tension development and keeps print gate 
     await page.locator('[data-step="foundation"]').click();
     await page.locator("#foundationAnchorageInput").evaluate(el=>{el.closest("details").open=true;});
     const item={type:"starter_bar",barMark:"E2E-S1",anchorageReview:{
-      sourceReference:"ABA 1-120-1400",codeEdition:"1400",bendRequired:false,hookRequired:false,
+      sourceReference:"مبحث نهم - نیازمند بازنویسی موتور",codeEdition:"۱۳۹۹",bendRequired:false,hookRequired:false,
       calculationInputs:{forceType:"tension",barSurface:"deformed",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,
         barGrade:"S420",coating:"uncoated",concreteType:"normal",barOrientation:"vertical",freshConcreteBelowMm:0,providedDevelopmentLengthMm:400,
         lapSplice:{required:true,contactType:"contact",providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400}}
@@ -158,7 +158,7 @@ test("footing UI calculates scoped ABA tension development and keeps print gate 
       },audit);
       return {auditStatus:audit.status,auditReady:audit.ready,printReady:readiness.ready,reasons:readiness.reasons};
     },item);
-    assert.equal(gate.auditStatus,"calculated-unverified");
+    assert.equal(gate.auditStatus,"incomplete-or-unverified");
     assert.equal(gate.auditReady,false);
     assert.equal(gate.printReady,false);
     assert.match(gate.reasons.join(" "),/مهاری/);
