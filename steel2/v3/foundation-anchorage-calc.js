@@ -1,4 +1,4 @@
-/* SAHROUD STEEL V3 — narrow-scope ABA 1-120-1400 development/lap calculator.
+/* SAHROUD STEEL V3 — retired legacy anchorage calculator (historical ABA basis).
  * Scope: straight deformed bars in tension only; no hooks, compression, headed bars,
  * bundled bars, welded wire, group splices, seismic restrictions or connection capacity.
  * Ktr is deliberately set to zero (permitted by ABA) unless independently reviewed later.
@@ -7,7 +7,7 @@
  "use strict";
  const positive=v=>Number.isFinite(v)&&v>0;
  const fail=reason=>({status:"not_assessable",ready:false,reasons:[reason]});
- function calculateStraightTensionDevelopment(input){
+ function calculateLegacyAbaStraightTensionDevelopment(input){
   if(!input||typeof input!=="object")return fail("ورودی محاسبه مهاری معتبر نیست.");
   if(input.forceType!=="tension")return fail("محاسبه در این موتور فقط برای میلگرد مستقیم تحت کشش است؛ فشار و سایر حالت‌ها خارج از دامنه‌اند.");
   if(input.barSurface!=="deformed")return fail("این محاسبه فقط برای میلگرد آجدار است؛ میلگرد ساده خارج از دامنه است.");
@@ -86,5 +86,27 @@
   }
   return result;
  }
- root.SahroudFoundationAnchorageCalc={calculateStraightTensionDevelopment};
+
+ function calculateStraightTensionDevelopment(){
+  return fail("محاسبه قدیمی مبتنی بر آبا غیرفعال شده است. موتور مهاری باید از نو و فقط بر اساس مبحث نهم ویرایش پنجم ۱۳۹۹، فصل ۲۱، استخراج و اعتبارسنجی شود؛ تا آن زمان طول مهاری/وصله محاسبه نمی‌شود.");
+ }
+ function checkNoncontactLapSpliceSpacing(input){
+  if(!input||typeof input!=="object")return fail("ورودی کنترل هندسی وصله غیرتماسی معتبر نیست.");
+  const length=Number(input.requiredLapLengthMm),spacing=Number(input.centerToCenterMm);
+  if(!positive(length)||!positive(spacing))return fail("طول پوشش لازم و فاصله محور تا محور باید مثبت و بر حسب میلی‌متر باشند.");
+  let maximum;
+  if(input.memberType==="flexural")maximum=Math.min(length/5,150);
+  else if(input.memberType==="other"){
+   const smaller=Number(input.smallerBarDiameterMm);
+   if(!positive(smaller))return fail("قطر میلگرد کوچک‌تر برای کنترل سایر اعضا باید ثبت شود.");
+   maximum=5*smaller;
+  }else return fail("نوع عضو باید flexural یا other مشخص شود.");
+  if(input.transverseConfinementPerpendicular!==true)
+   return fail("برای وصله غیرتماسی، وجود آرماتور عرضی عمود بر میلگردهای وصله‌شونده باید مستند شود؛ کنترل متوقف شد.");
+  const pass=spacing<=maximum+1e-8;
+  return {status:"screening-unverified",ready:false,pass,centerToCenterMm:spacing,maximumAllowedMm:maximum,
+   code:{document:"مبحث نهم مقررات ملی ساختمان، ویرایش پنجم ۱۳۹۹",clause:"۹-۲۱-۴-۱-۵"},
+   reasons:pass?["فقط محدودیت هندسی فاصله وصله غیرتماسی طبق بند ۹-۲۱-۴-۱-۵ کنترل شد؛ کفایت آرماتور عرضی و طول وصله/مهاری تأیید نشده است."]:["فاصله محور تا محور وصله غیرتماسی از حد بند ۹-۲۱-۴-۱-۵ بیشتر است."]};
+ }
+ root.SahroudFoundationAnchorageCalc={calculateStraightTensionDevelopment,checkNoncontactLapSpliceSpacing};
 })(typeof window!=="undefined"?window:globalThis);
