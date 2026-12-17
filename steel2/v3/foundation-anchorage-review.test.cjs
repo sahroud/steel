@@ -24,7 +24,7 @@ test("does not claim a pass when no starter bars are listed",()=>{const r=review
 test("integrates scoped ABA straight tension calculation but never marks it verified",()=>{
  const a={sourceReference:"ABA 1-120-1400",codeEdition:"1400",bendRequired:false,hookRequired:false,
   calculationInputs:{forceType:"tension",barSurface:"deformed",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",barOrientation:"vertical",freshConcreteBelowMm:0,providedDevelopmentLengthMm:400,
-   lapSplice:{required:true,providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400}}};
+   lapSplice:{required:true,contactType:"contact",providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400}}};
  const r=review([{type:"starter_bar",barMark:"S2",anchorageReview:a}],null);
  assert.equal(r.status,"calculated-unverified");assert.equal(r.ready,false);
  assert.equal(r.rows[0].calculation.status,"calculated-unverified");
