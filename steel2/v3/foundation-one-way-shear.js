@@ -5,7 +5,7 @@
  */
 (function(root){
  "use strict";
- function design(input){
+ function designLegacyAba(input){
   const {VuX,VuZ,d,fc,AsX,AsZ,B,L,fyt=400,lambda=1,phi=0.75}=input||{};
   for(const [name,v] of Object.entries({VuX,VuZ,d,fc,AsX,AsZ,B,L,fyt,lambda,phi}))
    if(!Number.isFinite(v))throw Error("ورودی "+name+" نامعتبر است.");
@@ -44,5 +44,6 @@
    d,fc,lambda,phi,lambdaS,X:x,Z:z,
    scope:"برش یک‌طرفه در مقطع d از وجه ستون، تماس کامل و فشار خطی، بتن معمولی، بدون فولاد برشی اولیه و با کمترین d دو راستا؛ وزن پی/خاک، تماس جزئی، بار متمرکز بین وجه ستون و مقطع، اثر پله/ماهیچه، مهاری آرماتور طولی و طراحی/حداقل خاموت برشی کامل نیستند."};
  }
+ function design(){throw Error("موتور برش یک‌طرفه قدیمی مبتنی بر آبا غیرفعال است؛ تا استخراج و اعتبارسنجی روابط فصل ۹-۱۵ و ضوابط شالوده فصل ۹-۲۰ مبحث نهم ویرایش ۱۳۹۹، کنترل برش قابل ارزیابی نیست.");}
  root.SahroudSteelFoundationOneWayShear={design};
 })(typeof window!=="undefined"?window:globalThis);
