@@ -41,6 +41,6 @@
   const governing=section(governingAs,d,fc,fy);
   return {...strength,AsStrength:strength.As,AsMin,As:governingAs,governingPhiMn:governing.phiMn,governingPhi:governing.phi,governingEpsT:governing.epsT,minimumControls:AsMin>=strength.As,minimumSteelStatus:positive(AsMinOverride)&&AsMinOverride>0.0018*B*h?"external_minimum_override_applied":"baseline_0018Ag_only",Mu,b:B,h,fc,fy,stressBlock:"ABA 120-1 (1400), 8-2-2-6",phiRule:"ABA 120-1 (1400), Table 7-2 and 7-4-2",status:governing.phiMn+1e-6>=Mu?"strength_pass":"fail",scope:"بزرگترِ فولاد مقاومت خمشی و حداقل پایه 0.0018Ag؛ اگر فراخواننده AsMinOverride ارائه کند، فقط همان حداقل خارجی اعمال می‌شود و این موتور به‌تنهایی آستانه پانچ یا رابطه 3-10 آبا را محاسبه/تأیید نمی‌کند. فاصله، مهاری، وصله و بهره‌برداری نیز کنترل نشده‌اند."};
  }
- function design(){throw Error("موتور خمش قدیمی مبتنی بر آبا غیرفعال است؛ تا استخراج روابط و ضرایب فصل‌های ۹-۱۴، ۹-۱۵ و ۹-۲۰ مبحث نهم ویرایش ۱۳۹۹، طراحی خمشی پی قابل ارزیابی نیست.");}
+ function design(){throw Error("موتور خمش قدیمی مبتنی بر آبا غیرفعال است؛ تا استخراج روابط و ضرایب فصل‌های ۹-۱۴ و ۹-۱۵ و ضوابط ویژه لرزه‌ای فصل ۹-۲۰ مبحث نهم ویرایش ۱۳۹۹، طراحی خمشی پی قابل ارزیابی نیست.");}
  root.SahroudSteelFoundationFlexure={design};
 })(typeof window!=="undefined"?window:globalThis);
