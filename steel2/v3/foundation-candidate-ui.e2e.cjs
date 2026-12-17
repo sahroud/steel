@@ -146,10 +146,9 @@ test("footing UI blocks legacy ABA tension calculation pending M9 implementation
     await page.locator("#foundationAnchorageInput").fill(JSON.stringify([item]));
     await page.locator("#anchorageReviewNow").click();
     const output=await page.locator("#anchorageEditorList").textContent();
-    assert.match(output,/calculated-unverified/);
-    assert.match(output,/ld=353\.3 mm/);
-    assert.match(output,/lst=353\.3 mm/);
-    assert.doesNotMatch(output,/NaN/);
+    assert.match(output,/not_assessable/);
+    assert.match(output,/آبا غیرفعال/);
+    assert.doesNotMatch(output,/ld=|lst=|NaN/);
     const gate=await page.evaluate(item=>{
       const audit=window.SahroudFoundationAnchorageReview.review([item],null);
       const readiness=window.SahroudSteelFoundationRebar.assessPrintReadiness({
