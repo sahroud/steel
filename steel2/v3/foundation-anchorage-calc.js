@@ -104,7 +104,7 @@
   const pass=spacing<=maximum+1e-8;
   return {status:"screening-unverified",ready:false,pass,centerToCenterMm:spacing,maximumAllowedMm:maximum,
    code:{document:"مبحث نهم مقررات ملی ساختمان، ویرایش پنجم ۱۳۹۹",clause:"۹-۲۱-۴-۱-۴"},
-   reasons:pass?["فقط محدودیت هندسی فاصله وصله غیرتماسی طبق بند ۹-۲۱-۴-۱-۴ کنترل شد؛ کفایت آرماتور عرضی و طول وصله/مهاری تأیید نشده است."]:["فاصله محور تا محور وصله غیرتماسی از حد بند ۹-۲۱-۴-۱-۵ بیشتر است."]};
+   reasons:pass?["فقط محدودیت هندسی فاصله وصله غیرتماسی طبق بند ۹-۲۱-۴-۱-۴ کنترل شد؛ کفایت آرماتور عرضی و طول وصله/مهاری تأیید نشده است."]:["فاصله محور تا محور وصله غیرتماسی از حد بند ۹-۲۱-۴-۱-۴ بیشتر است."]};
  }
  root.SahroudFoundationAnchorageCalc={calculateStraightTensionDevelopment,checkNoncontactLapSpliceSpacing};
 })(typeof window!=="undefined"?window:globalThis);
