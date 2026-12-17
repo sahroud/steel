@@ -405,7 +405,7 @@
       fyt:value("footingShearFy")
      });
      const line=(r)=>{const state=r.status==="one_way_shear_fail"?"مقاومت بتن کافی نیست؛ Av/s مقاومتی="+fmt(r.AvOverSStrength)+" و حداقل="+fmt(r.AvOverSMin)+"؛ مقدار لازم="+fmt(r.AvOverSReq)+" mm²/mm":"مقاومت بتن در این غربال کافی است و حداقل آرماتور برشی طبق آستانه بند ۹-۶-۲ فعال نشده است";return r.axis+": Vu="+fmt(r.Vu)+" kN | Vc="+fmt(r.Vc)+" kN | φVc="+fmt(r.phiVc)+" kN | ρ="+r.rho.toExponential(3)+" | λs="+fmt(r.lambdaS)+" | "+state+" | آستانه بند ۹-۶-۲ (Vu>φVc)="+fmt(r.shearMinThreshold)+" kN"+(r.minShearTrigger?" (فعال)":" (غیرفعال)")+". "+r.note;};
-     oneWayReport=["غربال محدود ظرفیت برش یک‌طرفه آبا — رابطه ۸-۱۳؛ As طولی از قطر/فاصله واقعی ثبت‌شده استخراج شده است؛ ضریب φ="+fmt(oneWay.phi),line(oneWay.X),line(oneWay.Z),oneWay.scope].join("\n");
+     oneWayReport=["کنترل برش یک‌طرفه غیرفعال است؛ موتور قدیمی آبا تا تطبیق با مبحث نهم قابل استفاده نیست؛ As طولی از قطر/فاصله واقعی ثبت‌شده استخراج شده است؛ ضریب φ="+fmt(oneWay.phi),line(oneWay.X),line(oneWay.Z),oneWay.scope].join("\n");
     }catch(oneWayError){oneWayReport="کنترل ظرفیت برش یک‌طرفه انجام نشد: "+oneWayError.message+"؛ عمق مؤثر واردشده باید کمترین عمق مؤثر دو راستا باشد.";}
    }
    shearOut.textContent=[
@@ -470,7 +470,7 @@
    if(!fieldX||!fieldZ)throw Error("فیلدهای سطح فولاد دو راستا در فرم پیدا نشدند.");
    fieldX.value=String(asX);fieldZ.value=String(asZ);
    flexOut.textContent=[
-    "تقاضای خمشی و فولاد لازم از مقاومت مقطع نواری — روش طرح مقاومت قدیمی — نیازمند بازبینی مبحث نهم",
+    "تقاضای خمشی و فولاد لازم از مقاومت مقطع نواری — محاسبه خمش غیرفعال است؛ موتور قدیمی تا بازنویسی بر مبنای مبحث نهم قابل استفاده نیست",
     "فرض: فشار خطی زیر پی و تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
     "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m | qmin="+fmt(qmin)+" تا qmax="+fmt(qmax)+" kPa.",
     "تقاضای خمشی X: MuX="+fmt(MuX)+" kN.m/m | As مقاومت="+fmt(designX.AsStrength)+" mm²/m | As حداقل="+fmt(designX.AsMin)+" mm²/m | As حاکم="+fmt(designX.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designX.governingPhiMn)+" kN.m/m | εt="+designX.governingEpsT.toExponential(3)+".",
