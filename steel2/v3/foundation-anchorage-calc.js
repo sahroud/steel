@@ -93,20 +93,18 @@
  function checkNoncontactLapSpliceSpacing(input){
   if(!input||typeof input!=="object")return fail("ورودی کنترل هندسی وصله غیرتماسی معتبر نیست.");
   const length=Number(input.requiredLapLengthMm),spacing=Number(input.centerToCenterMm);
-  if(!positive(length)||!positive(spacing))return fail("طول پوشش لازم و فاصله محور تا محور باید مثبت و بر حسب میلی‌متر باشند.");
+  if(!positive(spacing))return fail("فاصله محور تا محور باید مثبت و بر حسب میلی‌متر باشد.");
   let maximum;
-  if(input.memberType==="flexural")maximum=Math.min(length/5,150);
+  if(input.memberType==="flexural"){if(!positive(length))return fail("طول وصله لازم برای عضو خمشی باید مثبت و بر حسب میلی‌متر باشد.");maximum=Math.min(length/5,150);}
   else if(input.memberType==="other"){
    const smaller=Number(input.smallerBarDiameterMm);
    if(!positive(smaller))return fail("قطر میلگرد کوچک‌تر برای کنترل سایر اعضا باید ثبت شود.");
    maximum=5*smaller;
   }else return fail("نوع عضو باید flexural یا other مشخص شود.");
-  if(input.transverseConfinementPerpendicular!==true)
-   return fail("برای وصله غیرتماسی، وجود آرماتور عرضی عمود بر میلگردهای وصله‌شونده باید مستند شود؛ کنترل متوقف شد.");
   const pass=spacing<=maximum+1e-8;
   return {status:"screening-unverified",ready:false,pass,centerToCenterMm:spacing,maximumAllowedMm:maximum,
-   code:{document:"مبحث نهم مقررات ملی ساختمان، ویرایش پنجم ۱۳۹۹",clause:"۹-۲۱-۴-۱-۵"},
-   reasons:pass?["فقط محدودیت هندسی فاصله وصله غیرتماسی طبق بند ۹-۲۱-۴-۱-۵ کنترل شد؛ کفایت آرماتور عرضی و طول وصله/مهاری تأیید نشده است."]:["فاصله محور تا محور وصله غیرتماسی از حد بند ۹-۲۱-۴-۱-۵ بیشتر است."]};
+   code:{document:"مبحث نهم مقررات ملی ساختمان، ویرایش پنجم ۱۳۹۹",clause:"۹-۲۱-۴-۱-۴"},
+   reasons:pass?["فقط محدودیت هندسی فاصله وصله غیرتماسی طبق بند ۹-۲۱-۴-۱-۴ کنترل شد؛ کفایت آرماتور عرضی و طول وصله/مهاری تأیید نشده است."]:["فاصله محور تا محور وصله غیرتماسی از حد بند ۹-۲۱-۴-۱-۵ بیشتر است."]};
  }
  root.SahroudFoundationAnchorageCalc={calculateStraightTensionDevelopment,checkNoncontactLapSpliceSpacing};
 })(typeof window!=="undefined"?window:globalThis);
