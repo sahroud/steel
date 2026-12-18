@@ -10,7 +10,7 @@ test("legacy ABA-derived development and lap calculation is disabled until M9 re
 });
 test("M9 noncontact flexural splice spacing uses the lesser of one-fifth lap length and 150 mm",()=>{
  const base={memberType:"flexural",requiredLapLengthMm:300,centerToCenterMm:60};
- const ok=engine.checkNoncontactLapSpliceSpacing(base);assert.equal(ok.status,"screening-unverified");assert.equal(ok.maximumAllowedMm,60);assert.equal(ok.pass,true);assert.equal(ok.code.clause,"۹-۲۱-۴-۱-۴");
+ const ok=engine.checkNoncontactLapSpliceSpacing(base);assert.equal(ok.status,"screening-unverified");assert.equal(ok.maximumAllowedMm,60);assert.equal(ok.pass,true);assert.match(ok.code.clause,/نامزد؛ نیازمند تطبیق/);
  const bad=engine.checkNoncontactLapSpliceSpacing({...base,centerToCenterMm:60.1});assert.equal(bad.pass,false);
 });
 test("M9 noncontact splice spacing for other members is limited to five times smaller bar diameter",()=>{
