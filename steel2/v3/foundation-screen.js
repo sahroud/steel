@@ -369,7 +369,7 @@
    const soilInside=stripForce(-(cx+d)/2,(cx+d)/2,-(cz+d)/2,(cz+d)/2);
    const VuPunch=Pu-soilInside;
    if(!(VuPunch>=-1e-8))throw Error("تقاضای پانچ نامعتبر به دست آمد؛ ورودی‌ها و علامت لنگرها را بررسی کنید.");
-   let punchingReport="پانچ: کنترل ظرفیت در این مرحله انجام نشد.";
+   let punchingReport="پانچ: NOT_ASSESSABLE؛ موتور قدیمی مبتنی بر آبا غیرفعال است و فقط تقاضای هندسی/بارگذاری گزارش می‌شود.";
    const punchingEngine=window.SahroudSteelFoundationPunching;
    if(form.elements.namedItem("footingBehavior")?.value!=="two-way"){
     punchingReport="پانچ: نوع عملکرد یک‌طرفه انتخاب شده است؛ این موتور محدود فقط برای پی منفرد دوطرفه تعریف شده و کنترل ظرفیت انجام نشد.";
@@ -390,7 +390,7 @@
      ].join("\n");
     }catch(punchError){punchingReport="کنترل ظرفیت پانچ انجام نشد: "+punchError.message;}
    }
-   let oneWayReport="ظرفیت برش یک‌طرفه محاسبه نشد؛ ابتدا تقاضای خمش و آرایش واقعی میلگردهای دو راستا را ثبت کنید.";
+   let oneWayReport="برش یک‌طرفه: NOT_ASSESSABLE؛ موتور قدیمی مبتنی بر آبا غیرفعال است و ظرفیت/آرماتور برشی محاسبه نمی‌شود.";
    if(vx!==null&&vz!==null&&window.SahroudSteelFoundationOneWayShear){
     try{
      const diaX=value("footingBarDiaX"),spacingX=value("footingBarSpacingX");
@@ -460,27 +460,15 @@
    const maxAbs=arr=>Math.max(...arr.flatMap(v=>[Math.abs(v.pos),Math.abs(v.neg)]));
    const MuX=maxAbs([mxPerM(-L/2),mxPerM(L/2)]);
    const MuZ=maxAbs([mzPerM(-B/2),mzPerM(B/2)]);
-   if(!window.SahroudSteelFoundationFlexure)throw Error("موتور مقاومت خمشی قدیمی بارگذاری نشده است؛ تطبیق با مبحث نهم لازم است.");
-   // Do not feed the unvalidated punching analogy relation 3-10 into
-   // the flexural minimum-steel design. Keep the footing-specific baseline only.
-   const designX=window.SahroudSteelFoundationFlexure.design({Mu:MuX,d,h,fc,fy});
-   const designZ=window.SahroudSteelFoundationFlexure.design({Mu:MuZ,d,h,fc,fy});
-   const asX=Math.ceil(designX.As),asZ=Math.ceil(designZ.As);
-   const fieldX=document.getElementById("footingAsReqX"),fieldZ=document.getElementById("footingAsReqZ");
-   if(!fieldX||!fieldZ)throw Error("فیلدهای سطح فولاد دو راستا در فرم پیدا نشدند.");
-   fieldX.value=String(asX);fieldZ.value=String(asZ);
    flexOut.textContent=[
-    "تقاضای خمشی و فولاد لازم از مقاومت مقطع نواری — محاسبه خمش غیرفعال است؛ موتور قدیمی تا بازنویسی بر مبنای مبحث نهم قابل استفاده نیست",
+    "فقط تقاضای خمشی پی محاسبه شد؛ ظرفیت خمشی، As لازم و ضریب کاهش مقاومت محاسبه یا تأیید نشده‌اند.",
     "فرض: فشار خطی زیر پی و تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
     "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m | qmin="+fmt(qmin)+" تا qmax="+fmt(qmax)+" kPa.",
-    "تقاضای خمشی X: MuX="+fmt(MuX)+" kN.m/m | As مقاومت="+fmt(designX.AsStrength)+" mm²/m | As حداقل="+fmt(designX.AsMin)+" mm²/m | As حاکم="+fmt(designX.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designX.governingPhiMn)+" kN.m/m | εt="+designX.governingEpsT.toExponential(3)+".",
-    "تقاضای خمشی Z: MuZ="+fmt(MuZ)+" kN.m/m | As مقاومت="+fmt(designZ.AsStrength)+" mm²/m | As حداقل="+fmt(designZ.AsMin)+" mm²/m | As حاکم="+fmt(designZ.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designZ.governingPhiMn)+" kN.m/m | εt="+designZ.governingEpsT.toExponential(3)+".",
-    "As حاکم به‌صورت خودکار در فیلدهای As موردنیاز X و Z قرار گرفت تا آرایش هندسی و BBS با این مقدار مقایسه شود.",
-    "رابطه ۳-۱۰ ویژه پانچ به دلیل تأیید نشدن تعمیم روش پانچ به پی منفرد، در حداقل فولاد به‌صورت خودکار اعمال نشده است؛ موتور خمش فقط حداقل پایه 0.0018Ag را منظور می‌کند و کفایت حداقل آرماتور باید با ضوابط فصل شالوده‌ها بازبینی شود.",
-    "مبنای مقطع: نوار یک‌متری، بلوک فشاری و ضرایب موتور فعلی هنوز با مبحث نهم ویرایش ۱۳۹۹ تطبیق نهایی نشده‌اند؛ بتن معمولی 17 تا 55 MPa.",
-    "توجه: سهم γvMsc فقط در تنش برشی محیط پانچ لحاظ شده است؛ کنترل مقاومت خمشی لازم برای سهم γfMsc در عرض مؤثر b_slab هنوز انجام نشده و نتیجه، تأیید کامل اتصال ستون به پی نیست.",
-    "طبق بند ۱۵-۳-۱-۷، حداقل فولاد بر اساس رفتار یک‌طرفه یا دوطرفه انتخاب می‌شود. در حالت دوطرفه، کنترل پانچ و انتقال لنگر فقط برای ستون مربعی داخلی با محیط بسته و تماس کامل خطی انجام شده است؛ برای ستون مستطیلی، لبه‌ای/گوشه‌ای، تماس جزئی و سایر حالت‌ها حداقل آیین‌نامه‌ای نهایی تعیین نشده است. کنترل مقاومت خمشی با آرماتور نهایی، ظرفیت سهم γfMsc در عرض مؤثر، فاصله، ترک‌خوردگی، مهاری/وصله، وزن پی و خاک و برش یک‌طرفه کامل نیست؛ خروجی مجاز اجرا نیست."
-   ].join("\n");
+    "تقاضای خمشی X: MuX="+fmt(MuX)+" kN.m/m.",
+    "تقاضای خمشی Z: MuZ="+fmt(MuZ)+" kN.m/m.",
+    "As موردنیاز را فقط پس از طراحی معتبر بر اساس فصل ۹-۸-۲ و ضوابط شالوده فصل ۹-۱۵ وارد کنید؛ فیلدهای As به‌صورت خودکار تغییر نکردند.",
+    "موتور مقاومت خمشی قدیمی مبتنی بر آبا غیرفعال است؛ این گزارش صرفاً تقاضای حاصل از فشار خطی و هندسه را نمایش می‌دهد و کنترل تماس جزئی، ظرفیت مقطع، حداقل فولاد، پانچ، مهاری، وصله و الزامات لرزه‌ای نیست."
+   ].join("\\n");
   }catch(e){if(flexOut)flexOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
  const anchorageInput=document.getElementById("foundationAnchorageInput");
