@@ -103,8 +103,8 @@
   }else return fail("نوع عضو باید flexural یا other مشخص شود.");
   const pass=spacing<=maximum+1e-8;
   return {status:"screening-unverified",ready:false,pass,centerToCenterMm:spacing,maximumAllowedMm:maximum,
-   code:{document:"مبحث نهم مقررات ملی ساختمان، ویرایش پنجم ۱۳۹۹",clause:"۹-۲۱-۴-۱-۴"},
-   reasons:pass?["فقط محدودیت هندسی فاصله وصله غیرتماسی طبق بند ۹-۲۱-۴-۱-۴ کنترل شد؛ کفایت آرماتور عرضی و طول وصله/مهاری تأیید نشده است."]:["فاصله محور تا محور وصله غیرتماسی از حد بند ۹-۲۱-۴-۱-۴ بیشتر است."]};
+   code:{document:"مبحث نهم مقررات ملی ساختمان، ویرایش پنجم ۱۳۹۹",clause:"۹-۲۱-۴-۱-۴ (نامزد؛ نیازمند تطبیق متن کامل و غلط‌نامه)"},
+   reasons:pass?["فقط غربال هندسی با قاعده نامزدِ یک‌پنجم طول وصله و ۱۵۰ میلی‌متر انجام شد؛ شماره‌بند/شرایط آن هنوز با متن کامل و غلط‌نامه تطبیق نشده و هیچ کفایت آرماتور عرضی، طول وصله یا مهاری تأیید نمی‌شود."]:["فاصله محور تا محور از حد غربال هندسی نامزد بیشتر است؛ شماره‌بند/شرایط هنوز با متن کامل و غلط‌نامه تطبیق نشده است."]};
  }
  root.SahroudFoundationAnchorageCalc={calculateStraightTensionDevelopment,checkNoncontactLapSpliceSpacing};
 })(typeof window!=="undefined"?window:globalThis);
