@@ -8,7 +8,7 @@
  */
 (function(root){
  "use strict";
- function design(input){
+ function designLegacyAba(input){
   const {Pu,q,B,L,cx,cz,d,fc,fy,Mux=0,Muz=0,gx=0,gz=0}=input||{};
   for(const [name,v] of Object.entries({Pu,q,B,L,cx,cz,d,fc,fy,Mux,Muz,gx,gz}))
    if(!Number.isFinite(v))throw Error("ورودی "+name+" نامعتبر است.");
@@ -58,8 +58,14 @@
   const relation3_10Applies=vuv>=minSteelThreshold;
   const AsMinRelation3_10=relation3_10Applies?
    5*vuv*1000*b0/(phi*alphaS*fy):0; // 1 m strip, mm2/m
+  const screeningComparison=phiVc>=vu;
+  const screeningRatio=phiVc>0?vu/phiVc:null;
   return {
-   status:phiVc>=vu?"punching_shear_component_pass":"punching_shear_component_fail",
+   // The adopted moment-transfer analogy has not been validated for isolated footings.
+   // Preserve the numeric screening comparison, but never expose a design PASS/FAIL.
+   status:"not_assessable_scope_unverified",
+   screeningComparison,screeningRatio,
+   screeningStatus:screeningComparison?"screening_inequality_below_limit":"screening_inequality_above_limit",
    Vu,vuv,vu,b0,area,soilInside,beta,alphaS,lambdaS,lambda:1,
    vcA,vcB,vcP,vc,phi,phiVc,minSteelThreshold,relation3_10Applies,AsMinRelation3_10,
    MscX,MscZ,soilMomentX,soilMomentZ,gammaF,gammaV,
@@ -69,5 +75,6 @@
    scope:"غربال مقدماتی برای ستون داخلی مربعی، محیط بسته، تماس کامل با فشار خطی، بتن معمولی و بدون آرماتور برشی؛ سهم لنگر با تقسیم پایه γf=0.60 و γv=0.40 و Jc محاسبه و گزارش می‌شود. این تقسیم از ضابطه اتصال دال دوطرفه به ستون در آبا (بند ۱۰-۶-۴-۳) اقتباس شده و تعمیم مستقیم آن به پی منفرد، بدون بررسی تخصصی دامنه کاربرد و ضوابط فصل شالوده‌ها، تأیید آیین‌نامه‌ای محسوب نمی‌شود. γfMsc فقط تقاضای انتقال خمشی است و ظرفیت خمشی آرماتورهای پی در عرض مؤثر هنوز کنترل نشده است. جمع قدرمطلق مؤلفه‌های دو‌محوره در گوشه صرفاً پوش محافظه‌کارانه است. ستون مستطیلی، لبه‌ای/گوشه‌ای، بازشو، پله/پاشنه، تماس جزئی، بتن سبک و اثر وزن پی/خاک خارج از دامنه‌اند."
   };
  }
+ function design(){throw Error("موتور پانچ قدیمی مبتنی بر آبا غیرفعال است؛ تعمیم روابط برش دوطرفه به شالوده باید با فصل ۹-۱۵ و بندهای ۹-۸-۵ و ضوابط لرزه‌ای ۹-۲۰ مبحث نهم ویرایش ۱۳۹۹، از متن کامل و غلط‌نامه استخراج و مستقل اعتبارسنجی شود. تا آن زمان پانچ قابل ارزیابی نیست.");}
  root.SahroudSteelFoundationPunching={design};
 })(typeof window!=="undefined"?window:globalThis);

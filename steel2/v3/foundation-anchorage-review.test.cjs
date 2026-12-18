@@ -1,6 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const sandbox={};sandbox.window=sandbox;vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(__dirname,"foundation-anchorage-calc.js"),"utf8"),sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname,"foundation-anchorage-review.js"),"utf8"),sandbox);
 const review=sandbox.SahroudFoundationAnchorageReview.review;
 const pkg={classification:"ULS",status:"verified",sourceReference:"Approved ULS package / calc ref"};
@@ -19,3 +20,17 @@ test("rejects malformed entries instead of silently ignoring them",()=>{
  assert.equal(r.rows.length,2);
 });
 test("does not claim a pass when no starter bars are listed",()=>{const r=review([],pkg);assert.equal(r.ready,false);assert.match(r.reasons.join(" "),/هیچ میلگرد/);});
+
+test("blocks legacy ABA calculation inputs until M9 engine is implemented",()=>{
+ const a={sourceReference:"legacy",codeEdition:"old",bendRequired:false,hookRequired:false,
+  calculationInputs:{forceType:"tension",barSurface:"deformed",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",barOrientation:"vertical",freshConcreteBelowMm:0,providedDevelopmentLengthMm:400,lapSplice:{required:true,contactType:"contact",providedToRequiredSteelRatio:2,splicedFraction:0.5,providedLengthMm:400}}};
+ const r=review([{type:"starter_bar",barMark:"S2",anchorageReview:a}],pkg);
+ assert.equal(r.ready,false);assert.equal(r.rows[0].calculation.status,"not_assessable");assert.match(r.reasons.join(" "),/آبا غیرفعال/);
+});
+test("blocks unsupported compression or hook development instead of extrapolating tension formula",()=>{
+ const a={sourceReference:"ABA 1-120-1400",codeEdition:"1400",bendRequired:false,hookRequired:false,
+  calculationInputs:{forceType:"compression",barSurface:"deformed",barDiameterMm:16,fyMpa:420,fcMpa:30,clearCoverMm:50,clearSpacingMm:100,barGrade:"S420",coating:"uncoated",concreteType:"normal",barOrientation:"vertical",freshConcreteBelowMm:0,providedDevelopmentLengthMm:500}};
+ const r=review([{type:"starter_bar",barMark:"S3",anchorageReview:a}],null);
+ assert.equal(r.status,"incomplete-or-unverified");assert.equal(r.ready,false);
+ assert.match(r.reasons.join(" "),/محاسبه/);
+});

@@ -6,7 +6,7 @@
  "use strict";
  const SCHEMA="SAHROUD-V3-MEMBER-STABILITY-1.1";
  const LEGACY_SCHEMAS=["SAHROUD-V3-MEMBER-STABILITY-1.0"];
- const blankEnd=()=>({restraintType:null,source:""});
+ const blankEnd=()=>({restraintType:null,stiffnessValue:"",stiffnessUnit:"",connectionDetail:"",source:""});
  const blankPoint=()=>({station_m:"",direction:null,restraintType:null,stiffnessValue:"",stiffnessUnit:"",connectionDetail:"",verified:false,source:""});
  const blank=()=>({
   schemaVersion:SCHEMA,
@@ -62,8 +62,13 @@
      if(!finitePositive(s["effectiveLengthFactor"+axis.toUpperCase()]))issues.push("ضریب طول مؤثر محور "+axis.toUpperCase()+" معتبر نیست.");
      const ends=s.endConditions?.[axis];
      for(const end of ["start","end"]){
-      if(!ends?.[end]||!["free","pinned","fixed","partially-restrained","unknown"].includes(ends[end].restraintType)||!String(ends[end].source||"").trim())
-       issues.push("شرط انتهایی "+end+" محور "+axis.toUpperCase()+" یا مرجع آن ناقص است.");
+      const condition=ends?.[end];
+      if(!condition||!["free","pinned","fixed","partially-restrained"].includes(condition.restraintType)||!String(condition.source||"").trim()){
+       issues.push("شرط انتهایی "+end+" محور "+axis.toUpperCase()+" نامشخص/نامعتبر است یا مرجع ندارد.");
+      }else if(condition.restraintType==="partially-restrained"&&
+       (!finitePositive(condition.stiffnessValue)||!String(condition.stiffnessUnit||"").trim()||!String(condition.connectionDetail||"").trim())){
+       issues.push("سختی، واحد و جزئیات اتصال برای شرط نیمه‌گیردار "+end+" محور "+axis.toUpperCase()+" کامل نیست.");
+      }
      }
     }
    }
@@ -87,8 +92,10 @@
    else s.restraintPoints.forEach((p,i)=>{
     if(!finiteNonnegative(p?.station_m)||Number(p.station_m)>length+1e-8)issues.push("ایستگاه نقطه مهار "+(i+1)+" خارج از عضو یا نامعتبر است.");
     if(!["lateral","torsional","warping"].includes(p?.direction))issues.push("راستای نقطه مهار "+(i+1)+" مشخص نیست.");
-    if(p?.verified!==true||!String(p?.source||"").trim()||!String(p?.connectionDetail||"").trim()||!finitePositive(p?.stiffnessValue)||!String(p?.stiffnessUnit||"").trim())
-     issues.push("جزئیات اتصال، سختی و تأیید واقعی نقطه مهار "+(i+1)+" کامل نیست.");
+    if(!["continuous","discrete","other"].includes(p?.restraintType)||
+       p?.verified!==true||!String(p?.source||"").trim()||!String(p?.connectionDetail||"").trim()||
+       !finitePositive(p?.stiffnessValue)||!String(p?.stiffnessUnit||"").trim())
+     issues.push("نوع مهار، جزئیات اتصال، سختی و تأیید واقعی نقطه مهار "+(i+1)+" کامل نیست.");
    });
   }
   if(mode==="lateralTorsional"&&s.applicable===true){

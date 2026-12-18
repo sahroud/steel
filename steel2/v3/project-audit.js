@@ -89,8 +89,12 @@
     const a = document.createElement("a");
     a.href = url;
     a.download = "sahroud-steel-input-audit.txt";
+    a.hidden = true;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    // Keep the object URL alive long enough for browsers to begin the download.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
   button.addEventListener("click", runAudit);
   window.SahroudSteelProjectAudit = { run: runAudit };

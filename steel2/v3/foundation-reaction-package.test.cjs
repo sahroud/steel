@@ -120,3 +120,12 @@ test("candidate JSON importer rejects verified, malformed, and non-ULS packages"
  assert.throws(()=>api.parseCandidate(JSON.stringify({...candidate,loadCases:[...candidate.loadCases,...candidate.loadCases]})),/IDs must be unique/);
  assert.throws(()=>api.parseCandidate(JSON.stringify({...candidate,reaction:{components:[...api.COMPONENTS],values:[1,2]}})),/six finite values/);
 });
+
+test("maps only independently verified SLS reactions to service footing inputs",()=>{
+ const pkg={...valid(),classification:"SLS",reaction:{components:[...api.COMPONENTS],values:[10,120,15,3,24,4]}};
+ const d=api.toFootingServiceDemand(pkg,{nodeId:"SUP-7",projectSignature:"project:abc:v3"});
+ assert.deepEqual(d,{N_kN:120,Mx_kNm:-3,Mz_kNm:-4,Hx_kN:-10,My_kNm:-24,Hz_kN:-15,nodeId:"SUP-7",combinationId:"ULS-01",projectSignature:"project:abc:v3"});
+ assert.throws(()=>api.toFootingServiceDemand({...pkg,verification:{status:"UNVERIFIED",reviewer:"",reviewReference:"",independentReview:false}}),/not transferable/);
+ assert.throws(()=>api.toFootingServiceDemand({...pkg,classification:"ULS"}),/not transferable/);
+ assert.throws(()=>api.toFootingServiceDemand({...pkg,reaction:{...pkg.reaction,values:[0,-1,0,0,0,0]}}),/positive compression/);
+});

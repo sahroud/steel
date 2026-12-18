@@ -496,3 +496,50 @@ test("anchor group distribution rejects collinear, duplicate and undocumented ge
  assert.throws(()=>api.distributeAnchorTension({...common,anchors:[{id:"1",xMM:0,zMM:0},{id:"1",xMM:10,zMM:0},{id:"3",xMM:0,zMM:10}]}),/تکراری/);
  assert.throws(()=>api.distributeAnchorTension({...common,geometrySourceReference:"",anchors:[{id:"1",xMM:0,zMM:0},{id:"2",xMM:10,zMM:0},{id:"3",xMM:0,zMM:10}]}),/مرجع/);
 });
+
+
+test("biaxial full-contact pressure checks all four corners by the linear plane envelope", () => {
+  const r = api.checkRectangularFooting({
+    ...base,
+    cases: [{
+      ...base.cases[0],
+      MxkNm: 10,
+      MzkNm: 10
+    }]
+  }).results[0];
+  assert.ok(Math.abs(r.qMaxGrossKPa - 114) < 1e-9);
+  assert.ok(Math.abs(r.qMinGrossKPa - 84) < 1e-9);
+  assert.equal(r.fullContact, true);
+  assert.equal(r.bearingPass, true);
+});
+
+test("biaxial resultant at the rectangular kern boundary has zero minimum pressure, not tension", () => {
+  // For B=L=2 m and total N=396 kN, Mx=Mz=N/6 gives qmin=0.
+  const r = api.checkRectangularFooting({
+    ...base,
+    cases: [{
+      ...base.cases[0],
+      MxkNm: 66,
+      MzkNm: 66
+    }]
+  }).results[0];
+  assert.ok(Math.abs(r.qMinGrossKPa) < 1e-9);
+  assert.ok(Math.abs(r.qMaxGrossKPa - 198) < 1e-9);
+  assert.equal(r.fullContact, true);
+  assert.equal(r.status, "pass-bearing-pressure");
+});
+
+test("a biaxial resultant just outside the kern is blocked rather than assigning tensile soil pressure", () => {
+  const r = api.checkRectangularFooting({
+    ...base,
+    cases: [{
+      ...base.cases[0],
+      MxkNm: 66.01,
+      MzkNm: 66.01
+    }]
+  }).results[0];
+  assert.ok(r.qMinGrossKPa < 0);
+  assert.equal(r.fullContact, false);
+  assert.equal(r.bearingPass, false);
+  assert.equal(r.status, "blocked-no-tension-contact");
+});

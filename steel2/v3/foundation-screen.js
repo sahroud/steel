@@ -8,12 +8,24 @@
  */
 (function () {
  "use strict";
- function assertVerifiedSlsTransfer(meta){
-  if(!meta||meta.classification!=="SLS"||meta.status!=="verified"||typeof meta.sourceReference!=="string"||!meta.sourceReference.trim())
-   throw new Error("ترکیب دستی/تأییدنشده به کنترل فشار خاک SLS منتقل نمی‌شود؛ از بسته واکنش SLS با وضعیت verified و مرجع مستند استفاده کنید.");
-  return true;
+ function assertVerifiedSlsTransfer(pkg){
+  const api=window.SahroudFoundationReactionPackage;
+  if(!api||typeof api.toFootingServiceDemand!=="function")throw new Error("قرارداد اعتبارسنجی بسته واکنش SLS بارگذاری نشده است.");
+  if(!pkg)throw new Error("بسته واکنش SLS مستقل و تأییدشده وارد نشده است؛ ورود دستی یا ترکیب نامزد برای فشار خاک مجاز نیست.");
+  const expected={classification:"SLS"};
+  if(window.SahroudSteelVerifiedSLSProjectSignature)expected.projectSignature=window.SahroudSteelVerifiedSLSProjectSignature;
+  if(window.SahroudSteelVerifiedSLSNodeId)expected.nodeId=window.SahroudSteelVerifiedSLSNodeId;
+  return api.toFootingServiceDemand(pkg,expected);
  }
- window.SahroudFoundationScreenGuards={assertVerifiedSlsTransfer};
+ function assertSlsImportContext(pkg,projectSignature,nodeId){
+  if(!projectSignature)throw Error("project signature is required for SLS import");
+  if(!nodeId)throw Error("selected support node is required for SLS import");
+  if(String(pkg?.nodeId||"")!==String(nodeId))throw Error("SLS package support node does not match the selected project node");
+  window.SahroudSteelVerifiedSLSProjectSignature=projectSignature;
+  window.SahroudSteelVerifiedSLSNodeId=nodeId;
+  return assertVerifiedSlsTransfer(pkg);
+ }
+ window.SahroudFoundationScreenGuards={assertVerifiedSlsTransfer,assertSlsImportContext};
  const form=document.getElementById("projectForm");
  const button=document.getElementById("foundationScreenBtn");
  const output=document.getElementById("foundationScreenResult");
@@ -123,7 +135,27 @@
  const envelopeOut=document.getElementById("reactionComboEnvelopeResult");
  const comboStorageKey="sahroudSteel.v3.reactionCombos";
  const comboStoreApi=window.SahroudSteelReactionComboStore;
- const currentProjectSignature=()=>comboStoreApi?comboStoreApi.signature(form.elements):"";
+ const reactionTransferFields=new Set(["footingN","footingMx","footingMz","footingMy","footingHx","footingHz"]);
+ const projectSignatureElements=Array.from(form.elements).filter(el=>!reactionTransferFields.has(String(el.name||"")));
+ const currentProjectSignature=()=>comboStoreApi?comboStoreApi.signature(projectSignatureElements):"";
+ document.getElementById("foundationSlsPackageImportFile")?.addEventListener("change",async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+   if(file.size>2*1024*1024)throw Error("حجم فایل از 2 مگابایت بیشتر است.");
+   const projectSignature=currentProjectSignature();
+   const selectedNode=String(nodeSelect?.value||"").trim();
+   if(!projectSignature)throw Error("امضای ورودی‌های پروژه قابل محاسبه نیست؛ بارگذاری بسته متوقف شد.");
+   if(!selectedNode)throw Error("ابتدا تحلیل را اجرا و گره تکیه‌گاهی مقصد را انتخاب کنید.");
+   const pkg=JSON.parse(await file.text());
+   if(String(pkg.nodeId||"")!==selectedNode)throw Error("گره بسته SLS با گره انتخاب‌شده در پروژه یکسان نیست.");
+   const demand=assertSlsImportContext(pkg,projectSignature,selectedNode);
+   window.SahroudSteelVerifiedSLSReactionPackage=pkg;
+   for(const [name,val] of [["footingN",demand.N_kN],["footingMx",demand.Mx_kNm],["footingMz",demand.Mz_kNm],["footingHx",demand.Hx_kN],["footingMy",demand.My_kNm],["footingHz",demand.Hz_kN]])form.elements.namedItem(name).value=String(val);
+   if(reactionOutput)reactionOutput.textContent="بسته SLS مستقل اعتبارسنجی شد؛ گره "+demand.nodeId+" | ترکیب "+demand.combinationId+" | مرجع "+pkg.sourceReference+". مقادیر خدمت از بسته وارد شدند. اعتبار واقعی بازبینی باید خارج از نرم‌افزار احراز شود.";
+   if(output)output.textContent="بسته SLS تأییدشده بارگذاری شد؛ برای غربال مقدماتی فشار زیر پی، کنترل را اجرا کنید.";
+  }catch(err){window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;if(reactionOutput)reactionOutput.textContent="بسته SLS رد شد: "+err.message;}
+  finally{e.target.value="";}
+ });
  const storedCombos=comboStoreApi?comboStoreApi.load(window.localStorage,comboStorageKey,currentProjectSignature()):[];
  const persistStoredCombos=()=>comboStoreApi?comboStoreApi.save(window.localStorage,comboStorageKey,currentProjectSignature(),storedCombos):false;
  if(storedCombos.length&&comboList){
@@ -163,9 +195,10 @@
  });
 
  document.getElementById("reactionComboBuildCandidate")?.addEventListener("click",()=>{
+  const api=window.SahroudFoundationReactionPackage;
+  api?.clearActiveCandidate?.();
   try{
    const r=getCombo();
-   const api=window.SahroudFoundationReactionPackage;
    if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
    const loadCases=comboCases.map(caseId=>({caseId,factor:r.factors[caseId]}));
    const pkg=api.buildCandidate(window.SahroudSteelV3AnalysisResults,{
@@ -173,7 +206,9 @@
     combinationId:r.name,loadCases,analysisId:"V3-current-session",analysisVersion:"V3 linear first-order",
     createdAt:new Date().toISOString()
    });
+   api.setActiveCandidate(pkg);
    window.SahroudSteelCandidateULSReactionPackage=pkg;
+   window.SahroudSteelCandidateReactionPackage=pkg;
    comboOut.textContent="بسته نامزد ULS ساخته شد؛ وضعیت آن UNVERIFIED است و برای کنترل مقاومت قابل انتقال نیست.\n"+
     "گره: "+pkg.nodeId+" | ترکیب: "+pkg.combinationId+"\n"+
     "واکنش‌ها (kN و kN.m): "+pkg.reaction.values.map((v,i)=>api.COMPONENTS[i]+"="+fmt(v)).join(" | ")+"\n"+
@@ -181,32 +216,61 @@
     JSON.stringify(pkg,null,2);
   }catch(e){comboOut.textContent="ساخت بسته نامزد ناموفق: "+e.message;}
  });
+ document.getElementById("reactionComboBuildSlsCandidate")?.addEventListener("click",()=>{
+  const api=window.SahroudFoundationReactionPackage;
+  api?.clearActiveCandidate?.();
+  try{
+   const r=getCombo();
+   if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
+   const loadCases=comboCases.map(caseId=>({caseId,factor:r.factors[caseId]}));
+   const pkg=api.buildServiceCandidate(window.SahroudSteelV3AnalysisResults,{
+    classification:"SLS",nodeId:r.nodeId,projectSignature:currentProjectSignature(),
+    combinationId:r.name,loadCases,analysisId:"V3-current-session",analysisVersion:"V3 linear first-order",
+    createdAt:new Date().toISOString()
+   });
+   api.setActiveCandidate(pkg);
+   window.SahroudSteelCandidateReactionPackage=pkg;
+   window.SahroudSteelCandidateSLSReactionPackage=pkg;
+   comboOut.textContent="بسته نامزد SLS ساخته شد؛ وضعیت UNVERIFIED است و برای کنترل فشار خاک خدمت قابل انتقال نیست.\n"+
+    "گره: "+pkg.nodeId+" | ترکیب: "+pkg.combinationId+"\n"+
+    "واکنش‌ها (kN و kN.m): "+pkg.reaction.values.map((v,i)=>api.COMPONENTS[i]+"="+fmt(v)).join(" | ")+"\n"+
+    "ضرایب دستی‌اند؛ مبنای آیین‌نامه‌ای و خدمت‌پذیری باید مستقل بررسی شوند.\n"+
+    JSON.stringify(pkg,null,2);
+  }catch(e){comboOut.textContent="ساخت بسته نامزد SLS ناموفق: "+e.message;}
+ });
  document.getElementById("reactionCandidateExport")?.addEventListener("click",()=>{
   try{
    const api=window.SahroudFoundationReactionPackage;
-   const pkg=window.SahroudSteelCandidateULSReactionPackage;
-   if(!api||!pkg)throw Error("ابتدا بسته نامزد ULS را بسازید یا از فایل بارگذاری کنید.");
-   const json=api.serializeCandidate(pkg);
+   const pkg=api?.getActiveCandidate?.();
+   if(!api||!pkg)throw Error("ابتدا بسته نامزد SLS یا ULS را بسازید یا از فایل بارگذاری کنید.");
+   const json=pkg.classification==="SLS"?api.serializeServiceCandidate(pkg):api.serializeCandidate(pkg);
    const blob=new Blob([json],{type:"application/json;charset=utf-8"});
    const url=URL.createObjectURL(blob);
    const a=document.createElement("a");
    a.href=url;
-   a.download="SAHROUD-ULS-CANDIDATE-"+String(pkg.combinationId).replace(/[^a-zA-Z0-9_-]/g,"_")+".json";
+   a.download="SAHROUD-"+pkg.classification+"-CANDIDATE-"+String(pkg.combinationId).replace(/[^a-zA-Z0-9_-]/g,"_")+".json";
    document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),1000);
-   comboOut.textContent="فایل JSON بسته نامزد ULS ذخیره شد. وضعیت همچنان UNVERIFIED است و این فایل برای کنترل مقاومت قابل انتقال نیست.\n"+json;
+   comboOut.textContent="فایل JSON بسته نامزد "+pkg.classification+" ذخیره شد. وضعیت همچنان UNVERIFIED است و به کنترل طراحی منتقل نمی‌شود.\n"+json;
   }catch(e){comboOut.textContent="خروجی JSON ناموفق: "+e.message;}
  });
  const candidateImport=document.getElementById("reactionCandidateImportFile");
  candidateImport?.addEventListener("change",async()=>{
   const file=candidateImport.files?.[0];
   if(!file)return;
+  const activeApi=window.SahroudFoundationReactionPackage;
+  activeApi?.clearActiveCandidate?.();
   try{
    if(file.size>2*1024*1024)throw Error("حجم فایل از 2 مگابایت بیشتر است.");
    const api=window.SahroudFoundationReactionPackage;
    if(!api)throw Error("ماژول قرارداد بسته واکنش بارگذاری نشده است.");
-   const pkg=api.parseCandidate(await file.text());
-   window.SahroudSteelCandidateULSReactionPackage=pkg;
+   const rawText=await file.text();
+   const rawPackage=JSON.parse(rawText);
+   const pkg=rawPackage.classification==="SLS"?api.parseServiceCandidate(rawText):api.parseCandidate(rawText);
+   api.setActiveCandidate(pkg);
+   window.SahroudSteelCandidateReactionPackage=pkg;
+   if(pkg.classification==="ULS")window.SahroudSteelCandidateULSReactionPackage=pkg;
+   if(pkg.classification==="SLS")window.SahroudSteelCandidateSLSReactionPackage=pkg;
    const sameProject=pkg.projectSignature===currentProjectSignature();
    comboOut.textContent="بسته نامزد از فایل بازیابی شد؛ وضعیت UNVERIFIED باقی ماند.\n"+
     "تطبیق امضای پروژه جاری: "+(sameProject?"مطابق":"نامطابق/قابل احراز نیست")+"\n"+
@@ -305,7 +369,7 @@
    const soilInside=stripForce(-(cx+d)/2,(cx+d)/2,-(cz+d)/2,(cz+d)/2);
    const VuPunch=Pu-soilInside;
    if(!(VuPunch>=-1e-8))throw Error("تقاضای پانچ نامعتبر به دست آمد؛ ورودی‌ها و علامت لنگرها را بررسی کنید.");
-   let punchingReport="پانچ: کنترل ظرفیت در این مرحله انجام نشد.";
+   let punchingReport="پانچ: NOT_ASSESSABLE؛ موتور قدیمی مبتنی بر آبا غیرفعال است و فقط تقاضای هندسی/بارگذاری گزارش می‌شود.";
    const punchingEngine=window.SahroudSteelFoundationPunching;
    if(form.elements.namedItem("footingBehavior")?.value!=="two-way"){
     punchingReport="پانچ: نوع عملکرد یک‌طرفه انتخاب شده است؛ این موتور محدود فقط برای پی منفرد دوطرفه تعریف شده و کنترل ظرفیت انجام نشد.";
@@ -315,7 +379,8 @@
     try{
      const punch=punchingEngine.design({Pu,q:q0,B,L,cx,cz,d:d*1000,fc:value("footingFc"),fy:value("footingFy"),Mux,Muz,gx,gz});
      punchingReport=[
-      "کنترل محدود ظرفیت پانچ آبا — "+(punch.status==="punching_shear_component_pass"?"مؤلفه برشی انتقال پانچ تأمین است":"مؤلفه برشی انتقال پانچ کافی نیست"),
+      "وضعیت پانچ: NOT_ASSESSABLE — تعمیم روش انتقال لنگر به پی منفرد هنوز تأیید نشده است.",
+      "مقایسه عددی غربال (نه قبولی/رد طراحی): "+(punch.screeningComparison?"تقاضای محاسباتی از حد غربال بیشتر نیست":"تقاضای محاسباتی از حد غربال بیشتر است")+" | نسبت Vu/φVc="+fmt(punch.screeningRatio),
       "مقطع بحرانی در فاصله d/2 از وجه ستون: b0="+fmt(punch.b0)+" mm | A داخل="+fmt(punch.area)+" m² | Vu="+fmt(punch.Vu)+" kN | vu="+fmt(punch.vu)+" MPa",
       "vuv مستقیم="+fmt(punch.vuv)+" MPa | سهم برش لنگر X="+fmt(punch.shearFromMx)+" MPa | سهم برش لنگر Z="+fmt(punch.shearFromMz)+" MPa | vu,max="+fmt(punch.vu)+" MPa",
       "γf="+fmt(punch.gammaF)+" | γv="+fmt(punch.gammaV)+" | MscX="+fmt(punch.MscX)+" kN.m | MscZ="+fmt(punch.MscZ)+" kN.m | γfMscX="+fmt(punch.flexuralTransferX)+" kN.m | γfMscZ="+fmt(punch.flexuralTransferZ)+" kN.m | Jc="+fmt(punch.Jc)+" mm⁴",
@@ -325,16 +390,22 @@
      ].join("\n");
     }catch(punchError){punchingReport="کنترل ظرفیت پانچ انجام نشد: "+punchError.message;}
    }
-   let oneWayReport="ظرفیت برش یک‌طرفه محاسبه نشد؛ ابتدا محاسبه خمش را اجرا کنید تا As دو راستا در فرم ثبت شود.";
+   let oneWayReport="برش یک‌طرفه: NOT_ASSESSABLE؛ موتور قدیمی مبتنی بر آبا غیرفعال است و ظرفیت/آرماتور برشی محاسبه نمی‌شود.";
    if(vx!==null&&vz!==null&&window.SahroudSteelFoundationOneWayShear){
     try{
+     const diaX=value("footingBarDiaX"),spacingX=value("footingBarSpacingX");
+     const diaZ=value("footingBarDiaZ"),spacingZ=value("footingBarSpacingZ");
+     if(!(diaX>0&&spacingX>0&&diaZ>0&&spacingZ>0))throw Error("برای برش، قطر و فاصله واقعی میلگردهای هر دو راستا باید مثبت باشند.");
+     // Shear concrete contribution uses longitudinal steel actually laid out, not required As.
+     const providedAsX=Math.PI*diaX*diaX*250/spacingX;
+     const providedAsZ=Math.PI*diaZ*diaZ*250/spacingZ;
      const oneWay=window.SahroudSteelFoundationOneWayShear.design({
       VuX:vx,VuZ:vz,d:d*1000,fc:value("footingFc"),
-      AsX:value("footingAsReqX"),AsZ:value("footingAsReqZ"),B,L,
+      AsX:providedAsX,AsZ:providedAsZ,B,L,
       fyt:value("footingShearFy")
      });
      const line=(r)=>{const state=r.status==="one_way_shear_fail"?"مقاومت بتن کافی نیست؛ Av/s مقاومتی="+fmt(r.AvOverSStrength)+" و حداقل="+fmt(r.AvOverSMin)+"؛ مقدار لازم="+fmt(r.AvOverSReq)+" mm²/mm":"مقاومت بتن در این غربال کافی است و حداقل آرماتور برشی طبق آستانه بند ۹-۶-۲ فعال نشده است";return r.axis+": Vu="+fmt(r.Vu)+" kN | Vc="+fmt(r.Vc)+" kN | φVc="+fmt(r.phiVc)+" kN | ρ="+r.rho.toExponential(3)+" | λs="+fmt(r.lambdaS)+" | "+state+" | آستانه بند ۹-۶-۲ (Vu>φVc)="+fmt(r.shearMinThreshold)+" kN"+(r.minShearTrigger?" (فعال)":" (غیرفعال)")+". "+r.note;};
-     oneWayReport=["کنترل محدود ظرفیت برش یک‌طرفه آبا — رابطه ۸-۱۳ و ضریب φ="+fmt(oneWay.phi),line(oneWay.X),line(oneWay.Z),oneWay.scope].join("\n");
+     oneWayReport=["کنترل برش یک‌طرفه غیرفعال است؛ موتور قدیمی آبا تا تطبیق با مبحث نهم قابل استفاده نیست؛ As طولی از قطر/فاصله واقعی ثبت‌شده استخراج شده است؛ ضریب φ="+fmt(oneWay.phi),line(oneWay.X),line(oneWay.Z),oneWay.scope].join("\n");
     }catch(oneWayError){oneWayReport="کنترل ظرفیت برش یک‌طرفه انجام نشد: "+oneWayError.message+"؛ عمق مؤثر واردشده باید کمترین عمق مؤثر دو راستا باشد.";}
    }
    shearOut.textContent=[
@@ -389,32 +460,15 @@
    const maxAbs=arr=>Math.max(...arr.flatMap(v=>[Math.abs(v.pos),Math.abs(v.neg)]));
    const MuX=maxAbs([mxPerM(-L/2),mxPerM(L/2)]);
    const MuZ=maxAbs([mzPerM(-B/2),mzPerM(B/2)]);
-   if(!window.SahroudSteelFoundationFlexure)throw Error("موتور مقاومت خمشی آبا بارگذاری نشده است.");
-   let punchingForMinimum=null,AsMinOverride=0;
-   if(form.elements.namedItem("footingBehavior")?.value==="two-way"&&window.SahroudSteelFoundationPunching){
-    try{
-     punchingForMinimum=window.SahroudSteelFoundationPunching.design({Pu,q:q0,B,L,cx,cz,d,fc,fy,Mux,Muz,gx,gz});
-     if(punchingForMinimum.relation3_10Applies)AsMinOverride=punchingForMinimum.AsMinRelation3_10;
-    }catch(punchingMinimumError){punchingForMinimum={error:punchingMinimumError.message};}
-   }
-   const designX=window.SahroudSteelFoundationFlexure.design({Mu:MuX,d,h,fc,fy,AsMinOverride});
-   const designZ=window.SahroudSteelFoundationFlexure.design({Mu:MuZ,d,h,fc,fy,AsMinOverride});
-   const asX=Math.ceil(designX.As),asZ=Math.ceil(designZ.As);
-   const fieldX=document.getElementById("footingAsReqX"),fieldZ=document.getElementById("footingAsReqZ");
-   if(!fieldX||!fieldZ)throw Error("فیلدهای سطح فولاد دو راستا در فرم پیدا نشدند.");
-   fieldX.value=String(asX);fieldZ.value=String(asZ);
    flexOut.textContent=[
-    "تقاضای خمشی و فولاد لازم از مقاومت مقطع نواری — روش طرح مقاومت آبا",
+    "فقط تقاضای خمشی پی محاسبه شد؛ ظرفیت خمشی، As لازم و ضریب کاهش مقاومت محاسبه یا تأیید نشده‌اند.",
     "فرض: فشار خطی زیر پی و تماس کامل؛ Pu و Mux/Muz باید از یک ترکیب بار ضریب‌دار واحد باشند.",
     "Pu="+fmt(Pu)+" kN | Mux="+fmt(Mux)+" kN.m | Muz="+fmt(Muz)+" kN.m | qmin="+fmt(qmin)+" تا qmax="+fmt(qmax)+" kPa.",
-    "تقاضای خمشی X: MuX="+fmt(MuX)+" kN.m/m | As مقاومت="+fmt(designX.AsStrength)+" mm²/m | As حداقل="+fmt(designX.AsMin)+" mm²/m | As حاکم="+fmt(designX.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designX.governingPhiMn)+" kN.m/m | εt="+designX.governingEpsT.toExponential(3)+".",
-    "تقاضای خمشی Z: MuZ="+fmt(MuZ)+" kN.m/m | As مقاومت="+fmt(designZ.AsStrength)+" mm²/m | As حداقل="+fmt(designZ.AsMin)+" mm²/m | As حاکم="+fmt(designZ.As)+" mm²/m | φMn با فولاد حاکم="+fmt(designZ.governingPhiMn)+" kN.m/m | εt="+designZ.governingEpsT.toExponential(3)+".",
-    "As حاکم به‌صورت خودکار در فیلدهای As موردنیاز X و Z قرار گرفت تا آرایش هندسی و BBS با این مقدار مقایسه شود.",
-    (punchingForMinimum&&!punchingForMinimum.error?(punchingForMinimum.relation3_10Applies?"رابطه ۳-۱۰ آبا فعال شد و As حداقل ویژه پانچ="+fmt(punchingForMinimum.AsMinRelation3_10)+" mm²/m در هر دو راستا در محاسبه فولاد حاکم منظور شد.":"کنترل محدود پانچ انجام شد؛ آستانه رابطه ۳-۱۰ فعال نیست و حداقل پایه 0.0018Ag در موتور خمش باقی ماند."):(punchingForMinimum?.error?"کنترل ویژه حداقل فولاد انجام نشد: "+punchingForMinimum.error:"رابطه ۳-۱۰ به علت لنگر غیرصفر، رفتار یک‌طرفه یا نبود موتور پانچ در حداقل فولاد منظور نشد.")),
-    "مبنای مقطع: نوار یک‌متری، بلوک فشاری معادل آبا بند ۸-۲-۲-۶ و ضریب کاهش مقاومت جدول ۷-۲ و بند ۷-۴-۲؛ بتن معمولی 17 تا 55 MPa.",
-    "توجه: سهم γvMsc فقط در تنش برشی محیط پانچ لحاظ شده است؛ کنترل مقاومت خمشی لازم برای سهم γfMsc در عرض مؤثر b_slab هنوز انجام نشده و نتیجه، تأیید کامل اتصال ستون به پی نیست.",
-    "طبق بند ۱۵-۳-۱-۷، حداقل فولاد بر اساس رفتار یک‌طرفه یا دوطرفه انتخاب می‌شود. در حالت دوطرفه، کنترل پانچ و انتقال لنگر فقط برای ستون مربعی داخلی با محیط بسته و تماس کامل خطی انجام شده است؛ برای ستون مستطیلی، لبه‌ای/گوشه‌ای، تماس جزئی و سایر حالت‌ها حداقل آیین‌نامه‌ای نهایی تعیین نشده است. کنترل مقاومت خمشی با آرماتور نهایی، ظرفیت سهم γfMsc در عرض مؤثر، فاصله، ترک‌خوردگی، مهاری/وصله، وزن پی و خاک و برش یک‌طرفه کامل نیست؛ خروجی مجاز اجرا نیست."
-   ].join("\n");
+    "تقاضای خمشی X: MuX="+fmt(MuX)+" kN.m/m.",
+    "تقاضای خمشی Z: MuZ="+fmt(MuZ)+" kN.m/m.",
+    "As موردنیاز را فقط پس از طراحی معتبر بر اساس فصل ۹-۸-۲ و ضوابط شالوده فصل ۹-۱۵ وارد کنید؛ فیلدهای As به‌صورت خودکار تغییر نکردند.",
+    "موتور مقاومت خمشی قدیمی مبتنی بر آبا غیرفعال است؛ این گزارش صرفاً تقاضای حاصل از فشار خطی و هندسه را نمایش می‌دهد و کنترل تماس جزئی، ظرفیت مقطع، حداقل فولاد، پانچ، مهاری، وصله و الزامات لرزه‌ای نیست."
+   ].join("\\n");
   }catch(e){if(flexOut)flexOut.textContent="محاسبه انجام نشد: "+e.message;}
  });
  const anchorageInput=document.getElementById("foundationAnchorageInput");
@@ -437,7 +491,7 @@
   }catch(e){if(anchorageList)anchorageList.textContent="افزودن انجام نشد: "+e.message;}
  });
  document.getElementById("anchorageReviewNow")?.addEventListener("click",()=>{
-  try{const items=anchorageItems();if(!window.SahroudFoundationAnchorageReview)throw Error("ماژول ممیزی مهاری بارگذاری نشده است.");const r=window.SahroudFoundationAnchorageReview.review(items,null);if(anchorageList)anchorageList.textContent=[r.status,...r.reasons,...r.rows.map(x=>x.mark+": "+x.status+" — "+x.checks.join(" ")),"این فقط مقایسه ورودی است؛ بسته ULS معتبر موجود نیست و ready=false باقی می‌ماند."].join("\\n");}
+  try{const items=anchorageItems();if(!window.SahroudFoundationAnchorageReview)throw Error("ماژول ممیزی مهاری بارگذاری نشده است.");const r=window.SahroudFoundationAnchorageReview.review(items,null);if(anchorageList)anchorageList.textContent=[r.status,...r.reasons,...r.rows.map(x=>{const c=x.calculation;const detail=c&&c.status==="calculated-unverified"?" | ld="+Number(c.requiredDevelopmentLengthMm).toFixed(1)+" mm"+(c.lapSplice?.requiredLengthMm?" | lst="+Number(c.lapSplice.requiredLengthMm).toFixed(1)+" mm":"")+(c.lapSplice?.noncontactSpacing?" | فاصله غیرتماسی="+Number(c.lapSplice.noncontactSpacing.centerToCenterMm).toFixed(1)+"/"+Number(c.lapSplice.noncontactSpacing.maximumAllowedMm).toFixed(1)+" mm":"")+" | cb/db="+Number(c.geometry?.cbOverDb).toFixed(2)+" | ψtψe="+Number(c.factors?.psiTeProduct).toFixed(2):"";return x.mark+": "+x.status+" — "+x.checks.join(" ")+detail;}),"محاسبه/مقایسه ورودی فقط غربال مقدماتی است؛ بسته ULS تأییدشده و بازبینی مستقل موجود نیست و ready=false باقی می‌ماند."].join("\\n");}
   catch(e){if(anchorageList)anchorageList.textContent="ممیزی انجام نشد: "+e.message;}
  });
  anchorageInput?.addEventListener("input",anchorageRender);anchorageRender();
@@ -608,14 +662,14 @@
    lines.push("فرض هندسی: پوشش ورودی، پوشش خالص تا سطح بیرونی میلگرد است؛ محل محور میلگرد با پوشش + نصف قطر تعیین شده. X موازی عرض B و در طول L توزیع شده؛ Z موازی طول L و در عرض B توزیع شده. در پی مستطیلی، آرایش سه‌نوار به راستای میلگردهای کوتاه‌تر منتقل می‌شود. وزن واحد نظری از ϕ²/162 kg/m برآورد شده.");
    lines.push("این کنترل، حداقل آرماتور، حداکثر فاصله مجاز آیین‌نامه‌ای، پوشش لازم محیطی، خوردگی، مهاری، وصله، خم، قطع میلگرد، لنگر دومحوره، ظرفیت خمشی یا ضوابط مبحث نهم را بررسی نمی‌کند. نتیجه جایگزین طراحی و نقشه اجرایی نیست.");
    const anchorageAudit=window.SahroudFoundationAnchorageReview.review(anchorageItems,null);
-   lines.push("ممیزی مهاری/وصله میلگرد انتظار: "+anchorageAudit.status+"؛ این نسخه فقط مقادیر دارای مرجع را مقایسه می‌کند و طول مهاری/وصله یا ظرفیت اتصال را محاسبه نمی‌کند.");
+   lines.push("ممیزی مهاری/وصله میلگرد انتظار: "+anchorageAudit.status+"؛ موتور محاسبه قدیمی مهاری مبتنی بر آبا غیرفعال است؛ تا بازنویسی و آزمون بر مبنای مبحث نهم، محاسبه مهاری/وصله انجام نمی‌شود.");
    anchorageAudit.reasons.forEach(reason=>lines.push("هشدار مهاری: "+reason));
-   anchorageAudit.rows.forEach(row=>lines.push("میلگرد "+row.mark+" | وضعیت "+row.status+" | "+row.checks.join(" ؛ ")));
+   anchorageAudit.rows.forEach(row=>{const c=row.calculation;const detail=c&&c.status==="calculated-unverified"?" | ld محاسبه‌شده="+fmt(c.requiredDevelopmentLengthMm)+" mm"+(c.lapSplice?.requiredLengthMm?" | lst محاسبه‌شده="+fmt(c.lapSplice.requiredLengthMm)+" mm":"")+(c.lapSplice?.noncontactSpacing?" | فاصله غیرتماسی="+fmt(c.lapSplice.noncontactSpacing.centerToCenterMm)+"/"+fmt(c.lapSplice.noncontactSpacing.maximumAllowedMm)+" mm":"")+" | cb/db="+fmt(c.geometry?.cbOverDb)+" | ψtψe="+fmt(c.factors?.psiTeProduct)+" | Ktr=0 (محافظه‌کارانه)":"";lines.push("میلگرد "+row.mark+" | وضعیت "+row.status+" | "+row.checks.join(" ؛ ")+detail);});
    const anchorageStatus=document.getElementById("foundationAnchorageStatus");
    if(anchorageStatus)anchorageStatus.textContent=anchorageAudit.status+" — "+(anchorageAudit.reasons.length?anchorageAudit.reasons.join(" | "):anchorageAudit.note);
    lines.push(anchorageAudit.note);
-   const printReadiness=window.SahroudSteelFoundationRebar.assessPrintReadiness(result);
-   lines.push(printReadiness.ready?"وضعیت چاپ نقشه مقدماتی: کنترل‌های هندسی قائم، کفایت سطح فولاد ورودی و تداخل‌های ثبت‌شده مانع چاپ ندارند؛ این وضعیت تأیید آیین‌نامه‌ای یا نقشه اجرایی نیست.":"چاپ نقشه متوقف است؛ موارد زیر باید اصلاح شوند: "+printReadiness.reasons.join(" | "));
+   const printReadiness=window.SahroudSteelFoundationRebar.assessPrintReadiness(result,anchorageAudit);
+   lines.push(printReadiness.ready?"وضعیت چاپ: کنترل‌های هندسی، موانع و ممیزی مهاری تأییدشده‌اند؛ این وضعیت به‌تنهایی جایگزین کنترل کامل طراحی و تأیید مهندس مسئول نیست.":"چاپ نقشه متوقف است؛ موارد زیر باید تکمیل/اصلاح شوند: "+printReadiness.reasons.join(" | "));
    if(pc.status==="not_checked")lines.push("هشدار چاپ: موانع صفحه‌ای/انکربولت‌ها ثبت نشده‌اند؛ نبود تداخل تأیید نشده است.");
    rebarOut.textContent=lines.join("\\n");
    const drawing=document.getElementById("foundationRebarDrawing");
@@ -730,10 +784,22 @@
   const anchorageStatus=document.getElementById("foundationAnchorageStatus");
   if(anchorageStatus)anchorageStatus.textContent="ورودی مهاری تغییر کرده است؛ ممیزی را دوباره اجرا کنید.";
  };
- form.addEventListener("input",e=>{if(isFootingInput(e.target))clearFootingResults();});
- form.addEventListener("change",e=>{if(isFootingInput(e.target))clearFootingResults();});
+ const invalidateSlsPackageIfProjectChanged=target=>{
+  const name=String(target?.name||"");
+  if(!projectSignatureElements.includes(target))return;
+  if(!reactionTransferFields.has(name)&&window.SahroudSteelVerifiedSLSReactionPackage){
+   window.SahroudSteelVerifiedSLSReactionPackage=null;window.SahroudSteelVerifiedSLSProjectSignature=null;window.SahroudSteelVerifiedSLSNodeId=null;
+   if(reactionOutput)reactionOutput.textContent="ورودی‌های پروژه تغییر کرده‌اند؛ بسته SLS قبلی منقضی شد و باید دوباره بارگذاری شود.";
+  }
+ };
+ form.addEventListener("input",e=>{if(isFootingInput(e.target))clearFootingResults();invalidateSlsPackageIfProjectChanged(e.target);});
+ form.addEventListener("change",e=>{if(isFootingInput(e.target))clearFootingResults();invalidateSlsPackageIfProjectChanged(e.target);});
  button.addEventListener("click",()=>{
   try{
+   const slsDemand=assertVerifiedSlsTransfer(window.SahroudSteelVerifiedSLSReactionPackage);
+   const close=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(b));
+   const transferred=[["footingN",slsDemand.N_kN],["footingMx",slsDemand.Mx_kNm],["footingMz",slsDemand.Mz_kNm],["footingHx",slsDemand.Hx_kN],["footingMy",slsDemand.My_kNm],["footingHz",slsDemand.Hz_kN]];
+   for(const [name,expected] of transferred)if(!close(value(name),expected))throw Error("ورودی "+name+" پس از انتقال با بسته SLS تأییدشده و ترکیب "+slsDemand.combinationId+" تطابق ندارد؛ بسته را دوباره بارگذاری کنید.");
    const B=value("footingWidth"),L=value("footingLength"),qa=value("soilQa");
    const N=value("footingN"),Mx=value("footingMx"),Mz=value("footingMz");
    const HxRaw=value("footingHx"),HzRaw=value("footingHz"),MyRaw=value("footingMy");
@@ -757,8 +823,10 @@
    const qmax=q0+dx+dz,qmin=q0-dx-dz;
    const ex=Math.abs(Mz)/N,ez=Math.abs(Mx)/N;
    const kernX=B/6,kernZ=L/6;
-   const bearing=qmax<=qa;
    const fullContact=qmin>=0;
+   /* The linear full-contact pressure envelope is not valid once qmin is tensile. */
+   const bearing=fullContact&&qmax<=qa;
+   const bearingStatus=!fullContact?"قابل تأیید نیست؛ qmin منفی است و تحلیل تماس جزئی لازم است":qmax<=qa?"قبول در این غربال":"رد؛ ابعاد/بار/ظرفیت خاک باید بازبینی شود";
    /* Rectangular kern under biaxial bending: 6|ex|/B + 6|ez|/L <= 1. */
    const kernRatio=6*ex/B+6*ez/L;
    const kern=kernRatio<=1+1e-10;
@@ -773,7 +841,7 @@
     "q میانگین: "+fmt(q0)+" kPa | q حداقل تقریبی: "+fmt(qmin)+" kPa | q حداکثر تقریبی: "+fmt(qmax)+" kPa",
     "ظرفیت مجاز واردشده: "+fmt(qa)+" kPa ("+form.elements.namedItem("soilQaBasis").value+")",
     "خروج از مرکزیت: ex=|Mz|/N="+fmt(ex)+" m ، ez=|Mx|/N="+fmt(ez)+" m",
-    "کنترل مقدماتی qmax ≤ qa: "+(bearing?"قبول در این غربال":"رد؛ ابعاد/بار/ظرفیت خاک باید بازبینی شود"),
+    "کنترل مقدماتی qmax ≤ qa: "+bearingStatus,
     "تماس فشاری کامل (qmin ≥ 0): "+(fullContact?"برقرار":"برقرار نیست؛ تحلیل تماس جزئی و طراحی ویژه لازم است"),
     "کنترل هسته مرکزی مستطیل با اثر همزمان دو خروج از مرکزیت: 6ex/B + 6ez/L = "+fmt(kernRatio)+" (حداکثر 1)؛ "+(kern?"برقرار":"برقرار نیست"),
     "حدود یک‌سوم ابعاد به‌تنهایی معیار کافی برای خمش دومحوره نیستند؛ معیار بالا باید همزمان در هر دو جهت برقرار باشد.",

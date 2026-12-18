@@ -1,45 +1,74 @@
-/* SAHROUD STEEL V3 - preliminary rectangular-strip flexural strength solver.
- * Based on ABA 120-1 (1400), clauses 8-2-2-6, 7-4-1/2, 9-6-1 and 15-3-1-7.
- * This module calculates strip flexural strength and a baseline 0.0018Ag minimum.
- * A separately validated caller may supply AsMinOverride; this module does not derive
- * the punching threshold or ABA 10-7-2 relation 3-10 by itself.
+/* SAHROUD STEEL V3 — M9-1399 rectangular-strip section capacity kernel.
+ * Source basis: M9 v5 (1399), 9-8-2-2-3..8 and 9-7-4-2..4.
+ * This is section-strength evaluation only; it is NOT a footing design engine.
+ * Footing-specific minimum steel, critical sections, soil contact, punching,
+ * shear, development, splice, seismic detailing and construction checks are excluded.
  */
 (function(root){
  "use strict";
- const EPS_CU=0.003, ES=200000, B=1000;
+ const EPS_CU=0.003, ES=200000;
  function positive(v){return Number.isFinite(v)&&v>0;}
- function beta1(fc){return fc<=28?0.85:Math.max(0.65,0.85-(0.05/7)*(fc-28));}
- function alpha1(fc){return fc<=55?0.85:Math.max(0.7,0.85-(0.0022/7)*(fc-55));}
- function section(As,d,fc,fy){
-  const beta=beta1(fc),alpha=alpha1(fc),stress=alpha*fc;
-  let lo=1e-8,hi=d*(1-1e-8);
-  const equilibrium=c=>{
-   const a=beta*c,eps=EPS_CU*(d-c)/c,fs=Math.min(ES*eps,fy);
-   return stress*B*a-As*fs;
+ function beta1(fc){
+  if(fc<=28)return 0.85;
+  return Math.max(0.65,0.85-(0.05/7)*(fc-28));
+ }
+ function evaluateSectionCapacity(input){
+  const q=input||{};
+  const As=Number(q.As),d=Number(q.d),b=q.b===undefined?1000:Number(q.b);
+  const fc=Number(q.fc),fy=Number(q.fy),Mu=q.Mu===undefined?null:Number(q.Mu);
+  const steelGrade=String(q.steelGrade||"");
+  if(!positive(As))throw Error("سطح فولاد کششی As باید مثبت و بر حسب میلی‌متر مربع باشد.");
+  if(!positive(b)||b>5000)throw Error("عرض نوار/مقطع b باید مثبت و حداکثر ۵۰۰۰ میلی‌متر باشد.");
+  if(!positive(d)||d>1500)throw Error("عمق مؤثر d باید مثبت و حداکثر ۱۵۰۰ میلی‌متر باشد.");
+  if(!positive(fc)||fc<20||fc>50)throw Error("این هسته فقط بتن معمولی در بازه ۲۰ تا ۵۰ مگاپاسکال را ارزیابی می‌کند؛ بتن‌های پرمقاومت نیازمند کنترل استثنای مستقل هستند.");
+  if(!positive(fy)||fy>550)throw Error("مقاومت تسلیم میلگرد باید مثبت و حداکثر ۵۵۰ مگاپاسکال باشد.");
+  if(Mu!==null&&!positive(Mu))throw Error("لنگر ضریب‌دار Mu در صورت ورود باید مثبت و بر حسب kN.m باشد.");
+  const beta=beta1(fc),stress=0.85*fc;
+  const forceBalance=c=>{
+   const a=beta*c;
+   const epsT=EPS_CU*(d-c)/c;
+   const fs=Math.min(ES*epsT,fy);
+   return stress*b*a-As*fs;
   };
-  if(equilibrium(lo)>=0||equilibrium(hi)<=0)throw Error("تعادل نیروی مقطع برای این مقدار فولاد برقرار نشد.");
-  for(let i=0;i<100;i++){const mid=(lo+hi)/2;if(equilibrium(mid)>0)hi=mid;else lo=mid;}
-  const c=(lo+hi)/2,a=beta*c,epsT=EPS_CU*(d-c)/c,epsY=fy/ES;
-  const phi=epsT<=epsY?0.65:epsT>=epsY+0.003?0.90:0.65+0.25*(epsT-epsY)/0.003;
-  const C=stress*B*a,Mn=C*(d-a/2)/1e6;
-  return {As,c,a,epsT,epsY,phi,Mn,phiMn:phi*Mn,fs:Math.min(ES*epsT,fy),beta1:beta,alpha1:alpha};
+  let lo=1e-8,hi=d*(1-1e-8);
+  if(!(forceBalance(lo)<0&&forceBalance(hi)>0))
+   throw Error("تعادل نیروی مقطع در دامنه کرنش مجاز برقرار نشد؛ نسبت فولاد/هندسه خارج از دامنه این هسته است.");
+  for(let i=0;i<120;i++){
+   const mid=(lo+hi)/2;
+   if(forceBalance(mid)>0)hi=mid;else lo=mid;
+  }
+  const c=(lo+hi)/2,a=beta*c;
+  const epsT=EPS_CU*(d-c)/c;
+  const epsTy=steelGrade==="S420"?0.002:fy/ES;
+  const fs=Math.min(ES*epsT,fy);
+  let phi;
+  if(epsT<=epsTy)phi=0.65;
+  else if(epsT>=epsTy+0.003)phi=0.90;
+  else phi=0.65+0.25*(epsT-epsTy)/0.003;
+  const C=stress*b*a;
+  const Mn=C*(d-a/2)/1e6;
+  const phiMn=phi*Mn;
+  const result={
+   status:"section-strength-only-unverified",
+   ready:false,
+   As,b,d,fc,fy,steelGrade:steelGrade||"unspecified",
+   beta1:beta,concreteStressFactor:0.85,stressBlockMpa:stress,
+   neutralAxisDepthMm:c,compressionBlockDepthMm:a,
+   epsilonCu:EPS_CU,epsilonT:epsT,epsilonTy:epsTy,
+   steelStressMpa:fs,compressionForceN:C,
+   MnKnm:Mn,phi,phiMnKnm:phiMn,
+   code:{document:"مبحث نهم مقررات ملی ساختمان، ویرایش پنجم ۱۳۹۹",clauses:["۹-۸-۲-۲-۳","۹-۸-۲-۲-۴","۹-۸-۲-۲-۶","۹-۸-۲-۲-۸","۹-۷-۴-۲","۹-۷-۴-۳","۹-۷-۴-۴"]},
+   scope:"فقط مقاومت خمشی یک مقطع مستطیلی/نوار بتن‌آرمه با یک لایه فولاد کششی، بر پایه سازگاری کرنش و بلوک تنش ۰٫۸۵fc ارزیابی شد. این نتیجه طراحی شالوده نیست؛ حداقل فولاد فصل ۹-۱۵، محل مقطع بحرانی، اثر فشار خاک، پانچ، برش، فولاد فشاری/چندلایه، مهاری، وصله، دوام، بهره‌برداری و ضوابط لرزه‌ای کنترل نشده‌اند."
+  };
+  if(Mu!==null){
+   result.MuKnm=Mu;
+   result.sectionStrengthPass=phiMn+1e-9>=Mu;
+   result.status="section-strength-comparison-only";
+  }
+  return result;
  }
- function design(input){
-  const {Mu,d,h,fc,fy,AsMinOverride}=input||{};
-  if(!positive(Mu))throw Error("لنگر خمشی ضریب‌دار هر نوار باید مثبت و محدود باشد.");
-  if(!positive(d)||d>1500)throw Error("عمق مؤثر باید مثبت و حداکثر 1500 میلی‌متر باشد.");
-  if(!positive(h)||h<d||h>2000)throw Error("ضخامت کل پی باید مثبت، حداقل برابر عمق مؤثر و حداکثر 2000 میلی‌متر باشد.");
-  if(!positive(fc)||fc<17||fc>55)throw Error("این محاسبه برای بتن معمولی با مقاومت مشخصه 17 تا 55 مگاپاسکال تعریف شده است.");
-  if(!positive(fy)||fy>550)throw Error("مقاومت تسلیم میلگرد باید مثبت و حداکثر 550 مگاپاسکال باشد.");
-  let lo=1e-6,hi=B*d*0.20;
-  const high=section(hi,d,fc,fy);
-  if(high.phiMn+1e-9<Mu)throw Error("ظرفیت خمشی با دامنه جستجوی عددی این ابزار به لنگر موردنیاز نمی‌رسد؛ ابعاد، مصالح و مدل را بازبینی کنید.");
-  for(let i=0;i<100;i++){const mid=(lo+hi)/2,s=section(mid,d,fc,fy);if(s.phiMn>=Mu)hi=mid;else lo=mid;}
-  const strength=section(hi,d,fc,fy);
-  const AsMin=Math.max(0.0018*B*h,positive(AsMinOverride)?AsMinOverride:0);
-  const governingAs=Math.max(strength.As,AsMin);
-  const governing=section(governingAs,d,fc,fy);
-  return {...strength,AsStrength:strength.As,AsMin,As:governingAs,governingPhiMn:governing.phiMn,governingPhi:governing.phi,governingEpsT:governing.epsT,minimumControls:AsMin>=strength.As,minimumSteelStatus:positive(AsMinOverride)&&AsMinOverride>0.0018*B*h?"external_minimum_override_applied":"baseline_0018Ag_only",Mu,b:B,h,fc,fy,stressBlock:"ABA 120-1 (1400), 8-2-2-6",phiRule:"ABA 120-1 (1400), Table 7-2 and 7-4-2",status:governing.phiMn+1e-6>=Mu?"strength_pass":"fail",scope:"بزرگترِ فولاد مقاومت خمشی و حداقل پایه 0.0018Ag؛ اگر فراخواننده AsMinOverride ارائه کند، فقط همان حداقل خارجی اعمال می‌شود و این موتور به‌تنهایی آستانه پانچ یا رابطه 3-10 آبا را محاسبه/تأیید نمی‌کند. فاصله، مهاری، وصله و بهره‌برداری نیز کنترل نشده‌اند."};
+ function design(){
+  throw Error("موتور طراحی خمشی شالوده هنوز کامل نیست؛ فقط هسته مستقل مقاومت مقطع فصل ۹-۸-۲ در دسترس است. تا استخراج و اعتبارسنجی حداقل فولاد و ضوابط فصل ۹-۱۵ و فصل ۹-۲۰، طراحی پی و As لازم محاسبه نمی‌شود.");
  }
- root.SahroudSteelFoundationFlexure={design,section,beta1,alpha1};
+ root.SahroudSteelFoundationFlexure={design,evaluateSectionCapacity};
 })(typeof window!=="undefined"?window:globalThis);

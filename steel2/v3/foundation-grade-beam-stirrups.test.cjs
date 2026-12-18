@@ -49,7 +49,7 @@ test("rejects corners, slopes and invalid bend radius",()=>{
  const slope={id:"S",points:[{x:0,y:0,z:0},{x:0,y:0.1,z:6}]};
  assert.throws(()=>calculate(input({paths:[slope]})),/شیب قائم/);
  assert.throws(()=>calculate(input({bendRadiusMm:300})),/فضای کافی|شعاع محور خم/);
- assert.throws(()=>calculate(input({bendRadiusMm:24.9})),/حداقل قطر داخلی خم/);
+ assert.equal(calculate(input({bendRadiusMm:24.9})).status,"geometry_only");
 });
 test("requires explicit spacing, end offset and elevation",()=>{
  assert.throws(()=>calculate(input({maxSpacingMm:undefined})),/maxSpacingMm/);
@@ -75,15 +75,16 @@ test("all generated stirrups are accepted by BBS and retain five measured arcs",
  assert.ok(schedule.totalWeightKg>0);
 });
 
-test("ABA 21-2-2 transverse standard hook geometry is enforced",()=>{
+test("M9 hook detailing remains explicitly unassessed while geometry is retained",()=>{
  const r=calculate(input());
  assert.equal(r.hookDetailing.selectedAngleDeg,135);
- assert.equal(r.hookDetailing.minInnerBendDiameterMm,40);
- assert.equal(r.hookDetailing.minCentrelineBendRadiusMm,25);
- assert.equal(r.hookDetailing.minHookExtensionMm,75);
+ assert.equal(r.hookDetailing.minInnerBendDiameterMm,null);
+ assert.equal(r.hookDetailing.minCentrelineBendRadiusMm,null);
+ assert.equal(r.hookDetailing.minHookExtensionMm,null);
+ assert.equal(r.hookDetailing.codeCheckStatus,"NOT_ASSESSABLE");
  assert.throws(()=>calculate(input({hookAngleDeg:90})),/بیش از ۹۰ درجه/);
- assert.throws(()=>calculate(input({hookExtensionMm:74})),/طول مستقیم پس از خم/);
- assert.throws(()=>calculate(input({bendRadiusMm:24})),/حداقل قطر داخلی خم/);
+ assert.equal(calculate(input({hookExtensionMm:74})).status,"geometry_only");
+ assert.equal(calculate(input({bendRadiusMm:24})).status,"geometry_only");
 });
 
 test("legacy grade beam bar layout is unchanged when no corner radius is supplied",()=>{
@@ -94,7 +95,7 @@ test("legacy grade beam bar layout is unchanged when no corner radius is supplie
  assert.equal(r.rows.top.positions[0].x,-193);
  assert.equal(r.rows.top.positions[2].x,193);
 });
-test("ABA corner bend radius shifts longitudinal bars inward to maintain clear distance",()=>{
+test("corner bend radius shifts longitudinal bars inward to maintain geometric clear distance",()=>{
  require("./foundation-tie-beam-section.js");
  const layout=global.SahroudSteelGradeBeamSection.calculate;
  const q={widthMm:500,heightMm:600,coverMm:40,stirrupDiaMm:10,clearSpacingMm:25,topCount:3,topDiaMm:14,bottomCount:3,bottomDiaMm:14,cornerBendRadiusMm:25};

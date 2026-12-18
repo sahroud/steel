@@ -1,6 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const { spawn } = require("node:child_process");
 const { chromium } = require("playwright");
 
@@ -149,6 +150,7 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
         designAssessableCount: readiness?.designAssessableCount,
         designNotAssessableCount: readiness?.designNotAssessableCount,
         rowCount: readiness?.rows?.length || 0,
+        memberIds: readiness?.rows?.map(row => row.memberId) || [],
         allRowsBlocked: readiness?.rows?.every(row => row.inputStatus === "INCOMPLETE" && row.designStatus === "NOT_ASSESSABLE") || false,
         missingStabilityReported: readiness?.rows?.some(row => row.issues.some(issue => issue.includes("پایداری"))) || false,
         reportText: document.querySelector("#memberDemandResult")?.textContent || ""
@@ -168,6 +170,59 @@ test("browser pipeline: real geometry -> analyzed combination -> six-action dema
     assert.equal(report.allRowsBlocked, true, "missing verified orientation/stability must block every fixture member");
     assert.equal(report.missingStabilityReported, true, "stability gaps were not propagated into the audit");
     assert.match(report.reportText, /طراحی ظرفیت مسدود/);
+    const generatedReport = await page.evaluate(() => {
+      if (!window.SahroudMemberReadinessReport?.buildReport)
+        throw new Error("member readiness report module was not loaded");
+      return window.SahroudMemberReadinessReport.buildReport(
+        window.SahroudSteelV3MemberReadiness,
+        { name: "Synthetic browser test project" }
+      );
+    });
+    assert.match(generatedReport, /Synthetic browser test project/);
+    assert.match(generatedReport, /NOT_ASSESSABLE/);
+    assert.match(generatedReport, /هیچ مقاومت، نسبت بهره‌برداری یا کنترل ظرفیت آیین‌نامه‌ای محاسبه نشده است/);
+    for (const memberId of report.memberIds) assert.ok(generatedReport.includes(memberId), `report omitted member ${memberId}`);
+    const liveProjectName = await page.locator('[name="projectName"]').inputValue();
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#memberReadinessReportDownload").click();
+    const download = await downloadPromise;
+    assert.equal(download.suggestedFilename(), "sahroud-member-readiness-report.html");
+    // Exercise the actual print button and its document payload without opening
+    // a native print dialog in headless CI. The stub records what the handler
+    // writes to the print window and confirms print() is invoked.
+    await page.evaluate(() => {
+      window.__printCapture = { opened: false, html: "", printed: false, focused: false };
+      window.open = () => {
+        window.__printCapture.opened = true;
+        return {
+          document: {
+            open() {},
+            write(html) { window.__printCapture.html = String(html); },
+            close() {}
+          },
+          focus() { window.__printCapture.focused = true; },
+          print() { window.__printCapture.printed = true; }
+        };
+      };
+    });
+    await page.locator("#memberReadinessReportPrint").click();
+    const printCapture = await page.evaluate(() => window.__printCapture);
+    assert.equal(printCapture.opened, true, "print handler did not open a print document");
+    assert.equal(printCapture.focused, true, "print document was not focused");
+    assert.equal(printCapture.printed, true, "print() was not invoked");
+    assert.ok(printCapture.html.includes(liveProjectName), "print report must use the current project name from the live form");
+    assert.match(printCapture.html, /NOT_ASSESSABLE/);
+    assert.match(printCapture.html, /هیچ مقاومت، نسبت بهره‌برداری یا کنترل ظرفیت آیین‌نامه‌ای محاسبه نشده است/);
+    const auditDownloadPromise = page.waitForEvent("download");
+    await page.locator("#projectAuditBtn").click();
+    const auditDownload = await auditDownloadPromise;
+    assert.equal(auditDownload.suggestedFilename(), "sahroud-steel-input-audit.txt");
+    const auditDownloadPath = await auditDownload.path();
+    assert.ok(auditDownloadPath, "audit report download did not produce a readable file");
+    const auditFileContent = fs.readFileSync(auditDownloadPath, "utf8");
+    assert.match(auditFileContent, /گزارش ممیزی ورودی و دامنه طراحی SAHROUD STEEL V3/);
+    assert.match(auditFileContent, /این گزارش ممیزی ورودی و دامنه نرم‌افزار است؛ محاسبه، طراحی یا تأیید ایمنی سازه محسوب نمی‌شود/);
+    assert.ok((await page.locator("#projectAuditResult").textContent()).includes("گزارش ممیزی ورودی"));
     assert.deepEqual(pageErrors, [], "browser runtime raised JavaScript errors");
   } finally {
     if (browser) await browser.close();

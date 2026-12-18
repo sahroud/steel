@@ -58,7 +58,8 @@
  function drawFootingPlan(){
   const svg=document.getElementById("galleryFootingPlanPreview"),status=document.getElementById("galleryFootingStatus");
   if(!svg)return;
-  const get=id=>{const e=document.getElementById(id);return e?String(e.value).trim():"";};
+  const form=document.getElementById("projectForm");
+  const get=id=>{const e=document.getElementById(id)||form?.elements.namedItem(id);return e?String(e.value).trim():"";};
   const n={B:Number(get("footingWidth"))*1000,L:Number(get("footingLength"))*1000,cB:Number(get("footingSideCoverB")),cL:Number(get("footingSideCoverL")),dx:Number(get("footingBarDiaX")),sx:Number(get("footingBarSpacingX")),dz:Number(get("footingBarDiaZ")),sz:Number(get("footingBarSpacingZ"))};
   if(!Object.values(n).every(Number.isFinite)||n.B<=0||n.L<=0||n.cB<0||n.cL<0||n.dx<=0||n.dz<=0||n.sx<=0||n.sz<=0||2*n.cB>=n.B||2*n.cL>=n.L){drawPlanPlaceholder(svg,status);return;}
   const W=440,H=300,scale=Math.min(W/(n.B+100),H/(n.L+100)),bw=n.B*scale,lh=n.L*scale,x0=(640-bw)/2,y0=(350-lh)/2+22;
@@ -79,11 +80,12 @@
   const ly=y0+lh/2,lz=el("text",{x:x0+bw+18,y:ly,"text-anchor":"middle",fill:"#526b77","font-size":13,transform:"rotate(90 "+(x0+bw+18)+" "+ly+")"});lz.textContent="L = "+(n.L/1000).toFixed(2)+" m";
   if(status)status.textContent="نمای صرفاً شماتیک بر اساس ورودی‌ها: "+countX+" خط X و "+countZ+" خط Z. فاصله واقعی خطوط از تقسیم مساوی محدوده مفید محاسبه شده و ممکن است از فاصله هدف کمتر باشد؛ کنترل As، لایه‌ها، مهاری، پانچ و ضوابط اجرا از این تصویر نتیجه نمی‌شود.";
  }
- ["footingWidth","footingLength","footingSideCoverB","footingSideCoverL","footingBarDiaX","footingBarSpacingX","footingBarDiaZ","footingBarSpacingZ","columnWidthX","columnWidthZ"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawFootingPlan));
+ ["footingWidth","footingLength","footingSideCoverB","footingSideCoverL","footingBarDiaX","footingBarSpacingX","footingBarDiaZ","footingBarSpacingZ","columnWidthX","columnWidthZ"].forEach(id=>(document.getElementById(id)||document.getElementById("projectForm")?.elements.namedItem(id))?.addEventListener("input",drawFootingPlan));
  document.getElementById("schematicNext")?.addEventListener("click",drawFootingPlan);document.getElementById("schematicPrev")?.addEventListener("click",drawFootingPlan);dots.forEach(d=>d.addEventListener("click",drawFootingPlan));drawFootingPlan();
  function drawFootingSection(){
   const svg=document.getElementById("galleryFootingSectionPreview"),status=document.getElementById("galleryFootingSectionStatus");if(!svg)return;
-  const get=id=>{const e=document.getElementById(id);return e?String(e.value).trim():"";};
+  const form=document.getElementById("projectForm");
+  const get=id=>{const e=document.getElementById(id)||form?.elements.namedItem(id);return e?String(e.value).trim():"";};
   const n={h:Number(get("footingThickness"))*1000,cover:Number(get("footingRebarCover")),gap:Number(get("footingLayerClearGap")),topCover:Number(get("footingTopCover")),dx:Number(get("footingBarDiaX")),dz:Number(get("footingBarDiaZ")),axis:get("footingBottomLayerAxis")};
   if(![n.h,n.cover,n.gap,n.topCover,n.dx,n.dz].every(Number.isFinite)||n.h<=0||n.cover<0||n.gap<0||n.topCover<0||n.dx<=0||n.dz<=0||!["X","Z"].includes(n.axis)){drawSectionPlaceholder(svg,status);return;}
   const bottomDia=n.axis==="X"?n.dx:n.dz,topDia=n.axis==="X"?n.dz:n.dx;
@@ -105,7 +107,7 @@
   if(status)status.textContent=statusText;
   if(!fits){el("rect",{x:x-5,y:y-5,width:w+10,height:h+10,fill:"none",stroke:"#c0392b","stroke-width":3,"stroke-dasharray":"7 5"});}
  }
- ["footingThickness","footingRebarCover","footingLayerClearGap","footingTopCover","footingBarDiaX","footingBarDiaZ","footingBottomLayerAxis"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawFootingSection));
+ ["footingThickness","footingRebarCover","footingLayerClearGap","footingTopCover","footingBarDiaX","footingBarDiaZ","footingBottomLayerAxis"].forEach(id=>(document.getElementById(id)||document.getElementById("projectForm")?.elements.namedItem(id))?.addEventListener("input",drawFootingSection));
  ["footingBottomLayerAxis"].forEach(id=>document.getElementById(id)?.addEventListener("change",drawFootingSection));
  document.getElementById("schematicNext")?.addEventListener("click",drawFootingSection);document.getElementById("schematicPrev")?.addEventListener("click",drawFootingSection);dots.forEach(d=>d.addEventListener("click",drawFootingSection));drawFootingSection();
 
@@ -129,9 +131,22 @@
   if(!svg)return;
   const form=document.getElementById("projectForm");
   const read=name=>{const el=form?.elements.namedItem(name);return el&&String(el.value).trim()!==""?Number(el.value):NaN;};
-  const n={b:read("gradeBeamWidth")*1000,h:read("gradeBeamHeight")*1000,c:read("gradeBeamCover"),ds:read("gradeBeamStirrupDia"),nt:read("gradeBeamTopBars"),dt:read("gradeBeamTopBarDia"),nb:read("gradeBeamBottomBars"),db:read("gradeBeamBottomBarDia")};
-  if(![n.b,n.h,n.c,n.ds,n.nt,n.dt,n.nb,n.db].every(Number.isFinite)||n.b<=0||n.h<=0||n.c<0||n.ds<=0||n.nt<1||n.nb<1||n.dt<=0||n.db<=0){
+  const n={b:read("gradeBeamWidth")*1000,h:read("gradeBeamHeight")*1000,c:read("gradeBeamCover"),ds:read("gradeBeamStirrupDia"),nt:read("gradeBeamTopBars"),dt:read("gradeBeamTopBarDia"),nb:read("gradeBeamBottomBars"),db:read("gradeBeamBottomBarDia"),clear:read("gradeBeamClearSpacing")};
+  if(![n.b,n.h,n.c,n.ds,n.nt,n.dt,n.nb,n.db].every(Number.isFinite)||n.b<=0||n.h<=0||n.c<0||n.ds<=0||!Number.isInteger(n.nt)||!Number.isInteger(n.nb)||n.nt<1||n.nb<1||n.dt<=0||n.db<=0){
    drawGradeBeamPlaceholder(svg,"ورودی‌های ابعاد، پوشش و آرماتور شناژ را کامل کنید");
+   return;
+  }
+  if(!Number.isFinite(n.clear)||n.clear<0){
+   drawGradeBeamPlaceholder(svg,"فاصله آزاد هدف بین میلگردها را به‌صورت عددی و نامنفی وارد کنید");
+   return;
+  }
+  const topWidthRequired=n.nt*n.dt+(n.nt-1)*n.clear;
+  const bottomWidthRequired=n.nb*n.db+(n.nb-1)*n.clear;
+  const topWidthAvailable=n.b-2*(n.c+n.ds);
+  const bottomWidthAvailable=n.b-2*(n.c+n.ds);
+  const verticalClearAvailable=n.h-2*(n.c+n.ds)-n.dt-n.db;
+  if(topWidthAvailable<=0||bottomWidthAvailable<=0||topWidthRequired>topWidthAvailable+1e-9||bottomWidthRequired>bottomWidthAvailable+1e-9||verticalClearAvailable<n.clear-1e-9){
+   drawGradeBeamPlaceholder(svg,"آرایش میلگردها در مقطع جا نمی‌گیرد: تعداد، قطر، پوشش، خاموت یا فاصله آزاد را بازبینی کنید");
    return;
   }
   const ns="http://www.w3.org/2000/svg";svg.replaceChildren();
@@ -180,9 +195,9 @@
   el("circle",{cx:P[16][0],cy:P[16][1],r:3.5,fill:"#d18b25"});
   const topY=y+(n.c+n.ds+n.dt/2)*scale,bottomY=y+h-(n.c+n.ds+n.db/2)*scale;
   const drawBars=(count,yy,diam,color)=>{
-   const r=Math.max(3,diam*scale/2),required=(n.ds+diam)/2,edgeInset=bendRadiusMm+2*Math.sqrt(bendRadiusMm*required),span=2*(n.b/2-n.c-n.ds/2-edgeInset)*scale;
-   const start=320-span/2;
-   for(let i=0;i<count;i++){const xx=count===1?320:start+span*i/(count-1);el("circle",{cx:xx,cy:yy,r,fill:color,stroke:color==="#c34b3f"?"#8d3029":"#174d79","stroke-width":1});}
+   const r=Math.max(3,diam*scale/2),span=(n.b-2*(n.c+n.ds+diam/2))*scale;
+   const centerX=x+w/2,start=centerX-span/2;
+   for(let i=0;i<count;i++){const xx=count===1?centerX:start+span*i/(count-1);el("circle",{cx:xx,cy:yy,r,fill:color,stroke:color==="#c34b3f"?"#8d3029":"#174d79","stroke-width":1});}
   };
   drawBars(n.nt,topY,n.dt,"#c34b3f");drawBars(n.nb,bottomY,n.db,"#236eaa");
   text(320,25,"مقطع شماتیک شناژ و آرایش میلگردها","middle","#294b5c",17);
@@ -191,7 +206,7 @@
   text(320,y+h+35,"عرض "+(n.b/1000).toFixed(2)+" m  ×  ارتفاع "+(n.h/1000).toFixed(2)+" m","middle","#526b77",14);
   text(320,415,"خاموت پیوسته: ۳ خم گوشه ۹۰° + ۲ قلاب داخلی "+hookAngleDeg+"° | شعاع محور "+bendRadiusMm+" mm | دنباله "+hookExtensionMm+" mm","middle","#718590",11);
  }
- ["gradeBeamWidth","gradeBeamHeight","gradeBeamCover","gradeBeamStirrupDia","gradeBeamTopBars","gradeBeamTopBarDia","gradeBeamBottomBars","gradeBeamBottomBarDia"].forEach(id=>document.getElementById(id)?.addEventListener("input",drawGradeBeamSection));
+ ["gradeBeamWidth","gradeBeamHeight","gradeBeamCover","gradeBeamStirrupDia","gradeBeamTopBars","gradeBeamTopBarDia","gradeBeamBottomBars","gradeBeamBottomBarDia","gradeBeamClearSpacing"].forEach(id=>(document.getElementById(id)||document.getElementById("projectForm")?.elements.namedItem(id))?.addEventListener("input",drawGradeBeamSection));
  drawGradeBeamSection();
  show(0);
 })();
