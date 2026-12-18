@@ -52,7 +52,7 @@
    status:"section-strength-only-unverified",
    ready:false,
    As,b,d,fc,fy,steelGrade:steelGrade||"unspecified",
-   beta1:beta,alpha0:0.85,stressBlockMpa:stress,
+   beta1:beta,concreteStressFactor:0.85,stressBlockMpa:stress,
    neutralAxisDepthMm:c,compressionBlockDepthMm:a,
    epsilonCu:EPS_CU,epsilonT:epsT,epsilonTy:epsTy,
    steelStressMpa:fs,compressionForceN:C,
